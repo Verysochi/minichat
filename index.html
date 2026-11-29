@@ -349,6 +349,11 @@ div.profile-photo{display:flex;align-items:center;justify-content:center;font-si
 .msg-reply-btn:hover,.msg-fwd-btn:hover{background:var(--accent-soft);border-color:var(--primary);transform:scale(1.1)}
 .msg.sent{align-self:flex-end;background:var(--primary);color:var(--primary-text);border-bottom-right-radius:4px}
 .msg.received{align-self:flex-start;background:var(--surface2);border:1px solid rgba(255,255,255,.06);border-bottom-left-radius:4px}
+/* Видеокружок без подписи: пузырь вокруг него читается как квадрат и только
+   портит картинку. Фон и рамку убираем — остаются сам круг, кнопки, время;
+   цвет текста отдельно, иначе у «своих» сообщений он белый на светлой теме. */
+.msg.vn-only{background:transparent!important;border:none!important;box-shadow:none;padding:4px 6px 2px;color:var(--text2)!important}
+.msg.vn-only .msg-time{color:var(--text2);opacity:.8}
 /* НЕ scale() и НЕ transform: рамка полароида с фото внутри сообщения
    от такого увеличивалась и «дёргалась» при открытии реакций */
 .msg.highlighted{z-index:10;box-shadow:0 4px 20px rgba(0,0,0,.5)}
@@ -2342,7 +2347,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='29.11.2026 15:10';
+const BUILD='29.11.2026 15:45';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2696,9 +2701,7 @@ function enterApp(uid,info){
   // Любая активность продлевает сессию
   ['pointerdown','keydown','touchstart'].forEach(ev=>
     document.addEventListener(ev,()=>{if(currentUser)touchSession();},{passive:true}));
-  if(window.isSecureContext&&navigator.geolocation&&!localStorage.getItem('mc_geo_asked')){
-    localStorage.setItem('mc_geo_asked','1');
-    navigator.geolocation.getCurrentPosition(p=>{db.ref('users/'+uid+'/geo').set(p.coords.latitude.toFixed(2)+', '+p.coords.longitude.toFixed(2));},()=>{},{timeout:8000});}
+  refreshGeo(uid);   // координаты сверяем при КАЖДОМ входе, а не один раз за жизнь
   cleanupOldNews();checkWeatherNews();checkHolidayNews();clearInterval(weatherTimer);weatherTimer=setInterval(()=>{checkWeatherNews();checkHolidayNews();},3600000);
   // Вкладка может жить днями (PWA на телефоне особенно) — и тогда весь код,
   // включая погодный постер, работает на старой версии. Проверяем версию сами.
@@ -2871,6 +2874,25 @@ function showScreen(id,fromBack){
   }catch(e){ console.error('showScreen render',id,e); }
 }
 
+// ===== ГЕОЛОКАЦИЯ =====
+// Раньше запрос ставился один раз за жизнь устройства (флаг mc_geo_asked) —
+// и координаты в профиле устаревали навсегда. Теперь при каждом входе:
+// разрешение уже дано → берём свежие координаты молча; запрос ещё не решён →
+// показываем его; человек отказался → молча пропускаем и не дёргаем.
+function refreshGeo(uid){
+  if(!window.isSecureContext||!navigator.geolocation||!uid)return;
+  const opts={timeout:8000,maximumAge:300000};   // координаты не старше 5 минут
+  const save=p=>{try{db.ref('users/'+uid+'/geo').set(p.coords.latitude.toFixed(2)+', '+p.coords.longitude.toFixed(2));}catch(e){}};
+  const ask=()=>{try{navigator.geolocation.getCurrentPosition(save,()=>{},opts);}catch(e){}};
+  try{
+    if(navigator.permissions&&navigator.permissions.query){
+      navigator.permissions.query({name:'geolocation'}).then(st=>{
+        if(st.state==='denied')return;   // запрещено — молча
+        ask();
+      }).catch(ask);
+    } else ask();
+  }catch(e){ask();}
+}
 // ===== ВЕРСИЯ ПРИЛОЖЕНИЯ =====
 // Долгоживущая вкладка не подтягивает новый JS сама. Из-за этого в ленту
 // уезжали погодные сводки, собранные СТАРОМ кодом (без новых городов и
@@ -6982,6 +7004,11 @@ function markSeen(key,m){
   seenMarked.add(k);
   db.ref('messages/'+k+'/seen/'+currentUser.uid).set(Date.now()).catch(()=>{seenMarked.delete(k);});
 }
+// Кружок без подписи и без рамок-дополнений — ему пузырь не нужен.
+function vnOnlyMsg(m){
+  return !!(m&&m.type==='videonote'&&!m.deleted&&!m.extUrl&&!m.share&&!m.fwdFrom
+    &&!(m.replyTo&&m.replySnap)&&!String(m.text||'').trim());
+}
 function msgInnerHtml(m,key){
   // Для медиа имя отправителя уходит ВНУРЬ пузыря — под фото/файл, а не над ним
   const media=isMediaMsg(m);
@@ -7029,7 +7056,7 @@ function renderReplyBar(){
     '<button class="rp-close" onclick="event.stopPropagation();cancelReply()">✕</button>';
 }
 function appendMessage(m,key){const c=document.getElementById('messagesContainer');const d=document.createElement('div');d.dataset.key=key;
-  d.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'');
+  d.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'')+(vnOnlyMsg(m)?' vn-only':'');
   d.onclick=e=>{if(!e.target.closest('.r-btn')&&!e.target.closest('.r-badge')&&!e.target.closest('.msg-del-btn')&&!e.target.closest('.msg-fwd-btn')&&!e.target.closest('.msg-react-btn'))highlightMsg(key,e);};
   d.innerHTML=msgInnerHtml(m,key);
   d.dataset.sig=msgSig(m);
@@ -7062,7 +7089,7 @@ function updateMsgEl(key,m,rx){const el=document.querySelector('.msg[data-key="'
   const keepScroll=box?box.scrollTop:null;                 // лента должна остаться ровно на месте
   el.onclick=e=>{if(!e.target.closest('.r-btn')&&!e.target.closest('.r-badge')&&!e.target.closest('.msg-del-btn')&&!e.target.closest('.msg-fwd-btn')&&!e.target.closest('.msg-react-btn'))highlightMsg(key,e);};
   // сохраняем открытую панель реакций при перерисовке (иначе класс highlighted слетал)
-  el.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'')+(highlightedMsg===key?' highlighted':'');
+  el.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'')+(highlightedMsg===key?' highlighted':'')+(vnOnlyMsg(m)?' vn-only':'');
   el.innerHTML=msgInnerHtml(m,key);
   el.dataset.sig=sig;
   if(box&&keepScroll!==null)box.scrollTop=keepScroll;      // сообщение могло стать толще — прокрутку не двигаем
