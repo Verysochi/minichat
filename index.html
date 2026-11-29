@@ -817,11 +817,22 @@ img,video,canvas{max-width:100%}
 .theme-preview{height:34px;border-radius:8px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
 .news-ctlbar{display:flex;gap:6px;padding:8px 12px;align-items:center;background:var(--surface);border-bottom:1px solid var(--surface2);flex-shrink:0}
 .news-card{background:var(--surface);border-radius:14px;padding:14px;margin:0 12px 12px;position:relative}
-.news-card.news-fresh{animation:freshGlow 3.5s ease-out}
-@keyframes freshGlow{0%{box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 35%, transparent)}100%{box-shadow:none}}
+.news-card.news-fresh{animation:freshGlow 4s ease-out}
+@keyframes freshGlow{0%{box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 10%, transparent);background:color-mix(in srgb,var(--primary) 2%, transparent)}100%{box-shadow:none;background:transparent}}
 .news-views{position:absolute;top:10px;right:12px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;z-index:3}
 .news-title{font-size:17px;font-weight:700;margin-bottom:6px;color:var(--text)}
 .news-text{white-space:pre-wrap;line-height:1.5;margin-top:4px}
+/* Компактная карта-карточка в погодном посте */
+.weather-map-wrap{display:flex;gap:10px;align-items:stretch;margin:8px 0 10px;padding:10px;border-radius:14px;background:linear-gradient(145deg,rgba(56,189,248,.07),rgba(251,191,36,.05));border:1px solid rgba(255,255,255,.06)}
+.weather-map-svg{flex:1 1 220px;min-width:0;max-width:360px;border-radius:10px;background:radial-gradient(ellipse at 30% 30%,rgba(56,189,248,.10),rgba(0,0,0,.12));display:block}
+.weather-map-list{flex:1 1 170px;min-width:150px;display:flex;flex-direction:column;justify-content:center;gap:5px;font-size:12px}
+.wm-row{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.wm-row:last-child{border-bottom:none}
+.wm-emoji{font-size:15px;line-height:1;flex:0 0 auto;width:20px;text-align:center}
+.wm-name{flex:1;min-width:0;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wm-temp{flex:0 0 auto;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wm-wx{flex:0 0 auto;font-size:14px;line-height:1}
+@media(max-width:560px){.weather-map-wrap{flex-direction:column}.weather-map-svg{max-width:100%;width:100%;height:auto}}
 .news-date{color:var(--text3);font-size:11px;margin-top:8px}
 .news-ctl{background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;margin-left:6px}
 .news-actions{display:flex;gap:8px;align-items:center;position:relative;z-index:2;flex-wrap:wrap;margin-top:8px}
@@ -836,11 +847,12 @@ img,video,canvas{max-width:100%}
 .who-row{display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer}
 .gi-code{text-align:center;font-family:monospace;font-size:14px;color:var(--green);word-break:break-all;margin:8px 0;padding:10px;background:var(--surface2);border-radius:10px}
 .my-code{font-family:monospace;font-size:18px;color:var(--green);font-weight:700;letter-spacing:2px}
-.notif-item{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--surface);cursor:pointer;transition:background .3s ease,box-shadow .3s ease}
-.notif-item.unread{background:color-mix(in srgb, var(--primary) 6%, transparent)}
-.notif-item.notif-pet.unread{background:color-mix(in srgb, var(--primary) 2%, transparent)}
+.notif-item{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.03);cursor:pointer;transition:background .3s ease,opacity .3s ease;opacity:.72}
+.notif-item.unread{background:color-mix(in srgb, var(--primary) 2%, transparent);opacity:.82}
+.notif-item.notif-pet{opacity:.48}
+.notif-item.notif-pet.unread{background:color-mix(in srgb, var(--primary) 1%, transparent);opacity:.52}
 .notif-item.notif-fresh{animation:freshGlow 5s ease-out}
-.notif-title{font-size:13px;font-weight:600;color:var(--primary);margin-bottom:2px}
+.notif-title{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:2px}
 .mini-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:350;align-items:center;justify-content:center;padding:20px}
 .mini-overlay.active{display:flex}
 .mini-card{background:var(--surface);border-radius:18px;padding:22px;max-width:320px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
@@ -1231,7 +1243,7 @@ img,video,canvas{max-width:100%}
 .notif-dropdown .notif-item:active{background:var(--surface2)}
 .notif-dropdown .notif-item span{font-size:20px;flex:none;margin-top:2px}
 .notif-dropdown .notif-item div{min-width:0}
-.notif-dropdown .notif-item .notif-title{font-size:12px;color:var(--primary);font-weight:700;margin-bottom:2px}
+.notif-dropdown .notif-item .notif-title{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:2px}
 .notif-dropdown .notif-item div div{font-size:13px;line-height:1.3}
 .notif-dropdown .notif-item div div+div{color:var(--text3);font-size:11px;margin-top:2px}
 .notif-dropdown .unread{background:rgba(124,134,255,.06)}
@@ -1254,7 +1266,7 @@ img,video,canvas{max-width:100%}
 .notif-dropdown .notif-item:active{background:var(--surface2)}
 .notif-dropdown .notif-item span{font-size:20px;flex:none;margin-top:2px}
 .notif-dropdown .notif-item div{min-width:0}
-.notif-dropdown .notif-item .notif-title{font-size:12px;color:var(--primary);font-weight:700;margin-bottom:2px}
+.notif-dropdown .notif-item .notif-title{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:2px}
 .notif-dropdown .notif-item div div{font-size:13px;line-height:1.3}
 .notif-dropdown .notif-item div div+div{color:var(--text3);font-size:11px;margin-top:2px}
 .notif-dropdown .unread{background:rgba(124,134,255,.06)}
@@ -1344,12 +1356,14 @@ img,video,canvas{max-width:100%}
 @media(max-width:520px){.ae-card{padding:10px;border-radius:14px}.ae-canvas-wrap{width:100%}}
 /* Баннер входящего сообщения */
 #msgBannerStack{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(420px,calc(100vw - 16px));display:flex;flex-direction:column;gap:6px;z-index:1400;pointer-events:none}
-.msg-in-banner{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(30,34,45,.38);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.12);color:#fff;opacity:0;transform:translateY(-8px);pointer-events:auto;transition:opacity .25s ease, transform .25s ease;cursor:pointer}
-.msg-in-banner.show{opacity:.72;transform:translateY(0)}
-.msg-in-banner .mib-ava{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+/* Встроенные баннеры (сообщения/питомец) — по просьбе: еле заметные, не жирные. */
+.msg-in-banner{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(30,34,45,.18);border:1px solid rgba(255,255,255,.04);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:none;color:rgba(255,255,255,.72);opacity:0;transform:translateY(-6px);pointer-events:auto;transition:opacity .3s ease, transform .3s ease;cursor:pointer;font-weight:400}
+.msg-in-banner.show{opacity:.38;transform:translateY(0)}
+.msg-in-banner:hover,.msg-in-banner:focus{opacity:.72}
+.msg-in-banner .mib-ava{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:11px;opacity:.8}
 .msg-in-banner .mib-body{min-width:0;flex:1}
-.msg-in-banner .mib-title{font-size:11px;opacity:.75;margin-bottom:1px}
-.msg-in-banner .mib-text{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.92}
+.msg-in-banner .mib-title{font-size:11px;opacity:.65;margin-bottom:1px;font-weight:500}
+.msg-in-banner .mib-text{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.75;font-weight:400}
 /* Стек аватарок "Кто рокнул" */
 .rock-ava-stack{display:inline-flex;align-items:center;margin-left:6px;vertical-align:middle}
 .rock-ava-stack .rava{width:22px;height:22px;border-radius:50%;object-fit:cover;border:2px solid var(--bg2,#1e222d);margin-left:-7px;background:rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;box-sizing:content-box}
@@ -2347,7 +2361,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='29.11.2026 19:35';
+const BUILD='29.11.2026 20:05';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -9320,6 +9334,69 @@ function commentsBlock(base,n,id){
   return '<button class="comment-btn" onclick="toggleComments(\''+base+'\',\''+id+'\')"><span>💬</span><span>'+cC+'</span><span>Комменты</span></button>';
 }
 function cmtSlot(id){return '<div class="cmt-inline" id="ncm_'+id+'"></div>';}
+function weatherMapHtml(n){
+  if(!n||!(n.weatherSlot||n.weatherDate||n.authorUid==='weatherbot'))return '';
+  const text=String(n.text||'');
+  const items=[];
+  WEATHER_SPOTS.forEach(sp=>{
+    const escRe=sp.emoji.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const m=new RegExp('^'+escRe+'\\s+(.*)$','m').exec(text);
+    if(!m)return;
+    const after=text.slice(m.index+m[0].length).split('\n').map(s=>s.trim()).filter(Boolean);
+    const info=after[0]||'';
+    const tm=info.match(/^(\S+)\s*(-?\d+(?:[.,]\d+)?°C)/);
+    const wx=tm?tm[1]:'';
+    const temp=tm?tm[2]:'';
+    if(!temp)return;
+    items.push({sp:sp,wx:wx,temp:temp,name:m[1].trim()});
+  });
+  if(items.length<2)return '';
+  const W=360,H=190,pad=22;
+  const lats=items.map(i=>i.sp.lat), lons=items.map(i=>i.sp.lon);
+  const latMin=Math.min.apply(null,lats)-2, latMax=Math.max.apply(null,lats)+2;
+  const lonMin=Math.min.apply(null,lons)-3, lonMax=Math.max.apply(null,lons)+3;
+  const X=lon=>pad+(lon-lonMin)/(lonMax-lonMin)*(W-pad*2);
+  const Y=lat=>pad+(latMax-lat)/(latMax-latMin)*(H-pad*2);
+  // раздвигаем подписи близких городов (Азов / Кировская)
+  const placed=[];
+  const pts=items.map(it=>{
+    let x=X(it.sp.lon), y=Y(it.sp.lat), dy=0, anchor='middle', lx=x;
+    for(const p of placed){
+      if(Math.abs(p.x-x)<34 && Math.abs(p.y-y)<22){ dy = (p.dy>=0? -14:14); }
+    }
+    if(x<55){anchor='start';lx=x+8;} else if(x>W-55){anchor='end';lx=x-8;}
+    placed.push({x:x,y:y,dy:dy});
+    return {it:it,x:x,y:y,dy:dy,anchor:anchor,lx:lx};
+  });
+  const gid='wmBg'+String(n.ts||0).replace(/\D/g,'').slice(-8);
+  let svg='<svg class="weather-map-svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Карта погоды">';
+  svg+='<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="rgba(56,189,248,.10)"/><stop offset="100%" stop-color="rgba(251,191,36,.06)"/></linearGradient></defs>';
+  svg+='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="10" fill="url(#'+gid+')"/>';
+  // лёгкая сетка
+  for(let gx=pad;gx<W-pad;gx+=52)svg+='<line x1="'+gx+'" y1="'+pad+'" x2="'+gx+'" y2="'+(H-pad)+'" stroke="rgba(255,255,255,.04)"/>';
+  for(let gy=pad;gy<H-pad;gy+=38)svg+='<line x1="'+pad+'" y1="'+gy+'" x2="'+(W-pad)+'" y2="'+gy+'" stroke="rgba(255,255,255,.04)"/>';
+  // линии между близкими южными точками для читаемости
+  const south=pts.filter(p=>p.it.sp.lat<50);
+  for(let i=0;i<south.length;i++)for(let j=i+1;j<south.length;j++){
+    svg+='<line x1="'+south[i].x+'" y1="'+south[i].y+'" x2="'+south[j].x+'" y2="'+south[j].y+'" stroke="rgba(255,255,255,.07)" stroke-dasharray="3 4"/>';
+  }
+  pts.forEach(p=>{
+    const label=p.it.temp;
+    const name=p.it.sp.name.replace(' (Рост. обл.)','');
+    svg+='<circle cx="'+p.x+'" cy="'+p.y+'" r="10" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.18)" stroke-width="1"/>';
+    svg+='<text x="'+p.x+'" y="'+(p.y+5)+'" text-anchor="middle" font-size="12">'+p.it.sp.emoji+'</text>';
+    const ty=p.y-14+p.dy;
+    svg+='<text x="'+p.lx+'" y="'+ty+'" text-anchor="'+p.anchor+'" font-size="10" fill="rgba(255,255,255,.92)" font-weight="600">'+esc(label)+'</text>';
+    svg+='<text x="'+p.lx+'" y="'+(ty+11)+'" text-anchor="'+p.anchor+'" font-size="8.5" fill="rgba(255,255,255,.55)">'+esc(name)+'</text>';
+  });
+  svg+='</svg>';
+  let list='<div class="weather-map-list">';
+  items.forEach(it=>{
+    list+='<div class="wm-row"><span class="wm-wx">'+esc(it.wx)+'</span><span class="wm-emoji">'+it.sp.emoji+'</span><span class="wm-name" title="'+esc(it.sp.name)+'">'+esc(it.sp.name.replace(' (Рост. обл.)',''))+'</span><span class="wm-temp">'+esc(it.temp)+'</span></div>';
+  });
+  list+='</div>';
+  return '<div class="weather-map-wrap">'+svg+list+'</div>';
+}
 function renderNews(){
   const list=document.getElementById('newsList');if(!list||!currentUser)return;
   stashVideos(list);
@@ -9354,10 +9431,12 @@ function renderNews(){
     const ctl=(currentUser&&currentUser.isAdmin)?('<button class="news-ctl" onclick="editNews(\''+id+'\')">✏️</button><button class="news-ctl" onclick="deleteNews(\''+id+'\')">🗑</button>'):'';
     const isWeatherPost = !!(n.weatherSlot || n.weatherDate || n.authorUid==='weatherbot');
     const weatherHead = isWeatherPost ? '<div class="news-weather-head" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;margin:0 0 8px;border-radius:12px;background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(251,191,36,.14));border:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--text);font-weight:700;letter-spacing:.2px">🌤️ Погода · <span style="font-variant-numeric:tabular-nums">'+(typeof fmtClockEmoji==='function'?fmtClockEmoji(n.ts):fmtFull(n.ts))+'</span><span style="color:var(--text2);font-weight:600">('+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+')</span></div>' : '';
+    const wMap = isWeatherPost ? weatherMapHtml(n) : '';
     const titleHtml=n.title?'<div class="news-title">'+esc(n.title)+'</div>':'';
     const rockHtml=rockButtonHtml(n.reactions||{},n.reactions&&n.reactions[currentUser.uid],'news',id,'news');
     div.innerHTML='<div class="news-views">👁 '+vC+'</div>'+
       weatherHead+
+      wMap+
       (mh?'<div style="margin:0 0 4px">'+mh+'</div>':'')+
       titleHtml+
       (n.text?'<div class="news-text">'+esc(n.text)+'</div>':'')+
