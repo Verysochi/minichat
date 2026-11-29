@@ -2361,7 +2361,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='29.11.2026 20:20';
+const BUILD='29.11.2026 20:30';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -9364,7 +9364,7 @@ function weatherMapHtml(n){
   const north=base.filter(p=>p.it.sp.lat>=50);
   const pts=[];
   north.forEach(p=>{
-    let anchor='middle',lx=p.rx,ly=p.ry-14;
+    let anchor='middle',lx=p.rx,ly=p.ry-20;
     if(p.rx<70){anchor='start';lx=p.rx+10;}
     if(p.rx>W-70){anchor='end';lx=p.rx-10;}
     pts.push({it:p.it,rx:p.rx,ry:p.ry,x:p.rx,y:p.ry,lx:lx,ly:ly,anchor:anchor,leader:false});
@@ -9381,7 +9381,7 @@ function weatherMapHtml(n){
     let nx=p.rx+sl.dx, ny=p.ry+sl.dy;
     nx=Math.max(34,Math.min(W-34,nx));
     ny=Math.max(34,Math.min(H-34,ny));
-    pts.push({it:p.it,rx:p.rx,ry:p.ry,x:nx,y:ny,lx:nx,ly:ny-14,anchor:sl.anchor,leader:true});
+    pts.push({it:p.it,rx:p.rx,ry:p.ry,x:nx,y:ny,lx:nx,ly:ny-20,anchor:sl.anchor,leader:true});
   });
   const gid='wmBg'+String(n.ts||0).replace(/\D/g,'').slice(-8);
   let svg='<svg class="weather-map-svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Карта погоды">';
@@ -9405,8 +9405,8 @@ function weatherMapHtml(n){
     const name=p.it.sp.name.replace(' (Рост. обл.)','');
     svg+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="13" fill="rgba(15,23,42,.42)" stroke="rgba(255,255,255,.22)" stroke-width="1"/>';
     svg+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+5).toFixed(1)+'" text-anchor="middle" font-size="14">'+p.it.sp.emoji+'</text>';
-    svg+='<text x="'+p.lx.toFixed(1)+'" y="'+p.ly.toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="11" fill="rgba(255,255,255,.95)" font-weight="700">'+esc(label)+'</text>';
-    svg+='<text x="'+p.lx.toFixed(1)+'" y="'+(p.ly+12).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="9" fill="rgba(255,255,255,.62)">'+esc(name)+'</text>';
+    svg+='<text x="'+p.lx.toFixed(1)+'" y="'+p.ly.toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="9" fill="rgba(255,255,255,.72)">'+esc(name)+'</text>';
+    svg+='<text x="'+p.lx.toFixed(1)+'" y="'+(p.ly+11).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="11" fill="rgba(255,255,255,.95)" font-weight="700">'+esc(label)+'</text>';
   });
   svg+='</svg>';
   let list='<div class="weather-map-list">';
