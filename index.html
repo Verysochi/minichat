@@ -2361,7 +2361,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='29.11.2026 20:30';
+const BUILD='29.11.2026 20:45';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -9385,11 +9385,16 @@ function weatherMapHtml(n){
   });
   const gid='wmBg'+String(n.ts||0).replace(/\D/g,'').slice(-8);
   let svg='<svg class="weather-map-svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Карта погоды">';
-  svg+='<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="rgba(56,189,248,.12)"/><stop offset="100%" stop-color="rgba(251,191,36,.07)"/></linearGradient></defs>';
+  svg+='<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(30,58,95,.55)"/><stop offset="100%" stop-color="rgba(15,40,70,.65)"/></linearGradient></defs>';
+  // вода
   svg+='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="12" fill="url(#'+gid+')"/>';
-  svg+='<rect x="0.5" y="0.5" width="'+(W-1)+'" height="'+(H-1)+'" rx="12" fill="none" stroke="rgba(255,255,255,.06)"/>';
-  for(let gx=pad;gx<W-pad;gx+=56)svg+='<line x1="'+gx+'" y1="'+pad+'" x2="'+gx+'" y2="'+(H-pad)+'" stroke="rgba(255,255,255,.035)"/>';
-  for(let gy=pad;gy<H-pad;gy+=48)svg+='<line x1="'+pad+'" y1="'+gy+'" x2="'+(W-pad)+'" y2="'+gy+'" stroke="rgba(255,255,255,.035)"/>';
+  // грубый силуэт суши (схематично, чтобы карта читалась как карта)
+  const land=[[62,28],[61,36],[58,40],[56,44],[54,50],[52,56],[53,64],[54,74],[56,84],[54,88],[48,86],[45,75],[44,60],[43,48],[42,40],[44,36],[47,34],[50,31],[54,29],[58,27]];
+  const lp=land.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('');
+  svg+='<polygon points="'+lp+'" fill="rgba(74,140,90,.22)" stroke="rgba(140,200,150,.18)" stroke-width="1"/>';
+  svg+='<rect x="0.5" y="0.5" width="'+(W-1)+'" height="'+(H-1)+'" rx="12" fill="none" stroke="rgba(255,255,255,.08)"/>';
+  for(let gx=pad;gx<W-pad;gx+=56)svg+='<line x1="'+gx+'" y1="'+pad+'" x2="'+gx+'" y2="'+(H-pad)+'" stroke="rgba(255,255,255,.03)"/>';
+  for(let gy=pad;gy<H-pad;gy+=48)svg+='<line x1="'+pad+'" y1="'+gy+'" x2="'+(W-pad)+'" y2="'+gy+'" stroke="rgba(255,255,255,.03)"/>';
   if(south.length){
     const cx=south.reduce((a,p)=>a+p.rx,0)/south.length;
     const cy=south.reduce((a,p)=>a+p.ry,0)/south.length;
@@ -9403,10 +9408,9 @@ function weatherMapHtml(n){
   pts.forEach(p=>{
     const label=p.it.temp;
     const name=p.it.sp.name.replace(' (Рост. обл.)','');
-    svg+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="13" fill="rgba(15,23,42,.42)" stroke="rgba(255,255,255,.22)" stroke-width="1"/>';
-    svg+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+5).toFixed(1)+'" text-anchor="middle" font-size="14">'+p.it.sp.emoji+'</text>';
-    svg+='<text x="'+p.lx.toFixed(1)+'" y="'+p.ly.toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="9" fill="rgba(255,255,255,.72)">'+esc(name)+'</text>';
-    svg+='<text x="'+p.lx.toFixed(1)+'" y="'+(p.ly+11).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="11" fill="rgba(255,255,255,.95)" font-weight="700">'+esc(label)+'</text>';
+    svg+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="5" fill="rgba(251,191,36,.95)" stroke="rgba(15,23,42,.55)" stroke-width="1.5"/>';
+    svg+='<text x="'+p.lx.toFixed(1)+'" y="'+p.ly.toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="9" fill="rgba(255,255,255,.78)">'+esc(name)+'</text>';
+    svg+='<text x="'+p.lx.toFixed(1)+'" y="'+(p.ly+11).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="11" fill="rgba(255,255,255,.96)" font-weight="700">'+esc(label)+'</text>';
   });
   svg+='</svg>';
   let list='<div class="weather-map-list">';
