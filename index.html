@@ -2342,7 +2342,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='28.11.2026 09:10';
+const BUILD='29.11.2026 15:10';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2353,7 +2353,7 @@ let lastFriends=null,lastFriendReq=null,lastGroupInv=null,lastBlocks=null,lastRe
 let sessionsView='admin';   // какая колонка сессий открыта на телефоне
 let currentChatId=null,currentOtherUid=null,currentIsGroup=false,currentIncognito=false,viewProfileUid=null,profileReturn='friendsScreen',miniUid=null,chatTab='dm',newsSortDesc=true;
 let msgRef=null,typRef=null,usersLRef=null,chatLRef=null,groupsLRef=null,newsLRef=null,pendLRef=null,notifLRef=null,frLRef=null,frqLRef=null,ginLRef=null,blkLRef=null,postsLRef=null,incomingRef=null,prLRef=null,propLRef=null,delLogRef=null,sessLogRef=null,attLogRef=null,relLRef=null,relqLRef=null,snowLRef=null;
-let typingTimeout=null,isTyping=false,hbTimer=null,weatherTimer=null,sessionTimer=null;
+let typingTimeout=null,isTyping=false,hbTimer=null,weatherTimer=null,sessionTimer=null,appUpdateTimer=null;
 let mediaRecorder=null,audioChunks=[],isRecording=false,recPaused=false,recTimer=null,recStart=0,recElapsed=0,recPausedAt=0,recordedDataUrl=null,recordedType=null,recordedSending=false,recAutoSend=false,recStream=null,recMode='audio',recSegs=[],recBadList=null,recLastWant='',recGen=0,recFailStreak=0,currentScreenId=null,recTranscriptText='';
 // Поколение записи. Пока flushRecorder ждёт последний кусок, запись могут
 // отменить (🗑) — тогда результат должен молча выброситься, а не отправиться.
@@ -2700,6 +2700,9 @@ function enterApp(uid,info){
     localStorage.setItem('mc_geo_asked','1');
     navigator.geolocation.getCurrentPosition(p=>{db.ref('users/'+uid+'/geo').set(p.coords.latitude.toFixed(2)+', '+p.coords.longitude.toFixed(2));},()=>{},{timeout:8000});}
   cleanupOldNews();checkWeatherNews();checkHolidayNews();clearInterval(weatherTimer);weatherTimer=setInterval(()=>{checkWeatherNews();checkHolidayNews();},3600000);
+  // Вкладка может жить днями (PWA на телефоне особенно) — и тогда весь код,
+  // включая погодный постер, работает на старой версии. Проверяем версию сами.
+  checkAppVersion();clearInterval(appUpdateTimer);appUpdateTimer=setInterval(checkAppVersion,1800000);
   cleanupOfflineUsers();setInterval(cleanupOfflineUsers,60000);
   startListeners();startIncomingListener();
   // Клик по системному уведомлению приходит с параметром ?open=<id чата>.
@@ -2868,6 +2871,32 @@ function showScreen(id,fromBack){
   }catch(e){ console.error('showScreen render',id,e); }
 }
 
+// ===== ВЕРСИЯ ПРИЛОЖЕНИЯ =====
+// Долгоживущая вкладка не подтягивает новый JS сама. Из-за этого в ленту
+// уезжали погодные сводки, собранные СТАРОМ кодом (без новых городов и
+// эмодзи), хотя на сервере уже была свежая версия. Сравниваем свой BUILD
+// с тем, что отдаёт сервер, и обновляемся без участия пользователя.
+let appUpdateBusy=false;
+function checkAppVersion(){
+  if(appUpdateBusy)return;
+  // Не дёргаем обновление посреди записи/отправки или при неотправленном тексте.
+  if(isRecording||recordedDataUrl||recordedSending)return;
+  const inp=document.getElementById('msgInput');
+  if(inp&&inp.value.trim())return;
+  appUpdateBusy=true;
+  // ?_v= — чтобы ни браузер, ни service worker не отдали страницу из кэша.
+  fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'})
+    .then(r=>r.text())
+    .then(t=>{
+      const m=/const BUILD='([^']+)'/.exec(t);
+      if(m&&m[1]!==BUILD){
+        toast('🔄 Вышла новая версия — обновляюсь…',true);
+        setTimeout(()=>location.reload(),700);
+      }
+    })
+    .catch(()=>{})
+    .then(()=>{appUpdateBusy=false;});
+}
 function mskNow(){return new Date(Date.now()+(3*60+new Date().getTimezoneOffset())*60000);}
 function weatherEmoji(c){c=+c;if(c===0)return '☀️';if(c<=2)return '🌤';if(c===3)return '☁️';if(c<=48)return '🌫';if(c<=57)return '🌦';if(c<=67)return '🌧';if(c<=77)return '🌨';if(c<=82)return '🌧';return '⛈';}
 function windDir(d){return ['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'][Math.round((d||0)/45)%8];}
@@ -2941,7 +2970,7 @@ function checkWeatherNews(){
         L.push('');
       }
       L.push(tail);
-      db.ref('news').push({text:L.join('\n'),ts:Date.now(),author:'🌤 Погода-бот',authorUid:'weatherbot',color:'#0984e3',weatherDate:today,weatherSlot:slotKey}).then(()=>{try{if(currentUser&&currentUser.isAdmin)toast('🌤 Погода опубликована ('+slotKey+')',true);}catch(e){}}).catch(e=>{console.warn('weather push',e);});
+      db.ref('news').push({text:L.join('\n'),ts:Date.now(),author:'🌤 Погода-бот',authorUid:'weatherbot',color:'#0984e3',weatherDate:today,weatherSlot:slotKey,build:BUILD}).then(()=>{try{if(currentUser&&currentUser.isAdmin)toast('🌤 Погода опубликована ('+slotKey+')',true);}catch(e){}}).catch(e=>{console.warn('weather push',e);});
     });
   }).catch(e=>{console.warn('weather check',e);});
 }
