@@ -2361,7 +2361,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='29.11.2026 21:15';
+const BUILD='29.11.2026 21:30';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -9416,15 +9416,16 @@ function weatherMapHtml(n){
     if(p.rx>W-70){anchor='end';lx=p.rx-10;}
     pts.push({it:p.it,rx:p.rx,ry:p.ry,x:p.rx,y:p.ry,lx:lx,ly:ly,anchor:anchor,leader:false});
   });
-  // Юг: 4 метки раскладываем в два ряда, чтобы не сплющивались.
-  const sSlots=[
-    {dx:-62,dy:-44,anchor:'end'},
-    {dx:-20,dy:-44,anchor:'middle'},
-    {dx: 20,dy: 44,anchor:'middle'},
-    {dx: 62,dy: 44,anchor:'start'}
-  ];
-  south.forEach((p,idx)=>{
-    const sl=sSlots[idx]||{dx:0,dy:-40,anchor:'middle'};
+  // Юг: 4 метки раскладываем в два ряда по географическим парам,
+  // чтобы Кировская не "уезжала" к Сочи/Красной Поляне.
+  const slotByName={
+    'Азов (Рост. обл.)':            {dx:-62,dy:-44,anchor:'end'},
+    'Станица Кировская (Рост. обл.)':{dx:-10,dy:-44,anchor:'middle'},
+    'Сочи':                         {dx:-36,dy: 46,anchor:'middle'},
+    'Красная Поляна':               {dx: 30,dy: 46,anchor:'start'}
+  };
+  south.forEach(p=>{
+    const sl=slotByName[p.it.sp.name]||{dx:0,dy:-40,anchor:'middle'};
     let nx=p.rx+sl.dx, ny=p.ry+sl.dy;
     nx=Math.max(34,Math.min(W-34,nx));
     ny=Math.max(34,Math.min(H-34,ny));
