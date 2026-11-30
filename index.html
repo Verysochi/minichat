@@ -816,9 +816,12 @@ img,video,canvas{max-width:100%}
 .theme-card.sel{border-color:var(--primary);background:var(--accent-soft)}
 .theme-preview{height:34px;border-radius:8px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
 .news-ctlbar{display:flex;gap:6px;padding:8px 12px;align-items:center;background:var(--surface);border-bottom:1px solid var(--surface2);flex-shrink:0}
-.news-card{background:var(--surface);border-radius:14px;padding:14px;margin:0 12px 12px;position:relative}
+.news-card{background:var(--surface);border-radius:16px;padding:14px;margin:0 12px 12px;position:relative;border:1px solid rgba(255,255,255,.05);box-shadow:0 4px 18px rgba(0,0,0,.10)}
 .news-card.news-fresh{animation:freshGlow 4s ease-out}
 @keyframes freshGlow{0%{box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 10%, transparent);background:color-mix(in srgb,var(--primary) 2%, transparent)}100%{box-shadow:none;background:transparent}}
+.news-card.bot-card{border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.news-card.bot-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bot-accent,var(--primary));border-radius:16px 0 0 16px}
+.bot-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;margin:0 0 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:12px;font-weight:700;color:var(--text)}
 .news-views{position:absolute;top:10px;right:12px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;z-index:3}
 .news-title{font-size:17px;font-weight:700;margin-bottom:6px;color:var(--text)}
 .news-text{white-space:pre-wrap;line-height:1.5;margin-top:4px}
@@ -2361,7 +2364,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 01:00';
+const BUILD='30.11.2026 01:30';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2716,7 +2719,7 @@ function enterApp(uid,info){
   ['pointerdown','keydown','touchstart'].forEach(ev=>
     document.addEventListener(ev,()=>{if(currentUser)touchSession();},{passive:true}));
   refreshGeo(uid);   // координаты сверяем при КАЖДОМ входе, а не один раз за жизнь
-  cleanupOldNews();checkWeatherNews();repairWeatherNews();checkHolidayNews();clearInterval(weatherTimer);weatherTimer=setInterval(()=>{checkWeatherNews();repairWeatherNews();checkHolidayNews();},3600000);
+  cleanupOldNews();checkWeatherNews();repairWeatherNews();checkHolidayNews();checkDailyBots();clearInterval(weatherTimer);weatherTimer=setInterval(()=>{checkWeatherNews();repairWeatherNews();checkHolidayNews();checkDailyBots();},3600000);
   // авто-перезагрузка версии отключена (checkAppVersion не используем)
 
   cleanupOfflineUsers();setInterval(cleanupOfflineUsers,60000);
@@ -3134,6 +3137,216 @@ function repairWeatherNews(){
     });
   }).catch(()=>{});
 }
+
+// ===== ЕЖЕДНЕВНЫЕ БОТЫ (слова, факт, рекомендация) =====
+const DAILY_WORDS_EN=[
+  {w:'curious',ipa:'/ˈkjʊəriəs/',ru:'кью́риэс',tr:'любопытный',def:'тот, кто хочет много узнать'},
+  {w:'brave',ipa:'/breɪv/',ru:'брейв',tr:'храбрый',def:'не боящийся трудностей и опасности'},
+  {w:'gentle',ipa:'/ˈdʒentl/',ru:'дже́нтл',tr:'мягкий, нежный',def:'аккуратный и добрый в обращении'},
+  {w:'discover',ipa:'/dɪˈskʌvə(r)/',ru:'диска́вэ',tr:'открывать',def:'находить или узнавать что-то новое'},
+  {w:'journey',ipa:'/ˈdʒɜːni/',ru:'джё́ни',tr:'путешествие',def:'поездка или путь из одного места в другое'},
+  {w:'bright',ipa:'/braɪt/',ru:'брайт',tr:'яркий',def:'дающий много света; также умный'},
+  {w:'kindness',ipa:'/ˈkaɪndnəs/',ru:'ка́йнднэс',tr:'доброта',def:'доброе, заботливое отношение к другим'},
+  {w:'imagine',ipa:'/ɪˈmædʒɪn/',ru:'имэ́джин',tr:'представлять',def:'мысленно создавать образы или идеи'},
+  {w:'explore',ipa:'/ɪkˈsplɔː(r)/',ru:'икспло́',tr:'исследовать',def:'внимательно изучать новое место или тему'},
+  {w:'courage',ipa:'/ˈkʌrɪdʒ/',ru:'ка́ридж',tr:'смелость',def:'способность действовать, несмотря на страх'},
+  {w:'friendship',ipa:'/ˈfrendʃɪp/',ru:'фре́ндшип',tr:'дружба',def:'близкие добрые отношения между людьми'},
+  {w:'create',ipa:'/kriˈeɪt/',ru:'криэ́йт',tr:'создавать',def:'делать что-то новое'},
+  {w:'peaceful',ipa:'/ˈpiːsfəl/',ru:'пи́сфул',tr:'мирный, спокойный',def:'без шума, ссор и тревоги'},
+  {w:'respect',ipa:'/rɪˈspekt/',ru:'риспе́кт',tr:'уважение',def:'вежливое и признательное отношение'},
+  {w:'honest',ipa:'/ˈɒnɪst/',ru:'о́нист',tr:'честный',def:'говорящий правду, поступающий справедливо'}
+];
+const DAILY_WORDS_JP=[
+  {w:'ありがとう',romaji:'arigatou',kana:'アリガトウ',ru:'аригато́',tr:'спасибо',def:'вежливое слово благодарности'},
+  {w:'友達',romaji:'tomodachi',kana:'トモダチ',ru:'томода́чи',tr:'друг',def:'человек, с которым дружат'},
+  {w:'空',romaji:'sora',kana:'ソラ',ru:'со́ра',tr:'небо',def:'пространство над землёй'},
+  {w:'花',romaji:'hana',kana:'ハナ',ru:'хана́',tr:'цветок',def:'часть растения, которая цветёт'},
+  {w:'夢',romaji:'yume',kana:'ユメ',ru:'юмэ́',tr:'мечта, сон',def:'то, что видят во сне, или заветное желание'},
+  {w:'家族',romaji:'kazoku',kana:'カゾク',ru:'кадзо́ку',tr:'семья',def:'близкие родные люди'},
+  {w:'海',romaji:'umi',kana:'ウミ',ru:'уми́',tr:'море',def:'большое пространство солёной воды'},
+  {w:'元気',romaji:'genki',kana:'ゲンキ',ru:'гэ́нки',tr:'бодрый, здоровый',def:'состояние энергии и хорошего самочувствия'},
+  {w:'星',romaji:'hoshi',kana:'ホシ',ru:'хоси́',tr:'звезда',def:'светящееся небесное тело'},
+  {w:'本',romaji:'hon',kana:'ホン',ru:'хон',tr:'книга',def:'печатное или письменное издание'},
+  {w:'水',romaji:'mizu',kana:'ミズ',ru:'мидзу́',tr:'вода',def:'прозрачная жидкость, необходимая для жизни'},
+  {w:'笑顔',romaji:'egao',kana:'エガオ',ru:'эга́о',tr:'улыбка',def:'радостное выражение лица'},
+  {w:'勇気',romaji:'yuuki',kana:'ユウキ',ru:'ю́ки',tr:'смелость',def:'готовность не отступать перед трудностями'},
+  {w:'希望',romaji:'kibou',kana:'キボウ',ru:'кибо́',tr:'надежда',def:'ожидание чего-то хорошего'},
+  {w:'学校',romaji:'gakkou',kana:'ガッコウ',ru:'гакко́',tr:'школа',def:'место, где учатся дети'}
+];
+const DAILY_WORDS_TT=[
+  {w:'рәхмәт',ru:'рахмэ́т',tr:'спасибо',def:'слово благодарности'},
+  {w:'дус',ru:'дус',tr:'друг',def:'близкий человек, с которым дружат'},
+  {w:'күк',ru:'кук',tr:'небо',def:'пространство над землёй'},
+  {w:'чәчәк',ru:'чәчә́к',tr:'цветок',def:'цветущая часть растения'},
+  {w:'гаилә',ru:'гаилә́',tr:'семья',def:'родные люди, живущие вместе или связанные родством'},
+  {w:'диңгез',ru:'диңге́з',tr:'море',def:'большой водоём с солёной водой'},
+  {w:'йолдыз',ru:'йолды́з',tr:'звезда',def:'светящаяся точка на ночном небе'},
+  {w:'китап',ru:'кита́п',tr:'книга',def:'печатное издание для чтения'},
+  {w:'су',ru:'су',tr:'вода',def:'жидкость, необходимая для жизни'},
+  {w:'мәче',ru:'мәче́',tr:'кошка',def:'домашнее животное'},
+  {w:'эт',ru:'эт',tr:'собака',def:'домашнее животное, друг человека'},
+  {w:'елмаю',ru:'елмаю́',tr:'улыбка',def:'радостное выражение лица'},
+  {w:'өмет',ru:'өме́т',tr:'надежда',def:'ожидание чего-то хорошего'},
+  {w:'тынычлык',ru:'тынычлы́к',tr:'мир, спокойствие',def:'состояние без ссор и тревоги'},
+  {w:'белем',ru:'беле́м',tr:'знание',def:'то, что человек узнал и понял'}
+];
+const DAILY_WORDS_RU=[
+  {w:'любозна́тельность',def:'стремление узнавать новое, интерес к знаниям.'},
+  {w:'взаимовы́ручка',def:'помощь друг другу в трудной ситуации.'},
+  {w:'насто́йчивость',def:'умение не сдаваться и идти к цели.'},
+  {w:'воображе́ние',def:'способность мысленно представлять образы и идеи.'},
+  {w:'доброжела́тельность',def:'дружелюбное, доброе отношение к людям.'},
+  {w:'аккура́тность',def:'умение делать всё тщательно и опрятно.'},
+  {w:'отве́тственность',def:'готовность отвечать за свои поступки и дела.'},
+  {w:'гармо́ния',def:'согласие, стройность и спокойное равновесие.'},
+  {w:'вдохнове́ние',def:'подъём душевных сил, желание творить.'},
+  {w:'откры́тие',def:'то, что было найдено или узнано впервые.'},
+  {w:'сотру́дничество',def:'совместная работа для общей цели.'},
+  {w:'че́стность',def:'умение говорить правду и поступать справедливо.'},
+  {w:'терпе́ние',def:'умение спокойно ждать или переносить трудности.'},
+  {w:'уваже́ние',def:'признание достоинств и чувств другого человека.'},
+  {w:'благода́рность',def:'чувство признательности за добро.'}
+];
+const DAILY_FACTS=[
+  'Осьминог имеет три сердца и голубую кровь.',
+  'Пчёлы умеют распознавать человеческие лица.',
+  'Молния горячее поверхности Солнца — примерно в 5 раз.',
+  'У жирафа и человека одинаковое количество шейных позвонков — семь.',
+  'Бананы — это ягоды, а клубника — нет.',
+  'Сердце синего кита настолько большое, что ребёнок мог бы проползти по его артерии.',
+  'Венера вращается в обратную сторону по сравнению с большинством планет.',
+  'Мёд не портится: археологи находили съедобный мёд в древних гробницах.',
+  'Дельфины называют друг друга по «имени» с помощью особых свистов.',
+  'Свету от Солнца нужно около 8 минут 20 секунд, чтобы достичь Земли.',
+  'Кошки могут издавать более 100 разных звуков.',
+  'Деревья общаются между собой через грибницу в почве — «лесной интернет».',
+  'У морской выдры есть любимый камень, который она хранит в кармашке под лапой.',
+  'Самая высокая гора в Солнечной системе — Олимп на Марсе, около 21 км высотой.',
+  'Следы пальцев коалы очень похожи на человеческие.',
+  'Бабочки пробуют пищу лапками.',
+  'В космосе нет звука, потому что там нет воздуха для распространения звуковых волн.',
+  'Улитка может спать до трёх лет.',
+  'Слон — единственное млекопитающее, которое не умеет прыгать.',
+  'Дождь на Сатурне и Юпитере может состоять из алмазов.'
+];
+const DAILY_WATCH=[
+  {type:'Мультфильм',age:'6+',title:'Головоломка',desc:'История о том, как эмоции внутри нас помогают переживать перемены.',why:'Учит понимать чувства'},
+  {type:'Мультфильм',age:'6+',title:'ВАЛЛ·И',desc:'Маленький робот-уборщик отправляется в большое космическое приключение.',why:'Добрая история о заботе и дружбе'},
+  {type:'Мультфильм',age:'6+',title:'Клаус',desc:'Необычная история происхождения Санта-Клауса.',why:'Тёплый мультфильм о доброте'},
+  {type:'Мультфильм',age:'6+',title:'Рататуй',desc:'Крысёнок Реми мечтает стать шеф-поваром в Париже.',why:'Про мечту и упорство'},
+  {type:'Мультфильм',age:'6+',title:'Зверополис',desc:'Кролик-полицейский и лис расследуют загадочное дело в городе зверей.',why:'Про дружбу и справедливость'},
+  {type:'Мультфильм',age:'0+',title:'Мой сосед Тоторо',desc:'Две сестры знакомятся с добрым лесным духом Тоторо.',why:'Спокойное и доброе аниме'},
+  {type:'Мультфильм',age:'6+',title:'Как приручить дракона',desc:'Подросток-викинг дружит с драконом вопреки традициям своего племени.',why:'Про дружбу и смелость быть собой'},
+  {type:'Сериал',age:'6+',title:'Гравити Фолз',desc:'Близнецы проводят лето у дяди и раскрывают тайны странного городка.',why:'Загадки, юмор и приключения'},
+  {type:'Сериал',age:'6+',title:'Аватар: Легенда об Аанге',desc:'Мальчик-Аватар учится управлять стихиями, чтобы спасти мир.',why:'Приключения, дружба и рост героя'},
+  {type:'Сериал',age:'0+',title:'Смешарики',desc:'Короткие истории о круглых друзьях и их приключениях.',why:'Добрые сюжеты и полезные мысли'},
+  {type:'Аниме',age:'6+',title:'Ведьмина служба доставки',desc:'Юная ведьма Кики начинает самостоятельную жизнь в новом городе.',why:'Про взросление и уверенность в себе'},
+  {type:'Аниме',age:'6+',title:'Понё на утёсе',desc:'Золотая рыбка Понё мечтает стать человеком.',why:'Сказочная и добрая история'},
+  {type:'Мультфильм',age:'6+',title:'Паддингтон',desc:'Вежливый медвежонок из Перу ищет дом в Лондоне.',why:'Добрый семейный фильм'},
+  {type:'Мультфильм',age:'6+',title:'Лего. Фильм',desc:'Обычная фигурка Лего оказывается героем большого приключения.',why:'Весело и про веру в себя'},
+  {type:'Мультфильм',age:'6+',title:'Энканто',desc:'Семья Мадригаль живёт в волшебном доме, где у каждого есть дар.',why:'Про семью и принятие себя'},
+  {type:'Мультфильм',age:'6+',title:'Лука',desc:'Двое друзей-морских чудиков проводят незабываемое лето в Италии.',why:'Про дружбу и смелость'},
+  {type:'Сериал',age:'6+',title:'Кармен Сандиего',desc:'Героиня путешествует по миру и предотвращает преступления.',why:'Приключения и география'},
+  {type:'Мультфильм',age:'0+',title:'Малыш и Карлсон',desc:'История о дружбе Малыша и весёлого Карлсона.',why:'Классика, добрый юмор'},
+  {type:'Мультфильм',age:'6+',title:'Ходячий замок',desc:'Софи попадает в волшебное приключение с загадочным Хаулом.',why:'Красивая сказка о доброте и смелости'},
+  {type:'Сериал',age:'6+',title:'Соник Бум',desc:'Соник и друзья защищают остров и попадают в забавные ситуации.',why:'Лёгкий юмор и приключения'}
+];
+
+function _dailyPick(arr, key){
+  const now=mskNow();
+  const dayNum=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+  let h=0; const s=String(key||'')+dayNum;
+  for(let i=0;i<s.length;i++)h=((h<<5)-h)+s.charCodeAt(i)|0;
+  return arr[Math.abs(h)%arr.length];
+}
+function _todayDateStr(){
+  const now=mskNow();
+  return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+}
+function _pushDailyBot(slotKey, payload){
+  if(lastNews && Object.values(lastNews).some(n=>n && n.botSlot===slotKey)) return;
+  db.ref('news').orderByChild('botSlot').equalTo(slotKey).limitToFirst(1).once('value').then(s=>{
+    if(s.exists()) return;
+    db.ref('news').push(Object.assign({ts:Date.now(),botSlot:slotKey},payload)).catch(()=>{});
+  }).catch(()=>{});
+}
+function checkDailyBots(){
+  if(!currentUser||!currentUser.isAdmin) return;
+  const today=_todayDateStr();
+  // Слова дня — один пост
+  const wEn=_dailyPick(DAILY_WORDS_EN,'en');
+  const wJp=_dailyPick(DAILY_WORDS_JP,'jp');
+  const wTt=_dailyPick(DAILY_WORDS_TT,'tt');
+  const wRu=_dailyPick(DAILY_WORDS_RU,'ru');
+  const wordsText=[
+    '📚 Слова дня — учимся вместе!',
+    '',
+    '🇬🇧 Английский:',
+    'Слово: '+wEn.w,
+    'Транскрипция: '+wEn.ipa+' ['+wEn.ru+']',
+    'Перевод: '+wEn.tr,
+    'Значение: '+wEn.def,
+    '',
+    '🇯🇵 Японский:',
+    'Иероглиф: '+wJp.w,
+    'Ромадзи: '+wJp.romaji,
+    'Чтение (рус.): '+wJp.ru,
+    'Перевод: '+wJp.tr,
+    'Значение: '+wJp.def,
+    '',
+    '🇹🇷 Татарский:',
+    'Слово: '+wTt.w,
+    'Транскрипция (рус.): '+wTt.ru,
+    'Перевод: '+wTt.tr,
+    'Значение: '+wTt.def,
+    '',
+    '🇷🇺 Русское:',
+    'Слово: '+wRu.w,
+    'Значение: '+wRu.def,
+    '',
+    'Хорошего дня и новых знаний! ✨'
+  ].join('\n');
+  _pushDailyBot('words-'+today,{
+    text:wordsText,
+    author:'📚 Слова дня',
+    authorUid:'wordbot',
+    color:'#8b5cf6',
+    wordSlot:'words-'+today
+  });
+
+  // Факт дня
+  const fact=_dailyPick(DAILY_FACTS,'fact');
+  _pushDailyBot('fact-'+today,{
+    text:'🧠 Факт дня\n\n'+fact+'\n\nЗнал(а) об этом? Расскажи друзьям!',
+    author:'🧠 Факт дня',
+    authorUid:'factbot',
+    color:'#10b981',
+    factSlot:'fact-'+today
+  });
+
+  // Что посмотреть
+  const pick=_dailyPick(DAILY_WATCH,'watch');
+  const watchText=[
+    '🎬 Что посмотреть сегодня',
+    '',
+    pick.type+' · возраст: '+pick.age,
+    'Название: '+pick.title,
+    '',
+    pick.desc,
+    '',
+    'Почему стоит: '+pick.why,
+    '',
+    'Смотри на легальных платформах. Хорошего просмотра! 🍿'
+  ].join('\n');
+  _pushDailyBot('watch-'+today,{
+    text:watchText,
+    author:'🎬 Что посмотреть',
+    authorUid:'watchbot',
+    color:'#f59e0b',
+    watchSlot:'watch-'+today
+  });
+}
+
 function checkHolidayNews(){
   if(!currentUser||!currentUser.isAdmin) return;
   const now=mskNow();
@@ -9387,11 +9600,20 @@ function renderNews(){
     const vC=n.views?Object.keys(n.views).length:0;
     const ctl=(currentUser&&currentUser.isAdmin)?('<button class="news-ctl" onclick="editNews(\''+id+'\')">✏️</button><button class="news-ctl" onclick="deleteNews(\''+id+'\')">🗑</button>'):'';
     const isWeatherPost = !!(n.weatherSlot || n.weatherDate || n.authorUid==='weatherbot');
-    const weatherHead = isWeatherPost ? '<div class="news-weather-head" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;margin:0 0 8px;border-radius:12px;background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(251,191,36,.14));border:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--text);font-weight:700;letter-spacing:.2px">🌤️ Погода · <span style="font-variant-numeric:tabular-nums">'+(typeof fmtClockEmoji==='function'?fmtClockEmoji(n.ts):fmtFull(n.ts))+'</span><span style="color:var(--text2);font-weight:600">('+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+')</span></div>' : '';
+    const botKind = isWeatherPost ? 'weather' : (n.holidaySlot||n.authorUid==='holidaybot') ? 'holiday' : (n.wordSlot||n.authorUid==='wordbot') ? 'words' : (n.factSlot||n.authorUid==='factbot') ? 'fact' : (n.watchSlot||n.authorUid==='watchbot') ? 'watch' : null;
+    if(botKind){ div.classList.add('bot-card'); const acc={weather:'#38bdf8',holiday:'#e84393',words:'#a78bfa',fact:'#34d399',watch:'#f59e0b'}[botKind]||'var(--primary)'; div.style.setProperty('--bot-accent',acc); }
+    const botBadge = botKind ? {
+      weather:'🌤️ Погода',
+      holiday:'🎉 Праздник',
+      words:'📚 Слова дня',
+      fact:'🧠 Факт дня',
+      watch:'🎬 Что посмотреть'
+    }[botKind] : null;
+    const botHead = botBadge ? '<div class="bot-badge">'+botBadge+' · <span style="font-variant-numeric:tabular-nums">'+(typeof fmtClockEmoji==='function'?fmtClockEmoji(n.ts):fmtFull(n.ts))+'</span><span style="color:var(--text3);font-weight:600;margin-left:4px">'+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+'</span></div>' : '';
     const titleHtml=n.title?'<div class="news-title">'+esc(n.title)+'</div>':'';
     const rockHtml=rockButtonHtml(n.reactions||{},n.reactions&&n.reactions[currentUser.uid],'news',id,'news');
     div.innerHTML='<div class="news-views">👁 '+vC+'</div>'+
-      weatherHead+
+      botHead+
       (mh?'<div style="margin:0 0 4px">'+mh+'</div>':'')+
       titleHtml+
       (n.text?'<div class="news-text">'+esc(n.text)+'</div>':'')+
