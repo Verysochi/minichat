@@ -2361,7 +2361,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='29.11.2026 22:30';
+const BUILD='29.11.2026 23:00';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -9391,12 +9391,14 @@ function weatherMapHtml(n){
     const windLine=after.find(l=>/💨/.test(l))||'';
     const wm=windLine.match(/💨\s*(-?\d+(?:[.,]\d+)?)\s*м\/с/);
     const gm=windLine.match(/порывы\s*до\s*(-?\d+(?:[.,]\d+)?)\s*м\/с/);
+    const dm=windLine.match(/\(\s*([СЮВЗ]{1,2})\s*,/);
     const wind=wm?parseFloat(wm[1]):NaN;
     const gust=gm?parseFloat(gm[1]):NaN;
+    const dir=dm?dm[1]:null;
     const feelN=parseFloat(feel);
     const alert=(isFinite(feelN)&&feelN<=-12)||(isFinite(feelN)&&feelN>=30)||(isFinite(gust)&&gust>=20)||(isFinite(wind)&&wind>=15);
     const severe=(isFinite(feelN)&&feelN<=-20)||(isFinite(feelN)&&feelN>=30)||(isFinite(gust)&&gust>=25)||(isFinite(wind)&&wind>=18);
-    items.push({sp:sp,wx:wx,temp:temp,feel:feel,name:m[1].trim(),alert:alert,severe:severe});
+    items.push({sp:sp,wx:wx,temp:temp,feel:feel,name:m[1].trim(),alert:alert,severe:severe,wind:wind,gust:gust,dir:dir});
   });
   if(items.length<2)return '';
   const W=380,H=260,pad=28;
@@ -9405,112 +9407,97 @@ function weatherMapHtml(n){
   const lonMin=Math.min.apply(null,lons)-2.5, lonMax=Math.max.apply(null,lons)+2.5;
   const X=lon=>pad+(lon-lonMin)/(lonMax-lonMin)*(W-pad*2);
   const Y=lat=>pad+(latMax-lat)/(latMax-latMin)*(H-pad*2);
-  // Реальные точки проецируем, но южный кластер (4 города очень близко)
-  // разводим метками с выноской, иначе всё слипается в одну кляксу.
+  const WIND_DEG={С:0,'СВ':45,В:90,'ЮВ':135,Ю:180,'ЮЗ':225,З:270,'СЗ':315};
+  function windArrow(cx,cy,dir,size){
+    if(!dir)return '';
+    const deg=WIND_DEG[dir]||0;
+    const r=Math.PI*deg/180;
+    const x2=cx+Math.sin(r)*size, y2=cy-Math.cos(r)*size;
+    const w=size*0.28;
+    const ax=cx+Math.sin(r+0.5)*w, ay=cy-Math.cos(r+0.5)*w;
+    const bx=cx+Math.sin(r-0.5)*w, by=cy-Math.cos(r-0.5)*w;
+    return '<path d="M'+cx.toFixed(1)+','+cy.toFixed(1)+' L'+x2.toFixed(1)+','+y2.toFixed(1)+' M'+ax.toFixed(1)+','+ay.toFixed(1)+' L'+x2.toFixed(1)+','+y2.toFixed(1)+' L'+bx.toFixed(1)+','+by.toFixed(1)+'" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
   const base=items.map(it=>({it:it,rx:X(it.sp.lon),ry:Y(it.sp.lat)}));
   const south=base.filter(p=>p.it.sp.lat<50).sort((a,b)=>a.rx-b.rx);
   const north=base.filter(p=>p.it.sp.lat>=50);
   const pts=[];
   north.forEach(p=>{
-    const extra=(p.it.feel?11:0);
-    let anchor='middle',lx=p.rx,ly=p.ry-20-extra;
+    const extra=(p.it.feel?26:14);
+    let anchor='middle',lx=p.rx,ly=p.ry-extra;
     if(p.rx<70){anchor='start';lx=p.rx+10;}
     if(p.rx>W-70){anchor='end';lx=p.rx-10;}
     pts.push({it:p.it,rx:p.rx,ry:p.ry,x:p.rx,y:p.ry,lx:lx,ly:ly,anchor:anchor,leader:false});
   });
-  // Юг: 4 метки раскладываем в два ряда по географическим парам,
-  // чтобы Кировская не "уезжала" к Сочи/Красной Поляне.
   const slotByName={
-    'Азов (Рост. обл.)':            {dx:-78,dy:-52,anchor:'end'},
-    'Станица Кировская (Рост. обл.)':{dx: 22,dy:-34,anchor:'start'},
-    'Сочи':                         {dx:-52,dy: 52,anchor:'end'},
-    'Красная Поляна':               {dx: 38,dy: 44,anchor:'start'}
+    'Азов (Рост. обл.)':            {dx:-82,dy:-56,anchor:'end'},
+    'Станица Кировская (Рост. обл.)':{dx: 26,dy:-38,anchor:'start'},
+    'Сочи':                         {dx:-56,dy: 56,anchor:'end'},
+    'Красная Поляна':               {dx: 42,dy: 48,anchor:'start'}
   };
   south.forEach(p=>{
     const sl=slotByName[p.it.sp.name]||{dx:0,dy:-40,anchor:'middle'};
     let nx=p.rx+sl.dx, ny=p.ry+sl.dy;
     nx=Math.max(34,Math.min(W-34,nx));
     ny=Math.max(34,Math.min(H-34,ny));
-    const extra=(p.it.feel?11:0);
-    pts.push({it:p.it,rx:p.rx,ry:p.ry,x:nx,y:ny,lx:nx,ly:ny-20-extra,anchor:sl.anchor,leader:true});
+    const extra=(p.it.feel?26:14);
+    pts.push({it:p.it,rx:p.rx,ry:p.ry,x:nx,y:ny,lx:nx,ly:ny-extra,anchor:sl.anchor,leader:true});
   });
   const gid='wmBg'+String(n.ts||0).replace(/\D/g,'').slice(-8);
   let svg='<svg class="weather-map-svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Карта погоды">';
-  // вода + декоративный фон карты
   svg+='<defs>';
-  svg+='<linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(14,42,78,.72)"/><stop offset="1%" stop-color="rgba(8,28,56,.82)"/></linearGradient>';
-  svg+='<linearGradient id="'+gid+'L" x1="0" y1="0" x2=".3" y2="1"><stop offset="0%" stop-color="rgba(88,140,92,.30)"/><stop offset="1%" stop-color="rgba(55,95,65,.22)"/></linearGradient>';
-  svg+='<filter id="'+gid+'G"><feGaussianBlur stdDeviation="2"/></filter>';
+  svg+='<linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(12,36,66,.80)"/><stop offset="100%" stop-color="rgba(6,22,44,.92)"/></linearGradient>';
+  svg+='<radialGradient id="'+gid+'Glow" cx="50%" cy="40%" r="70%"><stop offset="60%" stop-color="rgba(90,140,180,.14)"/><stop offset="100%" stop-color="rgba(6,22,44,.0)"/></radialGradient>';
   svg+='</defs>';
   svg+='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="12" fill="url(#'+gid+')"/>';
-  // суша
+  svg+='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="12" fill="url(#'+gid+'Glow)"/>';
   const land=[[62,28],[61,36],[58,40],[56,44],[54,50],[52,56],[53,64],[54,74],[56,84],[54,88],[48,86],[45,75],[44,60],[43,48],[42,40],[44,36],[47,34],[50,31],[54,29],[58,27]];
   const lp=land.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('');
-  svg+='<polygon points="'+lp+'" fill="url(#'+gid+'L)" stroke="rgba(160,210,160,.18)" stroke-width="1"/>';
-
-  // Азовское море (слева от Азова)
+  svg+='<polygon points="'+lp+'" fill="rgba(74,140,90,.16)" stroke="rgba(140,200,150,.14)" stroke-width="1"/>';
   const azSea=[[47.2,34.8],[47.1,36.0],[46.8,37.2],[46.5,38.5],[46.0,39.0],[45.5,38.2],[45.3,37.0],[45.6,35.8],[46.2,35.0],[46.8,34.7]];
-  svg+='<polygon points="'+azSea.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('')+'" fill="rgba(56,140,200,.28)" stroke="rgba(120,190,240,.18)" stroke-width="0.8"/>';
-  svg+='<text x="'+X(36.7).toFixed(1)+'" y="'+Y(46.2).toFixed(1)+'" font-size="7" fill="rgba(170,220,255,.45)" text-anchor="middle">Азовское море</text>';
-
-  // Чёрное море (слева/юг от Сочи)
+  svg+='<polygon points="'+azSea.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('')+'" fill="rgba(56,140,200,.22)" stroke="rgba(120,190,240,.14)" stroke-width="0.7"/>';
+  svg+='<text x="'+X(36.7).toFixed(1)+'" y="'+Y(46.2).toFixed(1)+'" font-size="6.5" fill="rgba(150,205,240,.38)" text-anchor="middle">Азовское море</text>';
   const blkSea=[[45.2,29.5],[44.5,31],[44.0,34],[43.5,37],[43.0,39],[42.2,39.5],[41.5,39],[41.5,36],[41.8,33],[42.5,30],[43.5,29]];
-  svg+='<polygon points="'+blkSea.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('')+'" fill="rgba(40,110,180,.30)" stroke="rgba(120,190,240,.16)" stroke-width="0.8"/>';
-  svg+='<text x="'+X(34.5).toFixed(1)+'" y="'+Y(43.2).toFixed(1)+'" font-size="7" fill="rgba(170,220,255,.42)" text-anchor="middle">Чёрное море</text>';
-
-  // Финский залив (около СПб)
+  svg+='<polygon points="'+blkSea.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('')+'" fill="rgba(40,110,180,.24)" stroke="rgba(120,190,240,.13)" stroke-width="0.7"/>';
+  svg+='<text x="'+X(34.5).toFixed(1)+'" y="'+Y(43.2).toFixed(1)+'" font-size="6.5" fill="rgba(150,205,240,.36)" text-anchor="middle">Чёрное море</text>';
   const gulf=[[60.3,28.0],[60.1,29.0],[59.9,29.8],[59.7,30.2],[59.5,29.5],[59.6,28.5],[59.9,27.8]];
-  svg+='<polygon points="'+gulf.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('')+'" fill="rgba(56,140,200,.24)" stroke="rgba(120,190,240,.14)" stroke-width="0.7"/>';
-
-  // Река Обь (около Новосибирска) - простая волнистая линия
+  svg+='<polygon points="'+gulf.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('')+'" fill="rgba(56,140,200,.19)" stroke="rgba(120,190,240,.11)" stroke-width="0.6"/>';
   const obPts=[[56.5,83.5],[56.0,83.2],[55.5,83.0],[55.0,82.9],[54.5,83.0],[54.0,83.3]];
   let obD='M'+X(obPts[0][1]).toFixed(1)+' '+Y(obPts[0][0]).toFixed(1);
   for(let k=1;k<obPts.length;k++){ const px=X(obPts[k][1]).toFixed(1), py=Y(obPts[k][0]).toFixed(1); obD+=' L'+px+' '+py; }
-  svg+='<path d="'+obD+'" fill="none" stroke="rgba(120,200,255,.45)" stroke-width="2" stroke-linecap="round"/>';
-  svg+='<text x="'+(X(83.1)+4).toFixed(1)+'" y="'+Y(55.7).toFixed(1)+'" font-size="6.5" fill="rgba(170,220,255,.5)">Обь</text>';
-
-  // Река Дон (около Азова)
+  svg+='<path d="'+obD+'" fill="none" stroke="rgba(120,200,255,.36)" stroke-width="1.6" stroke-linecap="round"/>';
+  svg+='<text x="'+(X(83.1)+4).toFixed(1)+'" y="'+Y(55.7).toFixed(1)+'" font-size="6" fill="rgba(150,205,240,.42)">Обь</text>';
   const donPts=[[48.5,40.5],[48.0,40.0],[47.5,39.7],[47.1,39.4]];
   let donD='M'+X(donPts[0][1]).toFixed(1)+' '+Y(donPts[0][0]).toFixed(1);
   for(let k=1;k<donPts.length;k++){ donD+=' L'+X(donPts[k][1]).toFixed(1)+' '+Y(donPts[k][0]).toFixed(1); }
-  svg+='<path d="'+donD+'" fill="none" stroke="rgba(120,200,255,.35)" stroke-width="1.5" stroke-linecap="round"/>';
-  svg+='<text x="'+(X(40.1)+3).toFixed(1)+'" y="'+Y(47.8).toFixed(1)+'" font-size="6" fill="rgba(170,220,255,.42)">Дон</text>';
-
-  // Нева (СПб)
-  svg+='<path d="M'+X(30.0).toFixed(1)+' '+Y(59.95).toFixed(1)+' L'+X(30.35).toFixed(1)+' '+Y(59.93).toFixed(1)+'" fill="none" stroke="rgba(120,200,255,.4)" stroke-width="1.8" stroke-linecap="round"/>';
-
-  // Кавказские горы возле Красной Поляны (зимние)
+  svg+='<path d="'+donD+'" fill="none" stroke="rgba(120,200,255,.28)" stroke-width="1.2" stroke-linecap="round"/>';
+  svg+='<text x="'+(X(40.1)+3).toFixed(1)+'" y="'+Y(47.8).toFixed(1)+'" font-size="5.5" fill="rgba(150,205,240,.36)">Дон</text>';
+  svg+='<path d="M'+X(30.0).toFixed(1)+' '+Y(59.95).toFixed(1)+' L'+X(30.35).toFixed(1)+' '+Y(59.93).toFixed(1)+'" fill="none" stroke="rgba(120,200,255,.32)" stroke-width="1.4" stroke-linecap="round"/>';
   function mtn(lat,lon,h,w,snow){
     const bx=X(lon), by=Y(lat);
     const p1=(bx-w).toFixed(1)+','+by.toFixed(1)+' '+(bx).toFixed(1)+','+(by-h).toFixed(1)+' '+(bx+w).toFixed(1)+','+by.toFixed(1);
-    svg+='<polygon points="'+p1+'" fill="rgba(110,120,130,'+ (snow?'.55':'.4') +')" stroke="rgba(180,190,200,.15)" stroke-width="0.5"/>';
-    if(snow){ const sh=h*0.45, sw=w*0.45; svg+='<polygon points="'+(bx-sw).toFixed(1)+','+(by-h+sh).toFixed(1)+' '+bx.toFixed(1)+','+(by-h).toFixed(1)+' '+(bx+sw).toFixed(1)+','+(by-h+sh).toFixed(1)+'" fill="rgba(240,248,255,.75)"/>'; }
+    svg+='<polygon points="'+p1+'" fill="rgba(110,120,130,'+ (snow?'.5':'.38') +')" stroke="rgba(180,190,200,.12)" stroke-width="0.5"/>';
+    if(snow){ const sh=h*0.42, sw=w*0.42; svg+='<polygon points="'+(bx-sw).toFixed(1)+','+(by-h+sh).toFixed(1)+' '+bx.toFixed(1)+','+(by-h).toFixed(1)+' '+(bx+sw).toFixed(1)+','+(by-h+sh).toFixed(1)+'" fill="rgba(240,248,255,.72)"/>'; }
   }
   mtn(43.55,40.6,18,11,true); mtn(43.50,41.0,14,9,true); mtn(43.60,40.2,15,10,true); mtn(43.45,41.4,12,8,true);
-  svg+='<text x="'+X(41.0).toFixed(1)+'" y="'+Y(43.35).toFixed(1)+'" font-size="6" fill="rgba(220,235,255,.4)" text-anchor="middle">Кавказ</text>';
-
-  // Снежок около Новосибирска
-  for(let sx=0;sx<6;sx++){ const xx=X(81.5+sx*0.8), yy=Y(55.6+(sx%2)*0.6); svg+='<text x="'+xx.toFixed(1)+'" y="'+yy.toFixed(1)+'" font-size="5" fill="rgba(255,255,255,.35)">❄</text>'; }
-  // Снежок около СПб
-  for(let sx=0;sx<3;sx++){ const xx=X(29.5+sx*0.7), yy=Y(60.4+(sx%2)*0.4); svg+='<text x="'+xx.toFixed(1)+'" y="'+yy.toFixed(1)+'" font-size="4.5" fill="rgba(255,255,255,.28)">❄</text>'; }
-
-  svg+='<rect x="0.5" y="0.5" width="'+(W-1)+'" height="'+(H-1)+'" rx="12" fill="none" stroke="rgba(255,255,255,.08)"/>';
-
-  // реальная зона южного кластера — лёгкая подложка
+  svg+='<text x="'+X(41.0).toFixed(1)+'" y="'+Y(43.35).toFixed(1)+'" font-size="5.5" fill="rgba(200,220,245,.34)" text-anchor="middle">Кавказ</text>';
+  for(let sx=0;sx<6;sx++){ const xx=X(81.5+sx*0.8), yy=Y(55.6+(sx%2)*0.6); svg+='<text x="'+xx.toFixed(1)+'" y="'+yy.toFixed(1)+'" font-size="4.5" fill="rgba(255,255,255,.3)">❄</text>'; }
+  for(let sx=0;sx<3;sx++){ const xx=X(29.5+sx*0.7), yy=Y(60.4+(sx%2)*0.4); svg+='<text x="'+xx.toFixed(1)+'" y="'+yy.toFixed(1)+'" font-size="4" fill="rgba(255,255,255,.24)">❄</text>'; }
+  svg+='<rect x="0.5" y="0.5" width="'+(W-1)+'" height="'+(H-1)+'" rx="12" fill="none" stroke="rgba(255,255,255,.06)"/>';
   if(south.length){
     const cx=south.reduce((a,p)=>a+p.rx,0)/south.length;
     const cy=south.reduce((a,p)=>a+p.ry,0)/south.length;
-    svg+='<ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="52" ry="28" fill="rgba(255,255,255,.02)" stroke="rgba(255,255,255,.04)"/>';
+    svg+='<ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="52" ry="28" fill="rgba(255,255,255,.014)" stroke="rgba(255,255,255,.03)"/>';
   }
   pts.forEach(p=>{
     if(!p.leader)return;
-    svg+='<line x1="'+p.rx.toFixed(1)+'" y1="'+p.ry.toFixed(1)+'" x2="'+p.x.toFixed(1)+'" y2="'+p.y.toFixed(1)+'" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="3 3"/>';
-    svg+='<circle cx="'+p.rx.toFixed(1)+'" cy="'+p.ry.toFixed(1)+'" r="2.5" fill="rgba(255,255,255,.45)"/>';
+    svg+='<line x1="'+p.rx.toFixed(1)+'" y1="'+p.ry.toFixed(1)+'" x2="'+p.x.toFixed(1)+'" y2="'+p.y.toFixed(1)+'" stroke="rgba(255,255,255,.18)" stroke-width="1" stroke-dasharray="3 3"/>';
+    svg+='<circle cx="'+p.rx.toFixed(1)+'" cy="'+p.ry.toFixed(1)+'" r="2" fill="rgba(255,255,255,.4)"/>';
   });
   pts.forEach(p=>{
-    const label=p.it.temp;
-    const name=p.it.sp.name.replace(' (Рост. обл.)','');
-    const tN=parseFloat(p.it.temp);
+    const it=p.it;
+    const name=it.sp.name.replace(' (Рост. обл.)','');
+    const tN=parseFloat(it.temp);
     let dotFill='rgba(250,204,21,.95)';
     if(isFinite(tN)){
       if(tN<=-10) dotFill='rgba(96,165,250,.95)';
@@ -9518,15 +9505,23 @@ function weatherMapHtml(n){
       else if(tN<15) dotFill='rgba(250,204,21,.95)';
       else dotFill='rgba(251,146,60,.95)';
     }
-    if(p.it.alert) dotFill=p.it.severe?'rgba(239,68,68,.95)':'rgba(251,146,60,.95)';
-    const dotStroke=p.it.alert?'rgba(255,255,255,.55)':'rgba(15,23,42,.55)';
-    svg+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+(p.it.alert?6:5)+'" fill="'+dotFill+'" stroke="'+dotStroke+'" stroke-width="1.5"/>';
-    if(p.it.alert){ svg+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+(p.it.alert?9:8)+'" fill="none" stroke="'+dotFill+'" stroke-width="1" opacity=".45"/>'; }
-    svg+='<text x="'+p.lx.toFixed(1)+'" y="'+p.ly.toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="9" fill="rgba(255,255,255,.78)">'+esc(name)+'</text>';
-    svg+='<text x="'+p.lx.toFixed(1)+'" y="'+(p.ly+11).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="11" fill="rgba(255,255,255,.96)" font-weight="700">'+esc(label)+'</text>';
-    if(p.it.feel){
-      svg+='<text x="'+p.lx.toFixed(1)+'" y="'+(p.ly+22).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="8.5" fill="'+(p.it.alert?'rgba(253,186,116,.95)':'rgba(255,255,255,.62)')+'">ощ. '+esc(p.it.feel)+'</text>';
-    }
+    if(it.alert) dotFill=it.severe?'rgba(239,68,68,.95)':'rgba(251,146,60,.95)';
+    const dotStroke=it.alert?'rgba(255,255,255,.6)':'rgba(255,255,255,.85)';
+    const r=it.alert?7:5.5;
+    svg+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+r+'" fill="'+dotFill+'" stroke="'+dotStroke+'" stroke-width="2"/>';
+    if(it.alert){ svg+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+(r+3.5)+'" fill="none" stroke="'+dotFill+'" stroke-width="1" opacity=".55"/>'; }
+    svg+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y-9).toFixed(1)+'" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.95)">'+esc(it.wx||'☁️')+'</text>';
+    const lh=it.feel?72:52;
+    let rxp,tx;
+    if(p.anchor==='start'){ rxp=p.lx+8; tx=p.lx+16; }
+    else if(p.anchor==='end'){ rxp=p.lx-lh+0; tx=p.lx-8; }
+    else { rxp=p.lx-56; tx=p.lx; }
+    const ry0=p.ly-lh+8;
+    svg+='<rect x="'+rxp.toFixed(1)+'" y="'+ry0.toFixed(1)+'" width="'+lh.toFixed(1)+'" height="'+lh.toFixed(1)+'" rx="7" fill="rgba(15,23,42,.78)" stroke="rgba(255,255,255,.16)" stroke-width="1"/>';
+    svg+='<text x="'+tx.toFixed(1)+'" y="'+(ry0+14).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="7.5" fill="rgba(190,210,235,.72)">'+esc(name)+'</text>';
+    svg+='<text x="'+tx.toFixed(1)+'" y="'+(ry0+30).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="13" fill="#fff" font-weight="800">'+esc(it.temp)+'</text>';
+    if(it.feel){ svg+='<text x="'+tx.toFixed(1)+'" y="'+(ry0+45).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="7.5" fill="rgba(190,210,235,.68)">ощ. '+esc(it.feel)+'</text>'; }
+    if(isFinite(it.wind)&&it.wind>=5){ svg+=windArrow(p.x,p.y,it.dir,10); }
   });
   svg+='</svg>';
   const byTemp=items.slice().sort((a,b)=>parseFloat(b.temp)-parseFloat(a.temp));
@@ -9538,7 +9533,6 @@ function weatherMapHtml(n){
   list+='</div>';
   return '<div class="weather-map-wrap">'+svg+list+'</div>';
 }
-
 function renderNews(){
   const list=document.getElementById('newsList');if(!list||!currentUser)return;
   stashVideos(list);
