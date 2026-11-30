@@ -2364,7 +2364,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 02:00';
+const BUILD='30.11.2026 02:20';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3230,25 +3230,25 @@ const DAILY_FACTS=[
   'Дождь на Сатурне и Юпитере может состоять из алмазов.'
 ];
 const DAILY_WATCH=[
-  {type:'Мультфильм',age:'6+',title:'Головоломка',desc:'История о том, как эмоции внутри нас помогают переживать перемены.',why:'Учит понимать чувства'},
-  {type:'Мультфильм',age:'6+',title:'ВАЛЛ·И',desc:'Маленький робот-уборщик отправляется в большое космическое приключение.',why:'Добрая история о заботе и дружбе'},
+  {type:'Мультфильм',age:'6+',title:'Головоломка',desc:'История о том, как эмоции внутри нас помогают переживать перемены.',why:'Учит понимать чувства',img:'https://upload.wikimedia.org/wikipedia/en/0/0a/Inside_Out_%282015_film%29_poster.jpg'},
+  {type:'Мультфильм',age:'6+',title:'ВАЛЛ·И',desc:'Маленький робот-уборщик отправляется в большое космическое приключение.',why:'Добрая история о заботе и дружбе',img:'https://upload.wikimedia.org/wikipedia/en/c/c2/WALL-Eposter.jpg'},
   {type:'Мультфильм',age:'6+',title:'Клаус',desc:'Необычная история происхождения Санта-Клауса.',why:'Тёплый мультфильм о доброте'},
-  {type:'Мультфильм',age:'6+',title:'Рататуй',desc:'Крысёнок Реми мечтает стать шеф-поваром в Париже.',why:'Про мечту и упорство'},
+  {type:'Мультфильм',age:'6+',title:'Рататуй',desc:'Крысёнок Реми мечтает стать шеф-поваром в Париже.',why:'Про мечту и упорство',img:'https://upload.wikimedia.org/wikipedia/en/5/50/RatatouillePoster.jpg'},
   {type:'Мультфильм',age:'6+',title:'Зверополис',desc:'Кролик-полицейский и лис расследуют загадочное дело в городе зверей.',why:'Про дружбу и справедливость'},
-  {type:'Мультфильм',age:'0+',title:'Мой сосед Тоторо',desc:'Две сестры знакомятся с добрым лесным духом Тоторо.',why:'Спокойное и доброе аниме'},
-  {type:'Мультфильм',age:'6+',title:'Как приручить дракона',desc:'Подросток-викинг дружит с драконом вопреки традициям своего племени.',why:'Про дружбу и смелость быть собой'},
-  {type:'Сериал',age:'6+',title:'Гравити Фолз',desc:'Близнецы проводят лето у дяди и раскрывают тайны странного городка.',why:'Загадки, юмор и приключения'},
-  {type:'Сериал',age:'6+',title:'Аватар: Легенда об Аанге',desc:'Мальчик-Аватар учится управлять стихиями, чтобы спасти мир.',why:'Приключения, дружба и рост героя'},
+  {type:'Мультфильм',age:'0+',title:'Мой сосед Тоторо',desc:'Две сестры знакомятся с добрым лесным духом Тоторо.',why:'Спокойное и доброе аниме',img:'https://upload.wikimedia.org/wikipedia/en/0/02/My_Neighbor_Totoro_-_Tonari_no_Totoro_%28Movie_Poster%29.jpg'},
+  {type:'Мультфильм',age:'6+',title:'Как приручить дракона',desc:'Подросток-викинг дружит с драконом вопреки традициям своего племени.',why:'Про дружбу и смелость быть собой',img:'https://upload.wikimedia.org/wikipedia/en/9/99/How_to_Train_Your_Dragon_Poster.jpg'},
+  {type:'Сериал',age:'6+',title:'Гравити Фолз',desc:'Близнецы проводят лето у дяди и раскрывают тайны странного городка.',why:'Загадки, юмор и приключения',img:'https://upload.wikimedia.org/wikipedia/en/c/c2/Gravity_Falls%2C_Volume_1_cover_art.jpg'},
+  {type:'Сериал',age:'6+',title:'Аватар: Легенда об Аанге',desc:'Мальчик-Аватар учится управлять стихиями, чтобы спасти мир.',why:'Приключения, дружба и рост героя',img:'https://upload.wikimedia.org/wikipedia/en/8/86/Avatar_Aang.png'},
   {type:'Сериал',age:'0+',title:'Смешарики',desc:'Короткие истории о круглых друзьях и их приключениях.',why:'Добрые сюжеты и полезные мысли'},
   {type:'Аниме',age:'6+',title:'Ведьмина служба доставки',desc:'Юная ведьма Кики начинает самостоятельную жизнь в новом городе.',why:'Про взросление и уверенность в себе'},
-  {type:'Аниме',age:'6+',title:'Понё на утёсе',desc:'Золотая рыбка Понё мечтает стать человеком.',why:'Сказочная и добрая история'},
-  {type:'Мультфильм',age:'6+',title:'Паддингтон',desc:'Вежливый медвежонок из Перу ищет дом в Лондоне.',why:'Добрый семейный фильм'},
+  {type:'Аниме',age:'6+',title:'Понё на утёсе',desc:'Золотая рыбка Понё мечтает стать человеком.',why:'Сказочная и добрая история',img:'https://upload.wikimedia.org/wikipedia/en/5/51/Ponyo.png'},
+  {type:'Мультфильм',age:'6+',title:'Паддингтон',desc:'Вежливый медвежонок из Перу ищет дом в Лондоне.',why:'Добрый семейный фильм',img:'https://upload.wikimedia.org/wikipedia/en/1/1c/Paddington_Poster.jpg'},
   {type:'Мультфильм',age:'6+',title:'Лего. Фильм',desc:'Обычная фигурка Лего оказывается героем большого приключения.',why:'Весело и про веру в себя'},
   {type:'Мультфильм',age:'6+',title:'Энканто',desc:'Семья Мадригаль живёт в волшебном доме, где у каждого есть дар.',why:'Про семью и принятие себя'},
-  {type:'Мультфильм',age:'6+',title:'Лука',desc:'Двое друзей-морских чудиков проводят незабываемое лето в Италии.',why:'Про дружбу и смелость'},
+  {type:'Мультфильм',age:'6+',title:'Лука',desc:'Двое друзей-морских чудиков проводят незабываемое лето в Италии.',why:'Про дружбу и смелость',img:'https://upload.wikimedia.org/wikipedia/en/3/33/Luca_%282021_film%29.png'},
   {type:'Сериал',age:'6+',title:'Кармен Сандиего',desc:'Героиня путешествует по миру и предотвращает преступления.',why:'Приключения и география'},
   {type:'Мультфильм',age:'0+',title:'Малыш и Карлсон',desc:'История о дружбе Малыша и весёлого Карлсона.',why:'Классика, добрый юмор'},
-  {type:'Мультфильм',age:'6+',title:'Ходячий замок',desc:'Софи попадает в волшебное приключение с загадочным Хаулом.',why:'Красивая сказка о доброте и смелости'},
+  {type:'Мультфильм',age:'6+',title:'Ходячий замок',desc:'Софи попадает в волшебное приключение с загадочным Хаулом.',why:'Красивая сказка о доброте и смелости',img:'https://upload.wikimedia.org/wikipedia/en/a/a0/Howls-moving-castleposter.jpg'},
   {type:'Сериал',age:'6+',title:'Соник Бум',desc:'Соник и друзья защищают остров и попадают в забавные ситуации.',why:'Лёгкий юмор и приключения'}
 ];
 
@@ -3340,13 +3340,19 @@ function checkDailyBots(){
     '',
     '*Смотри на легальных платформах. Хорошего просмотра!* 🍿'
   ].join('\n');
-  _pushDailyBot('watch-'+today,{
+  const watchPayload={
     text:watchText,
     author:'🎬 Что посмотреть',
     authorUid:'watchbot',
     color:'#f59e0b',
-    watchSlot:'watch-'+today
-  });
+    watchSlot:'watch-'+today,
+    watchTitle:pick.title,
+    watchType:pick.type,
+    watchAge:pick.age,
+    watchWhy:pick.why
+  };
+  if(pick.img){ watchPayload.url=pick.img; watchPayload.type='image'; }
+  _pushDailyBot('watch-'+today,watchPayload);
 }
 
 function checkHolidayNews(){
@@ -9605,7 +9611,7 @@ function renderNews(){
       if(!freshShown[id]) freshShown[id]=Date.now();
       if(Date.now()-freshShown[id] < 4000){ div.classList.add('news-fresh'); setTimeout(()=>{const e2=document.getElementById('news_'+id);if(e2)e2.classList.remove('news-fresh');}, Math.max(0,4000-(Date.now()-freshShown[id]))); }
     }
-    const mh=inlineMediaHtml(n,'');
+    const mh=(botKind==='watch'&&n.watchTitle)?'' : inlineMediaHtml(n,'');
     const vC=n.views?Object.keys(n.views).length:0;
     const ctl=(currentUser&&currentUser.isAdmin)?('<button class="news-ctl" onclick="editNews(\''+id+'\')">✏️</button><button class="news-ctl" onclick="deleteNews(\''+id+'\')">🗑</button>'):'';
     const isWeatherPost = !!(n.weatherSlot || n.weatherDate || n.authorUid==='weatherbot');
@@ -9619,10 +9625,23 @@ function renderNews(){
       watch:'🎬 Что посмотреть'
     }[botKind] : null;
     const botHead = botBadge ? '<div class="bot-badge">'+botBadge+' · <span style="font-variant-numeric:tabular-nums">'+(typeof fmtClockEmoji==='function'?fmtClockEmoji(n.ts):fmtFull(n.ts))+'</span><span style="color:var(--text3);font-weight:600;margin-left:4px">'+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+'</span></div>' : '';
+    const watchPoster = (botKind==='watch' && n.watchTitle) ? (()=>{
+      const pal={ 'Мультфильм':['#1f6feb','#8b5cf6'],'Сериал':['#0ea5e9','#22c55e'],'Аниме':['#f59e0b','#ef4444'] };
+      const g=pal[n.watchType]||['#6366f1','#8b5cf6'];
+      const emoji=n.watchType==='Аниме'?'🎌':n.watchType==='Сериал'?'📺':'🎬';
+      const img=n.url&&n.type==='image'?'<img src="'+esc(n.url)+'" alt="'+esc(n.watchTitle)+'" loading="lazy" style="width:96px;height:136px;object-fit:cover;border-radius:10px;flex:0 0 auto;box-shadow:0 8px 24px rgba(0,0,0,.35);background:rgba(255,255,255,.06)" onerror="this.style.display=\'none\'">' : '<div style="width:96px;height:136px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:42px;background:rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.25)">'+emoji+'</div>';
+      return '<div style="display:flex;gap:12px;align-items:stretch;padding:12px;margin:0 0 10px;border-radius:14px;background:linear-gradient(135deg,'+g[0]+'22,'+g[1]+'18);border:1px solid rgba(255,255,255,.08)">'+img+
+        '<div style="min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px">'+
+        '<div style="font-size:11px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.6px">'+esc(n.watchType||'')+' · '+esc(n.watchAge||'')+'</div>'+
+        '<div style="font-size:20px;font-weight:800;line-height:1.2;color:#fff">'+esc(n.watchTitle)+'</div>'+
+        (n.watchWhy?'<div style="font-size:12px;color:rgba(255,255,255,.72);margin-top:2px">✨ '+esc(n.watchWhy)+'</div>':'')+
+        '</div></div>';
+    })() : '';
     const titleHtml=n.title?'<div class="news-title">'+esc(n.title)+'</div>':'';
     const rockHtml=rockButtonHtml(n.reactions||{},n.reactions&&n.reactions[currentUser.uid],'news',id,'news');
     div.innerHTML='<div class="news-views">👁 '+vC+'</div>'+
       botHead+
+      watchPoster+
       (mh?'<div style="margin:0 0 4px">'+mh+'</div>':'')+
       titleHtml+
       (n.text?'<div class="news-text">'+(botKind?fmtBotText(n.text):esc(n.text))+'</div>':'')+
