@@ -2361,7 +2361,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='29.11.2026 00:15';
+const BUILD='30.11.2026 00:45';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2716,10 +2716,11 @@ function enterApp(uid,info){
   ['pointerdown','keydown','touchstart'].forEach(ev=>
     document.addEventListener(ev,()=>{if(currentUser)touchSession();},{passive:true}));
   refreshGeo(uid);   // координаты сверяем при КАЖДОМ входе, а не один раз за жизнь
-  cleanupOldNews();checkWeatherNews();repairWeatherNews();checkHolidayNews();clearInterval(weatherTimer);weatherTimer=setInterval(()=>{checkWeatherNews();repairWeatherNews();checkHolidayNews();},3600000);
+  cleanupOldNews();repairWeatherNews();checkHolidayNews();clearInterval(weatherTimer);weatherTimer=setInterval(()=>{repairWeatherNews();checkHolidayNews();},3600000);
   // Вкладка может жить днями (PWA на телефоне особенно) — и тогда весь код,
   // включая погодный постер, работает на старой версии. Проверяем версию сами.
-  checkAppVersion();clearInterval(appUpdateTimer);appUpdateTimer=setInterval(checkAppVersion,1800000);
+  // авто-перезагрузка версии отключена
+
   cleanupOfflineUsers();setInterval(cleanupOfflineUsers,60000);
   startListeners();startIncomingListener();
   // Клик по системному уведомлению приходит с параметром ?open=<id чата>.
@@ -2906,32 +2907,6 @@ function refreshGeo(uid){
       }).catch(ask);
     } else ask();
   }catch(e){ask();}
-}
-// ===== ВЕРСИЯ ПРИЛОЖЕНИЯ =====
-// Долгоживущая вкладка не подтягивает новый JS сама. Из-за этого в ленту
-// уезжали погодные сводки, собранные СТАРОМ кодом (без новых городов и
-// эмодзи), хотя на сервере уже была свежая версия. Сравниваем свой BUILD
-// с тем, что отдаёт сервер, и обновляемся без участия пользователя.
-let appUpdateBusy=false;
-function checkAppVersion(){
-  if(appUpdateBusy)return;
-  // Не дёргаем обновление посреди записи/отправки или при неотправленном тексте.
-  if(isRecording||recordedDataUrl||recordedSending)return;
-  const inp=document.getElementById('msgInput');
-  if(inp&&inp.value.trim())return;
-  appUpdateBusy=true;
-  // ?_v= — чтобы ни браузер, ни service worker не отдали страницу из кэша.
-  fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'})
-    .then(r=>r.text())
-    .then(t=>{
-      const m=/const BUILD='([^']+)'/.exec(t);
-      if(m&&m[1]!==BUILD){
-        toast('🔄 Вышла новая версия — обновляюсь…',true);
-        setTimeout(()=>location.reload(),700);
-      }
-    })
-    .catch(()=>{})
-    .then(()=>{appUpdateBusy=false;});
 }
 function mskNow(){return new Date(Date.now()+(3*60+new Date().getTimezoneOffset())*60000);}
 function weatherEmoji(c){c=+c;if(c===0)return '☀️';if(c<=2)return '🌤';if(c===3)return '☁️';if(c<=48)return '🌫';if(c<=57)return '🌦';if(c<=67)return '🌧';if(c<=77)return '🌨';if(c<=82)return '🌧';return '⛈';}
@@ -9381,189 +9356,6 @@ function commentsBlock(base,n,id){
   return '<button class="comment-btn" onclick="toggleComments(\''+base+'\',\''+id+'\')"><span>💬</span><span>'+cC+'</span><span>Комменты</span></button>';
 }
 function cmtSlot(id){return '<div class="cmt-inline" id="ncm_'+id+'"></div>';}
-function weatherMapHtml(n){
-  if(!n||!(n.weatherSlot||n.weatherDate||n.authorUid==='weatherbot'))return '';
-  const text=String(n.text||'');
-  const items=[];
-  WEATHER_SPOTS.forEach(sp=>{
-    const escRe=sp.emoji.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    const m=new RegExp('^'+escRe+'\\s+(.*)$','m').exec(text);
-    if(!m)return;
-    const after=text.slice(m.index+m[0].length).split('\n').map(s=>s.trim()).filter(Boolean);
-    const info=after[0]||'';
-    const tm=info.match(/^(\S+)\s*(-?\d+(?:[.,]\d+)?°C)/);
-    const wx=tm?tm[1]:'';
-    const temp=tm?tm[2]:'';
-    if(!temp)return;
-    const feel=(info.match(/ощущается\s*(-?\d+(?:[.,]\d+)?°C)/)||[])[1]||'';
-    const windLine=after.find(l=>/💨/.test(l))||'';
-    const wm=windLine.match(/💨\s*(-?\d+(?:[.,]\d+)?)\s*м\/с/);
-    const gm=windLine.match(/порывы\s*до\s*(-?\d+(?:[.,]\d+)?)\s*м\/с/);
-    const dm=windLine.match(/\(\s*([СЮВЗ]{1,2})\s*,/);
-    const wind=wm?parseFloat(wm[1]):NaN;
-    const gust=gm?parseFloat(gm[1]):NaN;
-    const dir=dm?dm[1]:null;
-    const feelN=parseFloat(feel);
-    const alert=(isFinite(feelN)&&feelN<=-12)||(isFinite(feelN)&&feelN>=30)||(isFinite(gust)&&gust>=20)||(isFinite(wind)&&wind>=15);
-    const severe=(isFinite(feelN)&&feelN<=-20)||(isFinite(feelN)&&feelN>=30)||(isFinite(gust)&&gust>=25)||(isFinite(wind)&&wind>=18);
-    items.push({sp:sp,wx:wx,temp:temp,feel:feel,name:m[1].trim(),alert:alert,severe:severe,wind:wind,gust:gust,dir:dir});
-  });
-  if(items.length<2)return '';
-  const W=380,H=260,pad=28;
-  const lats=items.map(i=>i.sp.lat), lons=items.map(i=>i.sp.lon);
-  const latMin=Math.min.apply(null,lats)-1.8, latMax=Math.max.apply(null,lats)+1.8;
-  const lonMin=Math.min.apply(null,lons)-2.5, lonMax=Math.max.apply(null,lons)+2.5;
-  const X=lon=>pad+(lon-lonMin)/(lonMax-lonMin)*(W-pad*2);
-  const Y=lat=>pad+(latMax-lat)/(latMax-latMin)*(H-pad*2);
-  const WIND_DEG={С:0,'СВ':45,В:90,'ЮВ':135,Ю:180,'ЮЗ':225,З:270,'СЗ':315};
-  function windArrow(cx,cy,dir,size){
-    if(!dir)return '';
-    const deg=WIND_DEG[dir]||0;
-    const r=Math.PI*deg/180;
-    const x2=cx+Math.sin(r)*size, y2=cy-Math.cos(r)*size;
-    const w=size*0.28;
-    const ax=cx+Math.sin(r+0.5)*w, ay=cy-Math.cos(r+0.5)*w;
-    const bx=cx+Math.sin(r-0.5)*w, by=cy-Math.cos(r-0.5)*w;
-    return '<path d="M'+cx.toFixed(1)+','+cy.toFixed(1)+' L'+x2.toFixed(1)+','+y2.toFixed(1)+' M'+ax.toFixed(1)+','+ay.toFixed(1)+' L'+x2.toFixed(1)+','+y2.toFixed(1)+' L'+bx.toFixed(1)+','+by.toFixed(1)+'" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>';
-  }
-  const base=items.map(it=>({it:it,rx:X(it.sp.lon),ry:Y(it.sp.lat)}));
-  const south=base.filter(p=>p.it.sp.lat<50).sort((a,b)=>a.rx-b.rx);
-  const north=base.filter(p=>p.it.sp.lat>=50);
-  const pts=[];
-  north.forEach(p=>{
-    const extra=(p.it.feel?26:14);
-    let anchor='middle',lx=p.rx,ly=p.ry-extra;
-    if(p.rx<70){anchor='start';lx=p.rx+10;}
-    if(p.rx>W-70){anchor='end';lx=p.rx-10;}
-    pts.push({it:p.it,rx:p.rx,ry:p.ry,x:p.rx,y:p.ry,lx:lx,ly:ly,anchor:anchor,leader:false});
-  });
-  const slotByName={
-    'Азов (Рост. обл.)':            {dx:-82,dy:-56,anchor:'end'},
-    'Станица Кировская (Рост. обл.)':{dx: 26,dy:-38,anchor:'start'},
-    'Сочи':                         {dx:-56,dy: 56,anchor:'end'},
-    'Красная Поляна':               {dx: 42,dy: 48,anchor:'start'}
-  };
-  south.forEach(p=>{
-    const sl=slotByName[p.it.sp.name]||{dx:0,dy:-40,anchor:'middle'};
-    let nx=p.rx+sl.dx, ny=p.ry+sl.dy;
-    nx=Math.max(34,Math.min(W-34,nx));
-    ny=Math.max(34,Math.min(H-34,ny));
-    const extra=(p.it.feel?26:14);
-    pts.push({it:p.it,rx:p.rx,ry:p.ry,x:nx,y:ny,lx:nx,ly:ny-extra,anchor:sl.anchor,leader:true});
-  });
-  const gid='wmBg'+String(n.ts||0).replace(/\D/g,'').slice(-8);
-  let svg='<svg class="weather-map-svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Карта погоды">';
-  svg+='<defs>';
-  svg+='<linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(10,30,58,.88)"/><stop offset="100%" stop-color="rgba(4,16,34,.96)"/></linearGradient>';
-  svg+='<radialGradient id="'+gid+'Glow" cx="40%" cy="35%" r="80%"><stop offset="50%" stop-color="rgba(70,130,180,.18)"/><stop offset="100%" stop-color="rgba(4,16,34,.0)"/></radialGradient>';
-  svg+='<filter id="'+gid+'Blur"><feGaussianBlur stdDeviation="3"/></filter>';
-  svg+='</defs>';
-  svg+='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="12" fill="url(#'+gid+')"/>';
-  svg+='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="12" fill="url(#'+gid+'Glow)"/>';
-  const land=[[62,28],[61,36],[58,40],[56,44],[54,50],[52,56],[53,64],[54,74],[56,84],[54,88],[48,86],[45,75],[44,60],[43,48],[42,40],[44,36],[47,34],[50,31],[54,29],[58,27]];
-  const lp=land.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('');
-  svg+='<polygon points="'+lp+'" fill="rgba(74,140,90,.16)" stroke="rgba(140,200,150,.14)" stroke-width="1"/>';
-  // Схематичные зоны осадков/облаков (как на метео-радицах) — цветные полупрозрачные пятна
-  const precip=[[70,45,60,40,'rgba(90,160,240,.16)'],[45,75,50,35,'rgba(140,100,220,.14)'],[85,55,45,30,'rgba(240,120,120,.12)'],[30,120,55,40,'rgba(120,220,160,.11)']];
-  precip.forEach(pr=>{svg+='<ellipse cx="'+X(pr[0]).toFixed(1)+'" cy="'+Y(pr[1]).toFixed(1)+'" rx="'+pr[2]+'" ry="'+pr[3]+'" fill="'+pr[4]+'" filter="url(#'+gid+'Blur)"/>;'});
-  const azSea=[[47.2,34.8],[47.1,36.0],[46.8,37.2],[46.5,38.5],[46.0,39.0],[45.5,38.2],[45.3,37.0],[45.6,35.8],[46.2,35.0],[46.8,34.7]];
-  svg+='<polygon points="'+azSea.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('')+'" fill="rgba(56,140,200,.22)" stroke="rgba(120,190,240,.14)" stroke-width="0.7"/>';
-  svg+='<text x="'+X(36.7).toFixed(1)+'" y="'+Y(46.2).toFixed(1)+'" font-size="6.5" fill="rgba(150,205,240,.38)" text-anchor="middle">Азовское море</text>';
-  const blkSea=[[45.2,29.5],[44.5,31],[44.0,34],[43.5,37],[43.0,39],[42.2,39.5],[41.5,39],[41.5,36],[41.8,33],[42.5,30],[43.5,29]];
-  svg+='<polygon points="'+blkSea.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('')+'" fill="rgba(40,110,180,.24)" stroke="rgba(120,190,240,.13)" stroke-width="0.7"/>';
-  svg+='<text x="'+X(34.5).toFixed(1)+'" y="'+Y(43.2).toFixed(1)+'" font-size="6.5" fill="rgba(150,205,240,.36)" text-anchor="middle">Чёрное море</text>';
-  const gulf=[[60.3,28.0],[60.1,29.0],[59.9,29.8],[59.7,30.2],[59.5,29.5],[59.6,28.5],[59.9,27.8]];
-  svg+='<polygon points="'+gulf.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('')+'" fill="rgba(56,140,200,.19)" stroke="rgba(120,190,240,.11)" stroke-width="0.6"/>';
-  const obPts=[[56.5,83.5],[56.0,83.2],[55.5,83.0],[55.0,82.9],[54.5,83.0],[54.0,83.3]];
-  let obD='M'+X(obPts[0][1]).toFixed(1)+' '+Y(obPts[0][0]).toFixed(1);
-  for(let k=1;k<obPts.length;k++){ const px=X(obPts[k][1]).toFixed(1), py=Y(obPts[k][0]).toFixed(1); obD+=' L'+px+' '+py; }
-  svg+='<path d="'+obD+'" fill="none" stroke="rgba(120,200,255,.36)" stroke-width="1.6" stroke-linecap="round"/>';
-  svg+='<text x="'+(X(83.1)+4).toFixed(1)+'" y="'+Y(55.7).toFixed(1)+'" font-size="6" fill="rgba(150,205,240,.42)">Обь</text>';
-  const donPts=[[48.5,40.5],[48.0,40.0],[47.5,39.7],[47.1,39.4]];
-  let donD='M'+X(donPts[0][1]).toFixed(1)+' '+Y(donPts[0][0]).toFixed(1);
-  for(let k=1;k<donPts.length;k++){ donD+=' L'+X(donPts[k][1]).toFixed(1)+' '+Y(donPts[k][0]).toFixed(1); }
-  svg+='<path d="'+donD+'" fill="none" stroke="rgba(120,200,255,.28)" stroke-width="1.2" stroke-linecap="round"/>';
-  svg+='<text x="'+(X(40.1)+3).toFixed(1)+'" y="'+Y(47.8).toFixed(1)+'" font-size="5.5" fill="rgba(150,205,240,.36)">Дон</text>';
-  svg+='<path d="M'+X(30.0).toFixed(1)+' '+Y(59.95).toFixed(1)+' L'+X(30.35).toFixed(1)+' '+Y(59.93).toFixed(1)+'" fill="none" stroke="rgba(120,200,255,.32)" stroke-width="1.4" stroke-linecap="round"/>';
-  function mtn(lat,lon,h,w,snow){
-    const bx=X(lon), by=Y(lat);
-    const p1=(bx-w).toFixed(1)+','+by.toFixed(1)+' '+(bx).toFixed(1)+','+(by-h).toFixed(1)+' '+(bx+w).toFixed(1)+','+by.toFixed(1);
-    svg+='<polygon points="'+p1+'" fill="rgba(110,120,130,'+ (snow?'.5':'.38') +')" stroke="rgba(180,190,200,.12)" stroke-width="0.5"/>';
-    if(snow){ const sh=h*0.42, sw=w*0.42; svg+='<polygon points="'+(bx-sw).toFixed(1)+','+(by-h+sh).toFixed(1)+' '+bx.toFixed(1)+','+(by-h).toFixed(1)+' '+(bx+sw).toFixed(1)+','+(by-h+sh).toFixed(1)+'" fill="rgba(240,248,255,.72)"/>'; }
-  }
-  mtn(43.55,40.6,18,11,true); mtn(43.50,41.0,14,9,true); mtn(43.60,40.2,15,10,true); mtn(43.45,41.4,12,8,true);
-  svg+='<text x="'+X(41.0).toFixed(1)+'" y="'+Y(43.35).toFixed(1)+'" font-size="5.5" fill="rgba(200,220,245,.34)" text-anchor="middle">Кавказ</text>';
-  for(let sx=0;sx<6;sx++){ const xx=X(81.5+sx*0.8), yy=Y(55.6+(sx%2)*0.6); svg+='<text x="'+xx.toFixed(1)+'" y="'+yy.toFixed(1)+'" font-size="4.5" fill="rgba(255,255,255,.3)">❄</text>'; }
-  for(let sx=0;sx<3;sx++){ const xx=X(29.5+sx*0.7), yy=Y(60.4+(sx%2)*0.4); svg+='<text x="'+xx.toFixed(1)+'" y="'+yy.toFixed(1)+'" font-size="4" fill="rgba(255,255,255,.24)">❄</text>'; }
-  svg+='<rect x="0.5" y="0.5" width="'+(W-1)+'" height="'+(H-1)+'" rx="12" fill="none" stroke="rgba(255,255,255,.06)"/>';
-  if(south.length){
-    const cx=south.reduce((a,p)=>a+p.rx,0)/south.length;
-    const cy=south.reduce((a,p)=>a+p.ry,0)/south.length;
-    svg+='<ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="52" ry="28" fill="rgba(255,255,255,.014)" stroke="rgba(255,255,255,.03)"/>';
-  }
-  pts.forEach(p=>{
-    if(!p.leader)return;
-    svg+='<line x1="'+p.rx.toFixed(1)+'" y1="'+p.ry.toFixed(1)+'" x2="'+p.x.toFixed(1)+'" y2="'+p.y.toFixed(1)+'" stroke="rgba(255,255,255,.18)" stroke-width="1" stroke-dasharray="3 3"/>';
-    svg+='<circle cx="'+p.rx.toFixed(1)+'" cy="'+p.ry.toFixed(1)+'" r="2" fill="rgba(255,255,255,.4)"/>';
-  });
-  pts.forEach(p=>{
-    const it=p.it;
-    const name=it.sp.name.replace(' (Рост. обл.)','');
-    const tN=parseFloat(it.temp);
-    let dotFill='rgba(250,204,21,.95)';
-    if(isFinite(tN)){
-      if(tN<=-10) dotFill='rgba(96,165,250,.95)';
-      else if(tN<=0) dotFill='rgba(125,211,252,.95)';
-      else if(tN<15) dotFill='rgba(250,204,21,.95)';
-      else dotFill='rgba(251,146,60,.95)';
-    }
-    if(it.alert) dotFill=it.severe?'rgba(239,68,68,.95)':'rgba(251,146,60,.95)';
-    const dotStroke=it.alert?'rgba(255,255,255,.6)':'rgba(255,255,255,.85)';
-    const r=it.alert?7:5.5;
-    svg+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+r+'" fill="'+dotFill+'" stroke="'+dotStroke+'" stroke-width="2"/>';
-    if(it.alert){ svg+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+(r+3.5)+'" fill="none" stroke="'+dotFill+'" stroke-width="1" opacity=".55"/>'; }
-    svg+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y-9).toFixed(1)+'" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.95)">'+esc(it.wx||'☁️')+'</text>';
-    const lh=it.feel?72:52;
-    let rxp,tx;
-    if(p.anchor==='start'){ rxp=Math.max(0,Math.min(W-lh,p.lx+8)); tx=rxp+8; }
-    else if(p.anchor==='end'){ rxp=Math.max(0,Math.min(W-lh,p.lx-lh)); tx=rxp+lh-8; }
-    else { rxp=Math.max(0,Math.min(W-lh,p.lx-lh/2)); tx=rxp+lh/2; }
-    const ry0=Math.max(0,Math.min(H-lh,p.ly-lh+8));
-    svg+='<rect x="'+rxp.toFixed(1)+'" y="'+ry0.toFixed(1)+'" width="'+lh.toFixed(1)+'" height="'+lh.toFixed(1)+'" rx="7" fill="rgba(15,23,42,.78)" stroke="rgba(255,255,255,.16)" stroke-width="1"/>';
-    svg+='<text x="'+tx.toFixed(1)+'" y="'+(ry0+14).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="7.5" fill="rgba(190,210,235,.72)">'+esc(name)+'</text>';
-    svg+='<text x="'+tx.toFixed(1)+'" y="'+(ry0+30).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="13" fill="#fff" font-weight="800">'+esc(it.temp)+'</text>';
-    if(it.feel){ svg+='<text x="'+tx.toFixed(1)+'" y="'+(ry0+45).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="7.5" fill="rgba(190,210,235,.68)">ощ. '+esc(it.feel)+'</text>'; }
-    if(isFinite(it.wind)&&it.wind>=5){ svg+=windArrow(p.x,p.y,it.dir,10); }
-  });
-  svg+='</svg>';
-  const byTemp=items.slice().sort((a,b)=>parseFloat(b.temp)-parseFloat(a.temp));
-  // базовый город для расстояний — первый в списке источников (Азов)
-  const baseSp=WEATHER_SPOTS[0];
-  const hav=(lat1,lon1,lat2,lon2)=>{
-    const R=6371,toRad=x=>x*Math.PI/180;
-    const dLat=toRad(lat2-lat1), dLon=toRad(lon2-lon1);
-    const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
-    return Math.round(2*R*Math.asin(Math.sqrt(a)));
-  };
-  let list='<div class="weather-map-list">';
-  byTemp.forEach(it=>{
-    const warn=it.alert?' <span title="Аномалия" style="font-size:11px">⚠️</span>':'';
-    const dist=hav(baseSp.lat,baseSp.lon,it.sp.lat,it.sp.lon);
-    const distHtml=dist?'<span class="wm-dist">↔ '+dist+' км</span>':'';
-    list+='<div class="wm-row"><span class="wm-wx">'+esc(it.wx)+'</span><span class="wm-emoji">'+it.sp.emoji+'</span><span class="wm-name" title="'+esc(it.sp.name)+'">'+esc(it.sp.name.replace(' (Рост. обл.)',''))+'</span><span class="wm-temp">'+esc(it.temp)+warn+'</span>'+distHtml+'</div>';
-  });
-  list+='</div>';
-  const msUrl='https://www.meteoservice.ru/weather/maps/rossiya#precip';
-  const msBlock=
-    '<div class="wm-ms-wrap" style="margin-top:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;overflow:hidden;background:rgba(15,23,42,.6);">'+
-    '<iframe src="'+msUrl+'" style="width:100%;height:230px;border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>'+
-    '<div style="padding:6px 10px;display:flex;align-items:center;gap:8px;justify-content:space-between;background:rgba(15,23,42,.85);border-top:1px solid rgba(255,255,255,.08)">'+
-    '<div style="font-size:12px;color:rgba(255,255,255,.9);font-weight:600">🌧 Интерактивная карта осадков (Россия)</div>'+
-    '<a href="'+msUrl+'" target="_blank" rel="noopener" style="font-size:12px;color:var(--primary);text-decoration:none">Открыть во вкладке ↗</a>'+
-    '</div>'+
-    '</div>';
-  return '<div class="weather-map-wrap">'+svg+list+msBlock+'</div>';
-}
 function renderNews(){
   const list=document.getElementById('newsList');if(!list||!currentUser)return;
   stashVideos(list);
@@ -9598,12 +9390,10 @@ function renderNews(){
     const ctl=(currentUser&&currentUser.isAdmin)?('<button class="news-ctl" onclick="editNews(\''+id+'\')">✏️</button><button class="news-ctl" onclick="deleteNews(\''+id+'\')">🗑</button>'):'';
     const isWeatherPost = !!(n.weatherSlot || n.weatherDate || n.authorUid==='weatherbot');
     const weatherHead = isWeatherPost ? '<div class="news-weather-head" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;margin:0 0 8px;border-radius:12px;background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(251,191,36,.14));border:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--text);font-weight:700;letter-spacing:.2px">🌤️ Погода · <span style="font-variant-numeric:tabular-nums">'+(typeof fmtClockEmoji==='function'?fmtClockEmoji(n.ts):fmtFull(n.ts))+'</span><span style="color:var(--text2);font-weight:600">('+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+')</span></div>' : '';
-    const wMap = isWeatherPost ? weatherMapHtml(n) : '';
     const titleHtml=n.title?'<div class="news-title">'+esc(n.title)+'</div>':'';
     const rockHtml=rockButtonHtml(n.reactions||{},n.reactions&&n.reactions[currentUser.uid],'news',id,'news');
     div.innerHTML='<div class="news-views">👁 '+vC+'</div>'+
       weatherHead+
-      wMap+
       (mh?'<div style="margin:0 0 4px">'+mh+'</div>':'')+
       titleHtml+
       (n.text?'<div class="news-text">'+esc(n.text)+'</div>':'')+
