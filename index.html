@@ -825,6 +825,7 @@ img,video,canvas{max-width:100%}
 .news-views{position:absolute;top:10px;right:12px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;z-index:3}
 .news-title{font-size:17px;font-weight:700;margin-bottom:6px;color:var(--text)}
 .news-text{white-space:pre-wrap;line-height:1.5;margin-top:4px}
+.news-text.bot-rich{white-space:normal;line-height:1.45}
 /* Компактная карта-карточка в погодном посте */
 .weather-map-wrap{display:flex;gap:10px;align-items:stretch;margin:8px 0 10px;padding:10px;border-radius:14px;background:linear-gradient(145deg,rgba(56,189,248,.07),rgba(251,191,36,.05));border:1px solid rgba(255,255,255,.06)}
 .weather-map-svg{flex:1 1 220px;min-width:0;max-width:360px;border-radius:10px;background:radial-gradient(ellipse at 30% 30%,rgba(56,189,248,.10),rgba(0,0,0,.12));display:block}
@@ -2364,7 +2365,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 02:30';
+const BUILD='30.11.2026 02:45';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3308,8 +3309,52 @@ function checkDailyBots(){
     '',
     '*Хорошего дня и новых знаний!* ✨'
   ].join('\n');
+  const escH=x=>String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const wordCard=(lang,color,icon,word,rows)=>{
+    const rowHtml=rows.map(r=>'<div style="display:flex;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08)"><span style="min-width:110px;color:rgba(255,255,255,.55);font-size:12px">'+escH(r.k)+'</span><span style="font-size:13px;color:#fff">'+r.v+'</span></div>').join('');
+    return '<div style="margin:10px 0;padding:12px;border-radius:14px;background:linear-gradient(135deg,'+color+'22,'+color+'0a);border:1px solid '+color+'44">'
+      +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:18px">'+icon+'</span><span style="font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:'+color+';font-weight:800">'+escH(lang)+'</span></div>'
+      +'<div style="font-size:30px;font-weight:900;line-height:1.15;color:#fff;text-shadow:0 2px 18px '+color+'55;margin:2px 0 10px;word-break:break-word">'+word+'</div>'
+      +rowHtml+'</div>';
+  };
+  const alphabetsHtml=
+    '<details style="margin:10px 0 12px;padding:0;border:1px solid rgba(255,255,255,.10);border-radius:14px;background:rgba(255,255,255,.03);overflow:hidden">'
+    +'<summary style="cursor:pointer;padding:12px 14px;font-weight:800;color:#fff;list-style:none">🔤 Азбуки и как читать (нажми, чтобы открыть)</summary>'
+    +'<div style="padding:0 14px 14px;font-size:13px;color:rgba(255,255,255,.86);line-height:1.55">'
+    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(239,68,68,.08)"><b style="color:#fca5a5">🇯🇵 Японский — 3 системы письма</b><br><b>Хирагана</b> — слоговая азбука (родные слова): あ い う え お / か き く け こ<br><b>Катакана</b> — для иностранных слов: ア イ ウ エ オ / カ キ ク ケ コ<br><b>Кандзи</b> — иероглифы со смыслом: 友 (друг), 達 (множественность/достижение) → 友達 = друзья</div>'
+    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(59,130,246,.08)"><b style="color:#93c5fd">🇬🇧 Английский</b><br>Латиница, 26 букв: A B C D E F G H I J K L M N O P Q R S T U V W X Y Z<br>Чтение часто отличается от написания — поэтому даём IPA и русскую транскрипцию.</div>'
+    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(34,197,94,.08)"><b style="color:#86efac">🇹🇷 Татарский</b><br>Кириллица с особыми буквами: Ә ә, Ө ө, Ү ү, Җ җ, Ң ң, Һ һ<br>Пример: рәхмәт — «рахмэт», спасибо.</div>'
+    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(245,158,11,.08)"><b style="color:#fcd34d">🇷🇺 Русский</b><br>Кириллица, 33 буквы. Важно ударение: любозна́тельность — ударный слог произносится сильнее.</div>'
+    +'</div></details>';
+  const wordsRich=
+    '<div style="font-size:14px;color:rgba(255,255,255,.72);margin-bottom:6px">📚 <i>Учимся вместе — по одному слову каждый день</i></div>'
+    +alphabetsHtml
+    +wordCard('Английский','#60a5fa','🇬🇧','<span style="color:#93c5fd">'+escH(wEn.w)+'</span>',[
+      {k:'Транскрипция',v:'<code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px">'+escH(wEn.ipa)+'</code> <i style="color:rgba(255,255,255,.65)">['+escH(wEn.ru)+']</i>'},
+      {k:'Перевод',v:'<b style="color:#bfdbfe">'+escH(wEn.tr)+'</b>'},
+      {k:'Значение',v:escH(wEn.def)}
+    ])
+    +wordCard('Японский','#fb7185','🇯🇵','<span style="color:#fda4af">'+escH(wJp.kanji)+'</span>',[
+      {k:'Кандзи',v:'<b style="font-size:20px">'+escH(wJp.kanji)+'</b>'},
+      {k:'Хирагана',v:'<span style="font-size:18px">'+escH(wJp.hira)+'</span>'},
+      {k:'Катакана',v:'<span style="font-size:18px">'+escH(wJp.kata)+'</span>'},
+      {k:'Ромадзи',v:'<code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px">'+escH(wJp.romaji)+'</code>'},
+      {k:'Чтение (рус.)',v:'<i style="color:rgba(255,255,255,.7)">['+escH(wJp.ru)+']</i>'},
+      {k:'Перевод',v:'<b style="color:#fecdd3">'+escH(wJp.tr)+'</b>'},
+      {k:'Значение',v:escH(wJp.def)}
+    ])
+    +wordCard('Татарский','#4ade80','🇹🇷','<span style="color:#86efac">'+escH(wTt.w)+'</span>',[
+      {k:'Транскрипция (рус.)',v:'<i style="color:rgba(255,255,255,.7)">['+escH(wTt.ru)+']</i>'},
+      {k:'Перевод',v:'<b style="color:#bbf7d0">'+escH(wTt.tr)+'</b>'},
+      {k:'Значение',v:escH(wTt.def)}
+    ])
+    +wordCard('Русский','#fbbf24','🇷🇺','<span style="color:#fde68a">'+escH(wRu.w)+'</span>',[
+      {k:'Значение',v:'<b style="color:#fef3c7">'+escH(wRu.def)+'</b>'}
+    ])
+    +'<div style="margin-top:10px;font-size:13px;color:rgba(255,255,255,.65)"><i>Хорошего дня и новых знаний!</i> ✨</div>';
   _pushDailyBot('words-'+today,{
     text:wordsText,
+    botRichHtml:wordsRich,
     author:'📚 Слова дня',
     authorUid:'wordbot',
     color:'#8b5cf6',
@@ -9644,7 +9689,11 @@ function renderNews(){
       watchPoster+
       (mh?'<div style="margin:0 0 4px">'+mh+'</div>':'')+
       titleHtml+
-      (n.text?'<div class="news-text">'+(botKind?fmtBotText(n.text):esc(n.text))+'</div>':'')+
+      (()=>{
+        const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot'].includes(n.authorUid);
+        if(trustedBot && n.botRichHtml) return '<div class="news-text bot-rich">'+n.botRichHtml+'</div>';
+        return n.text?'<div class="news-text">'+(botKind?fmtBotText(n.text):esc(n.text))+'</div>':'';
+      })()+
       rockHtml+
       '<div class="news-date">'+(n.authorUid&&ALL_USERS&&ALL_USERS[n.authorUid]?'<span class="clickable" style="cursor:pointer;font-weight:600" onclick="openUserProfile(\''+n.authorUid+'\')">'+esc(n.author||'Админ')+'</span>':esc(n.author||'Админ'))+' • '+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+ctl+'</div>'+
       '<div class="news-actions">'+shareBtnHtml('news',id)+commentsBlock('news',n,id)+'</div>'+cmtSlot(id)+
