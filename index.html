@@ -1931,6 +1931,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
       <div class="input-group"><label>Улица (по желанию)</label><input type="text" id="ankStreet"></div>
       <div class="input-group"><label>💼 Профессия</label><input type="text" id="ankProfession" maxlength="120" placeholder="Кем работаешь / чем занимаешься (можно смайлы)"></div>
       <div class="input-group"><label>🪄 Любимое заклинание / Дзюцу</label><input type="text" id="ankSpell" maxlength="120" placeholder="Напиши своё заклинание или дзюцу (можно смайлы)"></div>
+      <div class="input-group"><label>🍽️ Любимая еда и напитки</label><input type="text" id="ankFood" maxlength="160" placeholder="Что любишь есть и пить? (можно смайлы)"></div>
       <div class="input-group"><label>Книги</label><textarea id="ankBooks" rows="2"></textarea></div>
       <div class="input-group"><label>Фильмы / сериалы</label><textarea id="ankMovies" rows="2"></textarea></div>
       <div class="input-group"><label>💭 Настроение</label><input type="text" id="ankMood" maxlength="60" placeholder="Как ты себя чувствуешь?"></div>
@@ -2364,7 +2365,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 03:50';
+const BUILD='30.11.2026 03:55';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3282,6 +3283,13 @@ const DAILY_GAMES=[
   {title:'Roblox: безопасность',text:'Никогда не делись паролем, личным адресом или номером телефона в играх. Если кто-то ведёт себя странно — расскажи взрослому.',tip:'Совет: используй надёжный пароль и настройки приватности.',tag:'Безопасность',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Padlock-silver.svg/640px-Padlock-silver.svg.png'},
   {title:'Интересный факт про игры',text:'Первые видеоигры были очень простыми, но именно они начали большую индустрию. Сегодня игры совмещают искусство, музыку, историю и программирование.',tip:'Совет: попробуй узнать, как создаётся любимая игра.',tag:'Факт',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Video-Game-Controller-Icon.svg/640px-Video-Game-Controller-Icon.svg.png'}
 ];
+const DAILY_POLLS=[
+  {q:'Куда бы ты хотел(а) отправиться в отпуск?', opts:['На море 🌊','В горы ⛰️','В большой город 🏙️','В лес/на природу 🌲']},
+  {q:'Что лучше делать вечером?', opts:['Играть 🎮','Смотреть фильм 🎬','Читать 📚','Гулять с друзьями 🚶']},
+  {q:'Какое суперумение ты бы выбрал(а)?', opts:['Летать 🪽','Телепортация ⚡','Читать мысли 🧠','Невидимость 👻']},
+  {q:'Какой напиток вкуснее?', opts:['Чай 🍵','Какао ☕','Сок 🧃','Вода 💧']},
+  {q:'Что важнее в игре?', opts:['Сюжет 📖','Графика 🎨','Играть с друзьями 👥','Сложность/челлендж 🏆']}
+];
 function _dailyPick(arr, key){
   const now=mskNow();
   const dayNum=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
@@ -3480,6 +3488,11 @@ function checkDailyBots(){
     +'<div style="font-size:14px;line-height:1.6;color:rgba(255,255,255,.88);margin-bottom:10px">'+escH(g.text)+'</div>'
     +'<div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px;color:#a7f3d0">💡 '+escH(g.tip)+'</div></div>';
   _pushDailyBot('game-'+today,{text:'🎮 '+g.title+'\n\n'+g.text+'\n\n'+g.tip,botRichHtml:gRich,author:'🎮 Игры и Roblox',authorUid:'gamebot',color:'#22c55e',gameSlot:'game-'+today});
+
+  // Опрос дня
+  const dp=_dailyPick(DAILY_POLLS,'poll');
+  const dpPoll={question:dp.q, multi:false, options:dp.opts.map(t=>({text:t})), votes:{}};
+  _pushDailyBot('poll-'+today,{text:'📊 Опрос дня\n\n'+dp.q, author:'📊 Опрос дня',authorUid:'pollbot',color:'#60a5fa',pollSlot:'poll-'+today,poll:dpPoll});
 }
 
 function checkHolidayNews(){
@@ -6217,19 +6230,20 @@ function pollVotesCount(poll){
   });
   return {total, per};
 }
-function pollHtml(m, key){
+function pollHtml(m, key, scope){
   const poll=m.poll||{}; const opts=poll.options||[];
   const vc=pollVotesCount(poll);
   const myRaw = (poll.votes||{})[(currentUser&&currentUser.uid)||''];
   const myArr = Array.isArray(myRaw) ? myRaw.map(x=>parseInt(x,10)) : (myRaw==null?[]:[parseInt(myRaw,10)]);
   const mySet = new Set(myArr.filter(x=>!isNaN(x)));
+  const chatArg = scope==='news' ? '__news__' : (currentChatId||'');
   let h='<div class="poll-box" data-poll-msg="'+escA(key)+'">';
   h+='<div class="poll-q">📊 '+esc(poll.question||'Опрос')+'</div>';
   opts.forEach((o,i)=>{
     const c=vc.per[i]||0;
     const pct = vc.total? Math.round(c*100/vc.total) : 0;
     const voted = mySet.has(i);
-    h+='<div class="poll-opt '+(voted?'voted':'')+'" onclick="event.stopPropagation();votePoll(\''+escA(currentChatId||'')+'\',\''+escA(key)+'\','+i+')">';
+    h+='<div class="poll-opt '+(voted?'voted':'')+'" onclick="event.stopPropagation();votePoll(\''+escA(chatArg)+'\',\''+escA(key)+'\','+i+')">';
     h+='<div class="poll-bar" style="width:'+pct+'%"></div>';
     h+='<div class="poll-opt-inner"><div class="poll-opt-text">'+(voted?'✅ ':'')+esc(o.text||('Вариант '+(i+1)))+'</div><div class="poll-opt-meta">'+c+' · '+pct+'%</div></div>';
     h+='</div>';
@@ -6240,7 +6254,7 @@ function pollHtml(m, key){
 }
 function votePoll(chatId, msgKey, optIdx){
   if(!currentUser||!chatId||!msgKey) return;
-  const ref=db.ref('messages/'+chatId+'/'+msgKey+'/poll');
+  const ref = chatId==='__news__' ? db.ref('news/'+msgKey+'/poll') : db.ref('messages/'+chatId+'/'+msgKey+'/poll');
   ref.once('value').then(snap=>{
     const poll=snap.val(); if(!poll) return;
     const uid=currentUser.uid;
@@ -9741,10 +9755,10 @@ function renderNews(){
     const vC=n.views?Object.keys(n.views).length:0;
     const ctl=(currentUser&&currentUser.isAdmin)?('<button class="news-ctl" onclick="editNews(\''+id+'\')">✏️</button><button class="news-ctl" onclick="deleteNews(\''+id+'\')">🗑</button>'):'';
     const isWeatherPost = !!(n.weatherSlot || n.weatherDate || n.authorUid==='weatherbot');
-    const botKind = isWeatherPost ? 'weather' : (n.holidaySlot||n.authorUid==='holidaybot') ? 'holiday' : (n.wordSlot||n.authorUid==='wordbot') ? 'words' : (n.factSlot||n.authorUid==='factbot') ? 'fact' : (n.watchSlot||n.authorUid==='watchbot') ? 'watch' : (n.quoteSlot||n.authorUid==='quotebot') ? 'quote' : (n.poemSlot||n.authorUid==='poembot') ? 'poem' : (n.jokeSlot||n.authorUid==='jokebot') ? 'joke' : (n.gameSlot||n.authorUid==='gamebot') ? 'game' : null;
+    const botKind = isWeatherPost ? 'weather' : (n.holidaySlot||n.authorUid==='holidaybot') ? 'holiday' : (n.wordSlot||n.authorUid==='wordbot') ? 'words' : (n.factSlot||n.authorUid==='factbot') ? 'fact' : (n.watchSlot||n.authorUid==='watchbot') ? 'watch' : (n.quoteSlot||n.authorUid==='quotebot') ? 'quote' : (n.poemSlot||n.authorUid==='poembot') ? 'poem' : (n.jokeSlot||n.authorUid==='jokebot') ? 'joke' : (n.gameSlot||n.authorUid==='gamebot') ? 'game' : (n.pollSlot||n.authorUid==='pollbot') ? 'poll' : null;
     const richBotOwnsMedia = !!(n.botRichHtml && ['poem','quote','joke','game','words'].includes(botKind));
     const mh=(botKind==='watch'&&n.watchTitle)||richBotOwnsMedia?'' : inlineMediaHtml(n,'');
-    if(botKind){ div.classList.add('bot-card'); const acc={weather:'#38bdf8',holiday:'#e84393',words:'#a78bfa',fact:'#34d399',watch:'#f59e0b',quote:'#c084fc',poem:'#fbbf24',joke:'#fb923c',game:'#22c55e'}[botKind]||'var(--primary)'; div.style.setProperty('--bot-accent',acc); }
+    if(botKind){ div.classList.add('bot-card'); const acc={weather:'#38bdf8',holiday:'#e84393',words:'#a78bfa',fact:'#34d399',watch:'#f59e0b',quote:'#c084fc',poem:'#fbbf24',joke:'#fb923c',game:'#22c55e',poll:'#60a5fa'}[botKind]||'var(--primary)'; div.style.setProperty('--bot-accent',acc); }
     const botBadge = botKind ? {
       weather:'🌤️ Погода',
       holiday:'🎉 Праздник',
@@ -9754,7 +9768,8 @@ function renderNews(){
       quote:'💬 Цитата дня',
       poem:'📜 Стих дня',
       joke:'😂 Анекдот и мем',
-      game:'🎮 Игры и Roblox'
+      game:'🎮 Игры и Roblox',
+      poll:'📊 Опрос дня'
     }[botKind] : null;
     const botHead = botBadge ? '<div class="bot-badge">'+botBadge+' · <span style="font-variant-numeric:tabular-nums">'+(typeof fmtClockEmoji==='function'?fmtClockEmoji(n.ts):fmtFull(n.ts))+'</span><span style="color:var(--text3);font-weight:600;margin-left:4px">'+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+'</span></div>' : '';
     const watchPoster = (botKind==='watch' && n.watchTitle) ? (()=>{
@@ -9771,14 +9786,16 @@ function renderNews(){
         '</div></div>';
     })() : '';
     const titleHtml=n.title?'<div class="news-title">'+esc(n.title)+'</div>':'';
+    const pollBlock = n.poll ? pollHtml(n,id,'news') : '';
     const rockHtml=rockButtonHtml(n.reactions||{},n.reactions&&n.reactions[currentUser.uid],'news',id,'news');
     div.innerHTML='<div class="news-views">👁 '+vC+'</div>'+
       botHead+
       watchPoster+
       (mh?'<div style="margin:0 0 4px">'+mh+'</div>':'')+
       titleHtml+
+      pollBlock+
       (()=>{
-        const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot','quotebot','poembot','jokebot','gamebot'].includes(n.authorUid);
+        const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot','quotebot','poembot','jokebot','gamebot','pollbot'].includes(n.authorUid);
         if(trustedBot && n.botRichHtml) return '<div class="news-text bot-rich">'+n.botRichHtml+'</div>';
         return n.text?'<div class="news-text">'+(botKind?fmtBotText(n.text):esc(n.text))+'</div>':'';
       })()+
@@ -10230,6 +10247,7 @@ function anketaHtml(i){const a=i&&i.anketa;const r=[];
     if(a.street)r.push('<div>🏠 <b>Улица:</b> '+esc(a.street)+'</div>');
     if(a.profession)r.push('<div>💼 <b>Профессия:</b> '+esc(a.profession)+'</div>');
     if(a.spell)r.push('<div>🪄 <b>Любимое заклинание / Дзюцу:</b> '+esc(a.spell)+'</div>');
+    if(a.food)r.push('<div>🍽️ <b>Любимая еда и напитки:</b> '+esc(a.food)+'</div>');
     if(a.books)r.push('<div>📚 <b>Книги:</b> '+esc(a.books)+'</div>');
     if(a.movies)r.push('<div>🎬 <b>Фильмы:</b> '+esc(a.movies)+'</div>');
     if(a.mood)r.push('<div>💭 <b>Настроение:</b> '+esc(a.mood)+'</div>');}
@@ -11088,6 +11106,7 @@ function renderProfileEdit(){
   document.getElementById('ankStreet').value=a.street||'';
   const _ap=document.getElementById('ankProfession'); if(_ap) _ap.value=a.profession||'';
   const _as=document.getElementById('ankSpell'); if(_as) _as.value=a.spell||'';
+  const _af=document.getElementById('ankFood'); if(_af) _af.value=a.food||'';
   const _th=document.getElementById('editThoughtsInput'); if(_th) _th.value=i.thoughts||'';
   document.getElementById('ankBooks').value=a.books||'';document.getElementById('ankMovies').value=a.movies||'';
   document.getElementById('ankMood').value=a.mood||'';
@@ -11134,7 +11153,7 @@ function saveProfileAll(){
   const gender=((document.getElementById('ankGender')||{}).value||'').trim();
   const petGender=((document.getElementById('petGenderInput')||{}).value||'').trim();
   if(!gender){ toast('Укажи свой пол в анкете'); return; }
-  const a={fio:document.getElementById('ankFio').value.trim(),gender:gender,birth:birth,country:document.getElementById('ankCountry').value.trim(),city:document.getElementById('ankCity').value.trim(),street:document.getElementById('ankStreet').value.trim(),profession:((document.getElementById('ankProfession')||{}).value||'').trim(),spell:((document.getElementById('ankSpell')||{}).value||'').trim(),totem:cur.totem||'',totemName:document.getElementById('totemNameInput').value.trim(),petGender:petGender,books:document.getElementById('ankBooks').value.trim(),movies:document.getElementById('ankMovies').value.trim(),mood:document.getElementById('ankMood').value.trim()};
+  const a={fio:document.getElementById('ankFio').value.trim(),gender:gender,birth:birth,country:document.getElementById('ankCountry').value.trim(),city:document.getElementById('ankCity').value.trim(),street:document.getElementById('ankStreet').value.trim(),profession:((document.getElementById('ankProfession')||{}).value||'').trim(),spell:((document.getElementById('ankSpell')||{}).value||'').trim(),food:((document.getElementById('ankFood')||{}).value||'').trim(),totem:cur.totem||'',totemName:document.getElementById('totemNameInput').value.trim(),petGender:petGender,books:document.getElementById('ankBooks').value.trim(),movies:document.getElementById('ankMovies').value.trim(),mood:document.getElementById('ankMood').value.trim()};
   if((a.totem||a.totemName) && !petGender){ toast('Укажи пол питомца'); return; }
   const thoughts=((document.getElementById('editThoughtsInput')||{}).value||'').trim();
   db.ref('users/'+currentUser.uid).update({name:name,thoughts:thoughts});
