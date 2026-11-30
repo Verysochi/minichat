@@ -2364,7 +2364,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 01:30';
+const BUILD='30.11.2026 01:45';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3157,21 +3157,21 @@ const DAILY_WORDS_EN=[
   {w:'honest',ipa:'/ˈɒnɪst/',ru:'о́нист',tr:'честный',def:'говорящий правду, поступающий справедливо'}
 ];
 const DAILY_WORDS_JP=[
-  {w:'ありがとう',romaji:'arigatou',kana:'アリガトウ',ru:'аригато́',tr:'спасибо',def:'вежливое слово благодарности'},
-  {w:'友達',romaji:'tomodachi',kana:'トモダチ',ru:'томода́чи',tr:'друг',def:'человек, с которым дружат'},
-  {w:'空',romaji:'sora',kana:'ソラ',ru:'со́ра',tr:'небо',def:'пространство над землёй'},
-  {w:'花',romaji:'hana',kana:'ハナ',ru:'хана́',tr:'цветок',def:'часть растения, которая цветёт'},
-  {w:'夢',romaji:'yume',kana:'ユメ',ru:'юмэ́',tr:'мечта, сон',def:'то, что видят во сне, или заветное желание'},
-  {w:'家族',romaji:'kazoku',kana:'カゾク',ru:'кадзо́ку',tr:'семья',def:'близкие родные люди'},
-  {w:'海',romaji:'umi',kana:'ウミ',ru:'уми́',tr:'море',def:'большое пространство солёной воды'},
-  {w:'元気',romaji:'genki',kana:'ゲンキ',ru:'гэ́нки',tr:'бодрый, здоровый',def:'состояние энергии и хорошего самочувствия'},
-  {w:'星',romaji:'hoshi',kana:'ホシ',ru:'хоси́',tr:'звезда',def:'светящееся небесное тело'},
-  {w:'本',romaji:'hon',kana:'ホン',ru:'хон',tr:'книга',def:'печатное или письменное издание'},
-  {w:'水',romaji:'mizu',kana:'ミズ',ru:'мидзу́',tr:'вода',def:'прозрачная жидкость, необходимая для жизни'},
-  {w:'笑顔',romaji:'egao',kana:'エガオ',ru:'эга́о',tr:'улыбка',def:'радостное выражение лица'},
-  {w:'勇気',romaji:'yuuki',kana:'ユウキ',ru:'ю́ки',tr:'смелость',def:'готовность не отступать перед трудностями'},
-  {w:'希望',romaji:'kibou',kana:'キボウ',ru:'кибо́',tr:'надежда',def:'ожидание чего-то хорошего'},
-  {w:'学校',romaji:'gakkou',kana:'ガッコウ',ru:'гакко́',tr:'школа',def:'место, где учатся дети'}
+  {kanji:'ありがとう',hira:'ありがとう',kata:'アリガトウ',romaji:'arigatou',ru:'аригато́',tr:'спасибо',def:'вежливое слово благодарности'},
+  {kanji:'友達',hira:'ともだち',kata:'トモダチ',romaji:'tomodachi',ru:'томода́чи',tr:'друг',def:'человек, с которым дружат'},
+  {kanji:'空',hira:'そら',kata:'ソラ',romaji:'sora',ru:'со́ра',tr:'небо',def:'пространство над землёй'},
+  {kanji:'花',hira:'はな',kata:'ハナ',romaji:'hana',ru:'хана́',tr:'цветок',def:'часть растения, которая цветёт'},
+  {kanji:'夢',hira:'ゆめ',kata:'ユメ',romaji:'yume',ru:'юмэ́',tr:'мечта, сон',def:'то, что видят во сне, или заветное желание'},
+  {kanji:'家族',hira:'かぞく',kata:'カゾク',romaji:'kazoku',ru:'кадзо́ку',tr:'семья',def:'близкие родные люди'},
+  {kanji:'海',hira:'うみ',kata:'ウミ',romaji:'umi',ru:'уми́',tr:'море',def:'большое пространство солёной воды'},
+  {kanji:'元気',hira:'げんき',kata:'ゲンキ',romaji:'genki',ru:'гэ́нки',tr:'бодрый, здоровый',def:'состояние энергии и хорошего самочувствия'},
+  {kanji:'星',hira:'ほし',kata:'ホシ',romaji:'hoshi',ru:'хоси́',tr:'звезда',def:'светящееся небесное тело'},
+  {kanji:'本',hira:'ほん',kata:'ホン',romaji:'hon',ru:'хон',tr:'книга',def:'печатное или письменное издание'},
+  {kanji:'水',hira:'みず',kata:'ミズ',romaji:'mizu',ru:'мидзу́',tr:'вода',def:'прозрачная жидкость, необходимая для жизни'},
+  {kanji:'笑顔',hira:'えがお',kata:'エガオ',romaji:'egao',ru:'эга́о',tr:'улыбка',def:'радостное выражение лица'},
+  {kanji:'勇気',hira:'ゆうき',kata:'ユウキ',romaji:'yuuki',ru:'ю́ки',tr:'смелость',def:'готовность не отступать перед трудностями'},
+  {kanji:'希望',hira:'きぼう',kata:'キボウ',romaji:'kibou',ru:'кибо́',tr:'надежда',def:'ожидание чего-то хорошего'},
+  {kanji:'学校',hira:'がっこう',kata:'ガッコウ',romaji:'gakkou',ru:'гакко́',tr:'школа',def:'место, где учатся дети'}
 ];
 const DAILY_WORDS_TT=[
   {w:'рәхмәт',ru:'рахмэ́т',tr:'спасибо',def:'слово благодарности'},
@@ -3288,8 +3288,10 @@ function checkDailyBots(){
     'Значение: '+wEn.def,
     '',
     '🇯🇵 Японский:',
-    'Иероглиф: '+wJp.w,
-    'Ромадзи: '+wJp.romaji,
+    'Кандзи: '+wJp.kanji,
+    'Хирагана: '+wJp.hira,
+    'Катакана: '+wJp.kata,
+    'Ромадзи (лат.): '+wJp.romaji,
     'Чтение (рус.): '+wJp.ru,
     'Перевод: '+wJp.tr,
     'Значение: '+wJp.def,
