@@ -2365,7 +2365,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 03:55';
+const BUILD='30.11.2026 04:00';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3411,8 +3411,16 @@ function checkDailyBots(){
 
   // Факт дня
   const fact=_dailyPick(DAILY_FACTS,'fact');
+  const factImgs=['https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/640px-FullMoon2010.jpg','https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Fronalpstock_big.jpg/640px-Fronalpstock_big.jpg','https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/NGC_4414_%28NASA-med%29.jpg/640px-NGC_4414_%28NASA-med%29.jpg','https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/640px-The_Earth_seen_from_Apollo_17.jpg'];
+  const factImg=factImgs[Math.abs((Date.now()/86400000|0))%factImgs.length];
+  const factRich='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(59,130,246,.10));border:1px solid rgba(16,185,129,.22)">'
+    +'<img src="'+escH(factImg)+'" alt="Факт дня" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block" onerror="this.style.display=\'none\'">'
+    +'<div style="font-size:13px;color:rgba(255,255,255,.55);margin-bottom:8px">🧠 Факт дня</div>'
+    +'<div style="font-size:20px;font-weight:800;line-height:1.45;color:#fff">'+escH(fact)+'</div>'
+    +'<div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,.55)">Знал(а) об этом? Расскажи друзьям!</div></div>';
   _pushDailyBot('fact-'+today,{
     text:'🧠 *Факт дня*\n\n**'+fact+'**\n\n*Знал(а) об этом? Расскажи друзьям!*',
+    botRichHtml:factRich,
     author:'🧠 Факт дня',
     authorUid:'factbot',
     color:'#10b981',
@@ -3459,11 +3467,15 @@ function checkDailyBots(){
 
   // Стих дня
   const p=_dailyPick(DAILY_POEMS,'poem');
+  const pLines=String(p.text||'').split('\n');
+  const pPreview=pLines.slice(0,4).join('\n');
+  const pRest=pLines.slice(4).join('\n');
   const pRich='<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">'
     +'<img src="'+escH(p.img)+'" alt="'+escH(p.author)+'" loading="lazy" style="width:110px;height:140px;object-fit:cover;border-radius:12px;flex:0 0 auto;box-shadow:0 8px 24px rgba(0,0,0,.3)" onerror="this.style.display=\'none\'">'
     +'<div style="flex:1;min-width:220px"><div style="font-size:12px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px">📜 Стих дня</div>'
     +'<div style="font-size:22px;font-weight:800;color:#fff;margin:4px 0">'+escH(p.title)+'</div>'
-    +'<div style="white-space:pre-line;font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);margin:8px 0">'+escH(p.text)+'</div>'
+    +'<div style="white-space:pre-line;font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);margin:8px 0">'+escH(pPreview)+(pRest?'\n…':'')+'</div>'
+    +(pRest?'<details style="margin:4px 0 8px"><summary style="cursor:pointer;color:#fcd34d;font-weight:700;user-select:none">Читать далее</summary><div style="white-space:pre-line;font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);margin-top:8px">'+escH(pRest)+'</div></details>':'')
     +'<div style="font-size:13px;color:#fcd34d;font-weight:700">— '+escH(p.author)+' <span style="color:rgba(255,255,255,.45);font-weight:500">('+escH(p.years)+')</span></div></div></div>';
   _pushDailyBot('poem-'+today,{text:'📜 '+p.title+'\n\n'+p.text+'\n\n— '+p.author,botRichHtml:pRich,author:'📜 Стих дня',authorUid:'poembot',color:'#fbbf24',poemSlot:'poem-'+today,url:p.img,type:'image'});
 
@@ -3492,7 +3504,9 @@ function checkDailyBots(){
   // Опрос дня
   const dp=_dailyPick(DAILY_POLLS,'poll');
   const dpPoll={question:dp.q, multi:false, options:dp.opts.map(t=>({text:t})), votes:{}};
-  _pushDailyBot('poll-'+today,{text:'📊 Опрос дня\n\n'+dp.q, author:'📊 Опрос дня',authorUid:'pollbot',color:'#60a5fa',pollSlot:'poll-'+today,poll:dpPoll});
+  const pollImg='https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Question_mark_%28black%29.svg/640px-Question_mark_%28black%29.svg.png';
+  const pollRich='<div style="padding:12px;border-radius:14px;background:linear-gradient(135deg,rgba(96,165,250,.16),rgba(139,92,246,.10));border:1px solid rgba(96,165,250,.22);margin-bottom:8px"><img src="'+escH(pollImg)+'" alt="Опрос" loading="lazy" style="width:100%;max-height:160px;object-fit:contain;background:rgba(255,255,255,.04);border-radius:12px;margin-bottom:10px;display:block;padding:10px" onerror="this.style.display=\'none\'"><div style="font-size:13px;color:rgba(255,255,255,.55)">📊 Опрос дня</div><div style="font-size:20px;font-weight:800;color:#fff;margin-top:4px">'+escH(dp.q)+'</div></div>';
+  _pushDailyBot('poll-'+today,{text:'📊 Опрос дня\n\n'+dp.q, botRichHtml:pollRich, author:'📊 Опрос дня',authorUid:'pollbot',color:'#60a5fa',pollSlot:'poll-'+today,poll:dpPoll});
 }
 
 function checkHolidayNews(){
@@ -6200,13 +6214,17 @@ function openPollCreator(){
 function closePollCreator(){ const m=document.getElementById('pollCreatorModal'); if(m) m.style.display='none'; }
 function addPollOption(val){
   const w=document.getElementById('pollOptionsWrap'); if(!w) return;
+  if(w.querySelectorAll('.poll-create-opt').length>=10){ toast('Максимум 10 ответов'); return; }
   const d=document.createElement('div'); d.className='poll-create-opt';
-  d.innerHTML='<input type="text" class="poll-opt-input" placeholder="Вариант ответа" maxlength="120" value="'+escA(val||'')+'"><button class="btn btn-outline btn-sm" style="width:auto;padding:6px 10px" onclick="this.parentNode.remove()">✕</button>';
+  d.innerHTML='<input type="text" class="poll-opt-input" placeholder="Ответ" maxlength="120" value="'+escA(val||'')+'"><button class="btn btn-outline btn-sm" style="width:auto;padding:6px 10px" onclick="this.parentNode.remove()">✕</button>';
   w.appendChild(d);
 }
 function createPoll(){
-  if(!currentChatId) return;
+  if(!currentChatId){ toast('Открой чат'); return; }
   if(typeof dmGuard==='function' && !dmGuard()) return;
+  if(!currentIsGroup && !currentOtherUid){
+    try{ const parts=String(currentChatId).split('_'); currentOtherUid=parts.filter(x=>x!==currentUser.uid)[0]||null; }catch(e){}
+  }
   const q=(document.getElementById('pollQuestion').value||'').trim();
   if(!q){ toast('Введите тему опроса'); return; }
   const multi=!!document.getElementById('pollMulti').checked;
@@ -6220,6 +6238,7 @@ function createPoll(){
   commitMessage(currentChatId,key,p,'📊 Опрос: '+q);
   closePollCreator();
   if(typeof cancelReply==='function') try{ cancelReply(); }catch(e){}
+  toast('📊 Опрос отправлен');
 }
 function pollVotesCount(poll){
   const votes=(poll&&poll.votes)||{}; let total=0; const per=(poll.options||[]).map(()=>0);
@@ -12536,17 +12555,20 @@ boot();
 
 
 <div id="pollCreatorModal" class="modal-bg" style="display:none;z-index:9000" onclick="if(event.target===this)closePollCreator()">
-  <div class="modal-box" style="max-width:520px;width:calc(100% - 24px)">
-    <div class="modal-title">📊 Создать опрос</div>
-    <div class="input-group"><label>Тема опроса</label><input type="text" id="pollQuestion" placeholder="Например: Куда идём?" maxlength="200"></div>
+  <div class="modal-box" style="max-width:520px;width:calc(100% - 24px);position:relative">
+    <button onclick="closePollCreator()" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border:none;border-radius:8px;background:#e53935;color:#111;font-size:18px;font-weight:900;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center" title="Закрыть">✕</button>
+    <div class="modal-title" style="padding-right:40px">📊 Создать опрос</div>
+    <div class="input-group"><label>Заголовок</label><input type="text" id="pollQuestion" placeholder="Например: Куда идём?" maxlength="200"></div>
     <div class="input-group">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pollMulti" style="width:auto"> Несколько вариантов ответа</label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pollMulti" style="width:auto"> 1 или несколько ответов</label>
     </div>
+    <div class="input-group"><label>Ответы</label></div>
     <div id="pollOptionsWrap"></div>
     <div class="row" style="gap:8px;margin-top:8px">
-      <button class="btn btn-outline" style="flex:1" onclick="addPollOption()">+ Вариант</button>
+      <button class="btn btn-outline" style="flex:1" onclick="addPollOption()">+ Добавить ещё ответ</button>
       <button class="btn btn-primary" style="flex:1" onclick="createPoll()">Создать</button>
     </div>
+    <div style="font-size:12px;color:var(--text3);margin-top:6px">Максимум 10 ответов</div>
     <button class="btn btn-outline" style="margin-top:8px" onclick="closePollCreator()">Отмена</button>
   </div>
 </div>
