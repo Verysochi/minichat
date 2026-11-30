@@ -2365,7 +2365,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 02:45';
+const BUILD='30.11.2026 03:00';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3243,7 +3243,7 @@ const DAILY_WATCH=[
   {type:'Сериал',age:'0+',title:'Смешарики',desc:'Короткие истории о круглых друзьях и их приключениях.',why:'Добрые сюжеты и полезные мысли'},
   {type:'Аниме',age:'6+',title:'Ведьмина служба доставки',desc:'Юная ведьма Кики начинает самостоятельную жизнь в новом городе.',why:'Про взросление и уверенность в себе'},
   {type:'Аниме',age:'6+',title:'Понё на утёсе',desc:'Золотая рыбка Понё мечтает стать человеком.',why:'Сказочная и добрая история',img:'https://upload.wikimedia.org/wikipedia/en/5/51/Ponyo.png'},
-  {type:'Мультфильм',age:'6+',title:'Паддингтон',desc:'Вежливый медвежонок из Перу ищет дом в Лондоне.',why:'Добрый семейный фильм',img:'https://upload.wikimedia.org/wikipedia/en/1/1c/Paddington_Poster.jpg'},
+  {type:'Мультфильм',age:'6+',title:'Паддингтон',desc:'Вежливый медвежонок из Перу ищет дом в Лондоне.',why:'Добрый семейный фильм',img:'https://upload.wikimedia.org/wikipedia/en/0/06/PaddingtonPOSTER.jpg'},
   {type:'Мультфильм',age:'6+',title:'Лего. Фильм',desc:'Обычная фигурка Лего оказывается героем большого приключения.',why:'Весело и про веру в себя'},
   {type:'Мультфильм',age:'6+',title:'Энканто',desc:'Семья Мадригаль живёт в волшебном доме, где у каждого есть дар.',why:'Про семью и принятие себя'},
   {type:'Мультфильм',age:'6+',title:'Лука',desc:'Двое друзей-морских чудиков проводят незабываемое лето в Италии.',why:'Про дружбу и смелость',img:'https://upload.wikimedia.org/wikipedia/en/3/33/Luca_%282021_film%29.png'},
@@ -3334,11 +3334,15 @@ function checkDailyBots(){
       {k:'Перевод',v:'<b style="color:#bfdbfe">'+escH(wEn.tr)+'</b>'},
       {k:'Значение',v:escH(wEn.def)}
     ])
-    +wordCard('Японский','#fb7185','🇯🇵','<span style="color:#fda4af">'+escH(wJp.kanji)+'</span>',[
-      {k:'Кандзи',v:'<b style="font-size:20px">'+escH(wJp.kanji)+'</b>'},
-      {k:'Хирагана',v:'<span style="font-size:18px">'+escH(wJp.hira)+'</span>'},
-      {k:'Катакана',v:'<span style="font-size:18px">'+escH(wJp.kata)+'</span>'},
-      {k:'Ромадзи',v:'<code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px">'+escH(wJp.romaji)+'</code>'},
+    +wordCard('Японский','#fb7185','🇯🇵',
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">'
+      +'<div style="text-align:center"><div style="font-size:38px;font-weight:900;color:#fda4af;line-height:1">'+escH(wJp.kanji)+'</div><div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:3px;letter-spacing:.3px">КАНДЗИ</div></div>'
+      +'<div style="color:rgba(255,255,255,.25);font-size:20px;padding-bottom:10px">›</div>'
+      +'<div style="text-align:center"><div style="font-size:22px;color:#fff;line-height:1.2">'+escH(wJp.hira)+'</div><div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:3px">хирагана</div></div>'
+      +'<div style="text-align:center"><div style="font-size:22px;color:rgba(255,255,255,.85);line-height:1.2">'+escH(wJp.kata)+'</div><div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:3px">катакана</div></div>'
+      +'<div style="text-align:center"><div style="font-size:15px;line-height:1.2"><code style="background:rgba(255,255,255,.08);padding:2px 7px;border-radius:6px;color:#fff">'+escH(wJp.romaji)+'</code></div><div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:3px">ромадзи</div></div>'
+      +'</div>',
+    [
       {k:'Чтение (рус.)',v:'<i style="color:rgba(255,255,255,.7)">['+escH(wJp.ru)+']</i>'},
       {k:'Перевод',v:'<b style="color:#fecdd3">'+escH(wJp.tr)+'</b>'},
       {k:'Значение',v:escH(wJp.def)}
@@ -9674,7 +9678,8 @@ function renderNews(){
       const pal={ 'Мультфильм':['#1f6feb','#8b5cf6'],'Сериал':['#0ea5e9','#22c55e'],'Аниме':['#f59e0b','#ef4444'] };
       const g=pal[n.watchType]||['#6366f1','#8b5cf6'];
       const emoji=n.watchType==='Аниме'?'🎌':n.watchType==='Сериал'?'📺':'🎬';
-      const img=n.url&&n.type==='image'?'<img src="'+esc(n.url)+'" alt="'+esc(n.watchTitle)+'" loading="lazy" style="width:96px;height:136px;object-fit:cover;border-radius:10px;flex:0 0 auto;box-shadow:0 8px 24px rgba(0,0,0,.35);background:rgba(255,255,255,.06)" onerror="this.style.display=\'none\'">' : '<div style="width:96px;height:136px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:42px;background:rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.25)">'+emoji+'</div>';
+      const fb='<div style="width:96px;height:136px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:42px;background:rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.25)">'+emoji+'</div>';
+      const img=n.url&&n.type==='image'?'<img src="'+esc(n.url)+'" alt="'+esc(n.watchTitle)+'" loading="lazy" style="width:96px;height:136px;object-fit:cover;border-radius:10px;flex:0 0 auto;box-shadow:0 8px 24px rgba(0,0,0,.35);background:rgba(255,255,255,.06)" onerror="this.outerHTML=decodeURIComponent(\''+encodeURIComponent(fb)+'\')">' : fb;
       return '<div style="display:flex;gap:12px;align-items:stretch;padding:12px;margin:0 0 10px;border-radius:14px;background:linear-gradient(135deg,'+g[0]+'22,'+g[1]+'18);border:1px solid rgba(255,255,255,.08)">'+img+
         '<div style="min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px">'+
         '<div style="font-size:11px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.6px">'+esc(n.watchType||'')+' · '+esc(n.watchAge||'')+'</div>'+
