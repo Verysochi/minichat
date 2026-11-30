@@ -2361,7 +2361,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='29.11.2026 23:15';
+const BUILD='29.11.2026 23:45';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -9128,8 +9128,16 @@ function pickCommentMedia(base,id){
       });
       const th=await thumbFromDataUrl(data,type);
       pendingCommentMedia[id]={data,type,name:f.name,thumb:th,size:f.size};
-      const b=document.getElementById('ncm_'+id);
-      if(b)b.innerHTML='<div class="thumb-prev"><img src="'+(th||data)+'"><div class="tn">📎 '+esc(f.name)+'<br><span style="color:var(--text3)">'+fmtSize(f.size)+'</span></div><button class="header-btn" style="width:30px;height:30px;font-size:13px;background:var(--surface3)" onclick="clearCommentMedia(\''+id+'\')"><span class="hicon">✕</span></button></div>';
+      // Пишем превью в отдельный блок панели комментариев, а не перезаписываем весь контейнер
+      // (иначе стирается поле ввода и кнопка «Отправить»).
+      const md=document.getElementById('cpMedia');
+      if(md){
+        md.innerHTML='<div class="mc-item" style="display:flex;align-items:center;gap:8px;'+
+          (th?'':'opacity:.5')+'"><img src="'+(th||data)+'" style="width:44px;height:44px;border-radius:8px;object-fit:cover">'+
+          '<div style="font-size:12px;line-height:1.25;min-width:0">📎 '+esc(f.name)+
+          '<div style="color:var(--text3);font-size:10px">'+fmtSize(f.size)+'</div></div>'+
+          '<button class="header-btn" style="width:28px;height:28px;font-size:13px;background:var(--surface3);flex-shrink:0" onclick="clearCommentMedia(\''+id+'\')"><span class="hicon">✕</span></button></div>';
+      }
     }catch(e){toast('Не удалось подготовить фото');}
   };
   inp.click();
@@ -9446,14 +9454,18 @@ function weatherMapHtml(n){
   const gid='wmBg'+String(n.ts||0).replace(/\D/g,'').slice(-8);
   let svg='<svg class="weather-map-svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Карта погоды">';
   svg+='<defs>';
-  svg+='<linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(12,36,66,.80)"/><stop offset="100%" stop-color="rgba(6,22,44,.92)"/></linearGradient>';
-  svg+='<radialGradient id="'+gid+'Glow" cx="50%" cy="40%" r="70%"><stop offset="60%" stop-color="rgba(90,140,180,.14)"/><stop offset="100%" stop-color="rgba(6,22,44,.0)"/></radialGradient>';
+  svg+='<linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(10,30,58,.88)"/><stop offset="100%" stop-color="rgba(4,16,34,.96)"/></linearGradient>';
+  svg+='<radialGradient id="'+gid+'Glow" cx="40%" cy="35%" r="80%"><stop offset="50%" stop-color="rgba(70,130,180,.18)"/><stop offset="100%" stop-color="rgba(4,16,34,.0)"/></radialGradient>';
+  svg+='<filter id="'+gid+'Blur"><feGaussianBlur stdDeviation="3"/></filter>';
   svg+='</defs>';
   svg+='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="12" fill="url(#'+gid+')"/>';
   svg+='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="12" fill="url(#'+gid+'Glow)"/>';
   const land=[[62,28],[61,36],[58,40],[56,44],[54,50],[52,56],[53,64],[54,74],[56,84],[54,88],[48,86],[45,75],[44,60],[43,48],[42,40],[44,36],[47,34],[50,31],[54,29],[58,27]];
   const lp=land.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('');
   svg+='<polygon points="'+lp+'" fill="rgba(74,140,90,.16)" stroke="rgba(140,200,150,.14)" stroke-width="1"/>';
+  // Схематичные зоны осадков/облаков (как на метео-радицах) — цветные полупрозрачные пятна
+  const precip=[[70,45,60,40,'rgba(90,160,240,.16)'],[45,75,50,35,'rgba(140,100,220,.14)'],[85,55,45,30,'rgba(240,120,120,.12)'],[30,120,55,40,'rgba(120,220,160,.11)']];
+  precip.forEach(pr=>{svg+='<ellipse cx="'+X(pr[0]).toFixed(1)+'" cy="'+Y(pr[1]).toFixed(1)+'" rx="'+pr[2]+'" ry="'+pr[3]+'" fill="'+pr[4]+'" filter="url(#'+gid+'Blur)"/>;'});
   const azSea=[[47.2,34.8],[47.1,36.0],[46.8,37.2],[46.5,38.5],[46.0,39.0],[45.5,38.2],[45.3,37.0],[45.6,35.8],[46.2,35.0],[46.8,34.7]];
   svg+='<polygon points="'+azSea.map(p=>' '+X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join('')+'" fill="rgba(56,140,200,.22)" stroke="rgba(120,190,240,.14)" stroke-width="0.7"/>';
   svg+='<text x="'+X(36.7).toFixed(1)+'" y="'+Y(46.2).toFixed(1)+'" font-size="6.5" fill="rgba(150,205,240,.38)" text-anchor="middle">Азовское море</text>';
@@ -9525,10 +9537,20 @@ function weatherMapHtml(n){
   });
   svg+='</svg>';
   const byTemp=items.slice().sort((a,b)=>parseFloat(b.temp)-parseFloat(a.temp));
+  // базовый город для расстояний — первый в списке источников (Азов)
+  const baseSp=WEATHER_SPOTS[0];
+  const hav=(lat1,lon1,lat2,lon2)=>{
+    const R=6371,toRad=x=>x*Math.PI/180;
+    const dLat=toRad(lat2-lat1), dLon=toRad(lon2-lon1);
+    const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+    return Math.round(2*R*Math.asin(Math.sqrt(a)));
+  };
   let list='<div class="weather-map-list">';
   byTemp.forEach(it=>{
     const warn=it.alert?' <span title="Аномалия" style="font-size:11px">⚠️</span>':'';
-    list+='<div class="wm-row"><span class="wm-wx">'+esc(it.wx)+'</span><span class="wm-emoji">'+it.sp.emoji+'</span><span class="wm-name" title="'+esc(it.sp.name)+'">'+esc(it.sp.name.replace(' (Рост. обл.)',''))+'</span><span class="wm-temp">'+esc(it.temp)+warn+'</span></div>';
+    const dist=hav(baseSp.lat,baseSp.lon,it.sp.lat,it.sp.lon);
+    const distHtml=dist?'<span class="wm-dist">↔ '+dist+' км</span>':'';
+    list+='<div class="wm-row"><span class="wm-wx">'+esc(it.wx)+'</span><span class="wm-emoji">'+it.sp.emoji+'</span><span class="wm-name" title="'+esc(it.sp.name)+'">'+esc(it.sp.name.replace(' (Рост. обл.)',''))+'</span><span class="wm-temp">'+esc(it.temp)+warn+'</span>'+distHtml+'</div>';
   });
   list+='</div>';
   return '<div class="weather-map-wrap">'+svg+list+'</div>';
