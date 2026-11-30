@@ -2361,7 +2361,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='29.11.2026 23:00';
+const BUILD='29.11.2026 23:15';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -9513,10 +9513,10 @@ function weatherMapHtml(n){
     svg+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y-9).toFixed(1)+'" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.95)">'+esc(it.wx||'☁️')+'</text>';
     const lh=it.feel?72:52;
     let rxp,tx;
-    if(p.anchor==='start'){ rxp=p.lx+8; tx=p.lx+16; }
-    else if(p.anchor==='end'){ rxp=p.lx-lh+0; tx=p.lx-8; }
-    else { rxp=p.lx-56; tx=p.lx; }
-    const ry0=p.ly-lh+8;
+    if(p.anchor==='start'){ rxp=Math.max(0,Math.min(W-lh,p.lx+8)); tx=rxp+8; }
+    else if(p.anchor==='end'){ rxp=Math.max(0,Math.min(W-lh,p.lx-lh)); tx=rxp+lh-8; }
+    else { rxp=Math.max(0,Math.min(W-lh,p.lx-lh/2)); tx=rxp+lh/2; }
+    const ry0=Math.max(0,Math.min(H-lh,p.ly-lh+8));
     svg+='<rect x="'+rxp.toFixed(1)+'" y="'+ry0.toFixed(1)+'" width="'+lh.toFixed(1)+'" height="'+lh.toFixed(1)+'" rx="7" fill="rgba(15,23,42,.78)" stroke="rgba(255,255,255,.16)" stroke-width="1"/>';
     svg+='<text x="'+tx.toFixed(1)+'" y="'+(ry0+14).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="7.5" fill="rgba(190,210,235,.72)">'+esc(name)+'</text>';
     svg+='<text x="'+tx.toFixed(1)+'" y="'+(ry0+30).toFixed(1)+'" text-anchor="'+p.anchor+'" font-size="13" fill="#fff" font-weight="800">'+esc(it.temp)+'</text>';
