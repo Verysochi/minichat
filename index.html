@@ -2365,7 +2365,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 03:00';
+const BUILD='30.11.2026 03:30';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3253,6 +3253,43 @@ const DAILY_WATCH=[
   {type:'Сериал',age:'6+',title:'Соник Бум',desc:'Соник и друзья защищают остров и попадают в забавные ситуации.',why:'Лёгкий юмор и приключения'}
 ];
 
+const DAILY_QUOTES=[
+  {q:'Не важно, как медленно ты идёшь, главное — не останавливаться.',a:'Конфуций',ctx:'Про упорство'},
+  {q:'Сила не в том, чтобы никогда не падать, а в том, чтобы подниматься каждый раз.',a:'Наруто Узумаки, «Наруто»',ctx:'Аниме · про стойкость'},
+  {q:'Будь собой; все остальные роли уже заняты.',a:'Оскар Уайльд',ctx:'Про индивидуальность'},
+  {q:'Даже самый маленький человек может изменить ход будущего.',a:'Галадриэль, «Властелин колец»',ctx:'Культовая фраза · про смелость'},
+  {q:'Тот, кто не рискует, тот не пьёт шампанского.',a:'Народная мудрость',ctx:'Про смелость пробовать'},
+  {q:'Если можешь мечтать об этом — можешь это сделать.',a:'Уолт Дисней',ctx:'Про мечту'},
+  {q:'Важно не то, что ты смотришь, а то, что ты видишь.',a:'Генри Дэвид Торо',ctx:'Про внимательность'},
+  {q:'Друзья — это часть нашей семьи, которую мы выбираем сами.',a:'Аноним',ctx:'Про дружбу'},
+  {q:'В мире нет ничего невозможного — само слово говорит: «Я возможно!»',a:'Одри Хепбёрн',ctx:'Про оптимизм'},
+  {q:'Секрет того, чтобы начать, — разбить сложную задачу на маленькие и сделать первую.',a:'Марк Твен',ctx:'Про дела'},
+  {q:'Настоящая магия — это никогда не сдаваться.',a:'Аста, «Black Clover»',ctx:'Аниме · про настойчивость'},
+  {q:'Человек — это то, во что он верит.',a:'Антон Чехов',ctx:'Про характер'}
+];
+const DAILY_POEMS=[
+  {title:'У лукоморья',author:'Александр Пушкин',years:'1799–1837',text:'У лукоморья дуб зелёный;\nЗлатая цепь на дубе том:\nИ днём и ночью кот учёный\nВсё ходит по цепи кругом…',img:'https://upload.wikimedia.org/wikipedia/commons/5/56/Kiprensky_Pushkin.jpg'},
+  {title:'Весенняя гроза',author:'Фёдор Тютчев',years:'1803–1873',text:'Люблю грозу в начале мая,\nКогда весенний, первый гром,\nКак бы резвяся и играя,\nГрохочет в небе голубом…',img:'https://upload.wikimedia.org/wikipedia/commons/3/3c/Tiutchev.jpg'},
+  {title:'Берёза',author:'Сергей Есенин',years:'1895–1925',text:'Белая берёза\nПод моим окном\nПринакрылась снегом,\nТочно серебром…',img:'https://upload.wikimedia.org/wikipedia/commons/a/a7/Sergey_Yesenin.jpg'},
+  {title:'Зимнее утро',author:'Александр Пушкин',years:'1799–1837',text:'Мороз и солнце; день чудесный!\nЕщё ты дремлешь, друг прелестный —\nПора, красавица, проснись:\nОткрой сомкнуты негой взоры…',img:'https://upload.wikimedia.org/wikipedia/commons/5/56/Kiprensky_Pushkin.jpg'},
+  {title:'Парус',author:'Михаил Лермонтов',years:'1814–1841',text:'Белеет парус одинокой\nВ тумане моря голубом!..\nЧто ищет он в стране далёкой?\nЧто кинул он в краю родном?..',img:'https://upload.wikimedia.org/wikipedia/commons/2/24/Mikhail_lermontov.jpg'},
+  {title:'Бородино (отрывок)',author:'Михаил Лермонтов',years:'1814–1841',text:'— Скажи-ка, дядя, ведь не даром\nМосква, спалённая пожаром,\nФранцузу отдана?\nВедь были ж схватки боевые,\nДа, говорят, ещё какие!..',img:'https://upload.wikimedia.org/wikipedia/commons/2/24/Mikhail_lermontov.jpg'},
+  {title:'Что такое хорошо',author:'Владимир Маяковский',years:'1893–1930',text:'Крошка сын к отцу пришёл,\nи спросила кроха:\n— Что такое хорошо\nи что такое плохо?..',img:'https://upload.wikimedia.org/wikipedia/commons/5/50/Majakovszkij.jpg'}
+];
+const DAILY_JOKES=[
+  {j:'— Почему компьютер замёрз?\n— Потому что оставил открытым много окон!',m:'Когда ты «просто на минутку» открыл 47 вкладок',e:'🪟💻'},
+  {j:'— Как называют кота-программиста?\n— Кот-лин!',m:'Когда код наконец заработал, но ты не знаешь почему',e:'🐱‍💻'},
+  {j:'— Что сказал один океан другому?\n— Ничего, они просто помахали!',m:'Я, когда увидел друга через улицу',e:'🌊👋'},
+  {j:'— Почему книга по математике грустная?\n— Потому что у неё слишком много задач!',m:'Я в понедельник утром',e:'📚😅'},
+  {j:'— Что делает пчела в тренажёрном зале?\n— Жужжит-пресс!',m:'Пчела после тренировки: «Бззз-здоров!»',e:'🐝💪'},
+  {j:'— Почему робот пошёл в отпуск?\n— Ему нужно было перезагрузиться!',m:'Мой мозг в пятницу вечером',e:'🤖🔋'}
+];
+const DAILY_GAMES=[
+  {title:'Roblox: создавай своё',text:'В Roblox можно не только играть, но и создавать собственные миры в Roblox Studio. Многие популярные игры сделали сами игроки!',tip:'Совет: начни с простых obby-карт и изучай основы.',tag:'Roblox'},
+  {title:'Игры учат командной работе',text:'В командных играх важно договариваться, слушать друг друга и распределять роли. Это полезный навык и в жизни.',tip:'Совет: играй дружелюбно и уважай команду.',tag:'Игры'},
+  {title:'Roblox: безопасность',text:'Никогда не делись паролем, личным адресом или номером телефона в играх. Если кто-то ведёт себя странно — расскажи взрослому.',tip:'Совет: используй надёжный пароль и настройки приватности.',tag:'Безопасность'},
+  {title:'Интересный факт про игры',text:'Первые видеоигры были очень простыми, но именно они начали большую индустрию. Сегодня игры совмещают искусство, музыку, историю и программирование.',tip:'Совет: попробуй узнать, как создаётся любимая игра.',tag:'Факт'}
+];
 function _dailyPick(arr, key){
   const now=mskNow();
   const dayNum=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
@@ -3326,8 +3363,29 @@ function checkDailyBots(){
     +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(34,197,94,.08)"><b style="color:#86efac">🇹🇷 Татарский</b><br>Кириллица с особыми буквами: Ә ә, Ө ө, Ү ү, Җ җ, Ң ң, Һ һ<br>Пример: рәхмәт — «рахмэт», спасибо.</div>'
     +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(245,158,11,.08)"><b style="color:#fcd34d">🇷🇺 Русский</b><br>Кириллица, 33 буквы. Важно ударение: любозна́тельность — ударный слог произносится сильнее.</div>'
     +'</div></details>';
+  const WORD_POSTERS={
+    'друг':'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Two_young_friends.jpg/640px-Two_young_friends.jpg',
+    'дружба':'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Two_young_friends.jpg/640px-Two_young_friends.jpg',
+    'семья':'https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Family_Portrait.jpg/640px-Family_Portrait.jpg',
+    'небо':'https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Sky_cloudy.JPG/640px-Sky_cloudy.JPG',
+    'цветок':'https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Sunflower_sky_backdrop.jpg/640px-Sunflower_sky_backdrop.jpg',
+    'море':'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Clouds_over_the_Atlantic_Ocean.jpg/640px-Clouds_over_the_Atlantic_Ocean.jpg',
+    'звезда':'https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Starsinthesky.jpg/640px-Starsinthesky.jpg',
+    'книга':'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Books-aj.svg_aj_ashton_01.svg/640px-Books-aj.svg_aj_ashton_01.svg.png',
+    'вода':'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Water_drop_001.jpg/640px-Water_drop_001.jpg',
+    'улыбка':'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Smiling_little_girl.jpg/640px-Smiling_little_girl.jpg',
+    'мечта':'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Milky_Way_Arch.jpg/640px-Milky_Way_Arch.jpg',
+    'путешествие':'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Mountain_landscape.jpg/640px-Mountain_landscape.jpg',
+    'храбрый':'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Fronalpstock_big.jpg/640px-Fronalpstock_big.jpg',
+    'любопытный':'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/GoldenGateBridge-001.jpg/640px-GoldenGateBridge-001.jpg'
+  };
+  const heroKey=(wEn.tr||wJp.tr||wRu.w||'').toLowerCase();
+  let heroImg=''; let heroWord='';
+  for(const k of [wEn.tr,wJp.tr,wTt.tr,wRu.w,wEn.w]){ const kk=String(k||'').toLowerCase(); if(WORD_POSTERS[kk]){ heroImg=WORD_POSTERS[kk]; heroWord=k; break; } }
+  const heroBlock = heroImg ? '<div style="margin:0 0 12px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)"><img src="'+escH(heroImg)+'" alt="'+escH(heroWord)+'" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;display:block" onerror="this.parentNode.style.display=\'none\'"><div style="padding:10px 12px;font-size:13px;color:rgba(255,255,255,.78)">🖼️ Постер к слову: <b style="color:#fff">'+escH(heroWord)+'</b> — представь это слово в реальной жизни и попробуй составить с ним предложение.</div></div>' : '<div style="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13px;color:rgba(255,255,255,.78)">💡 Попробуй составить предложение с сегодняшними словами и использовать одно из них в разговоре.</div>';
   const wordsRich=
     '<div style="font-size:14px;color:rgba(255,255,255,.72);margin-bottom:6px">📚 <i>Учимся вместе — по одному слову каждый день</i></div>'
+    +heroBlock
     +alphabetsHtml
     +wordCard('Английский','#60a5fa','🇬🇧','<span style="color:#93c5fd">'+escH(wEn.w)+'</span>',[
       {k:'Транскрипция',v:'<code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px">'+escH(wEn.ipa)+'</code> <i style="color:rgba(255,255,255,.65)">['+escH(wEn.ru)+']</i>'},
@@ -3402,6 +3460,45 @@ function checkDailyBots(){
   };
   if(pick.img){ watchPayload.url=pick.img; watchPayload.type='image'; }
   _pushDailyBot('watch-'+today,watchPayload);
+
+  // Цитата дня
+  const q=_dailyPick(DAILY_QUOTES,'quote');
+  const qRich='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(59,130,246,.10));border:1px solid rgba(139,92,246,.25)">'
+    +'<div style="font-size:13px;color:rgba(255,255,255,.55);margin-bottom:8px">💬 Цитата дня</div>'
+    +'<div style="font-size:22px;font-weight:800;line-height:1.4;color:#fff">«'+escH(q.q)+'»</div>'
+    +'<div style="margin-top:10px;font-size:14px;color:#c4b5fd;font-weight:700">— '+escH(q.a)+'</div>'
+    +'<div style="margin-top:4px;font-size:12px;color:rgba(255,255,255,.5)">'+escH(q.ctx)+'</div></div>';
+  _pushDailyBot('quote-'+today,{text:'💬 Цитата дня\n\n«'+q.q+'»\n— '+q.a,botRichHtml:qRich,author:'💬 Цитата дня',authorUid:'quotebot',color:'#a78bfa',quoteSlot:'quote-'+today});
+
+  // Стих дня
+  const p=_dailyPick(DAILY_POEMS,'poem');
+  const pRich='<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">'
+    +'<img src="'+escH(p.img)+'" alt="'+escH(p.author)+'" loading="lazy" style="width:110px;height:140px;object-fit:cover;border-radius:12px;flex:0 0 auto;box-shadow:0 8px 24px rgba(0,0,0,.3)" onerror="this.style.display=\'none\'">'
+    +'<div style="flex:1;min-width:220px"><div style="font-size:12px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px">📜 Стих дня</div>'
+    +'<div style="font-size:22px;font-weight:800;color:#fff;margin:4px 0">'+escH(p.title)+'</div>'
+    +'<div style="white-space:pre-line;font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);margin:8px 0">'+escH(p.text)+'</div>'
+    +'<div style="font-size:13px;color:#fcd34d;font-weight:700">— '+escH(p.author)+' <span style="color:rgba(255,255,255,.45);font-weight:500">('+escH(p.years)+')</span></div></div></div>';
+  _pushDailyBot('poem-'+today,{text:'📜 '+p.title+'\n\n'+p.text+'\n\n— '+p.author,botRichHtml:pRich,author:'📜 Стих дня',authorUid:'poembot',color:'#fbbf24',poemSlot:'poem-'+today,url:p.img,type:'image'});
+
+  // Анекдот + мем
+  const j=_dailyPick(DAILY_JOKES,'joke');
+  const jRich='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(251,191,36,.14),rgba(249,115,22,.10));border:1px solid rgba(251,191,36,.22)">'
+    +'<div style="font-size:13px;color:rgba(255,255,255,.55);margin-bottom:8px">😂 Анекдот дня</div>'
+    +'<div style="font-size:17px;line-height:1.6;color:#fff;white-space:pre-line;margin-bottom:12px">'+escH(j.j)+'</div>'
+    +'<div style="padding:12px;border-radius:12px;background:rgba(0,0,0,.18);border:1px dashed rgba(255,255,255,.18)">'
+    +'<div style="font-size:11px;color:rgba(255,255,255,.45);margin-bottom:6px">МЕМ ДНЯ</div>'
+    +'<div style="font-size:34px;text-align:center;margin:6px 0">'+j.e+'</div>'
+    +'<div style="font-size:15px;font-weight:700;color:#fff;text-align:center;line-height:1.4">'+escH(j.m)+'</div></div></div>';
+  _pushDailyBot('joke-'+today,{text:'😂 Анекдот дня\n\n'+j.j+'\n\nМем: '+j.m,botRichHtml:jRich,author:'😂 Анекдот дня',authorUid:'jokebot',color:'#fb923c',jokeSlot:'joke-'+today});
+
+  // Игры / Roblox
+  const g=_dailyPick(DAILY_GAMES,'game');
+  const gRich='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(59,130,246,.10));border:1px solid rgba(16,185,129,.22)">'
+    +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span style="font-size:20px">🎮</span><span style="font-size:12px;color:#6ee7b7;font-weight:800;text-transform:uppercase;letter-spacing:.4px">'+escH(g.tag)+'</span></div>'
+    +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(g.title)+'</div>'
+    +'<div style="font-size:14px;line-height:1.6;color:rgba(255,255,255,.88);margin-bottom:10px">'+escH(g.text)+'</div>'
+    +'<div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px;color:#a7f3d0">💡 '+escH(g.tip)+'</div></div>';
+  _pushDailyBot('game-'+today,{text:'🎮 '+g.title+'\n\n'+g.text+'\n\n'+g.tip,botRichHtml:gRich,author:'🎮 Игры и Roblox',authorUid:'gamebot',color:'#22c55e',gameSlot:'game-'+today});
 }
 
 function checkHolidayNews(){
@@ -9663,15 +9760,20 @@ function renderNews(){
     const vC=n.views?Object.keys(n.views).length:0;
     const ctl=(currentUser&&currentUser.isAdmin)?('<button class="news-ctl" onclick="editNews(\''+id+'\')">✏️</button><button class="news-ctl" onclick="deleteNews(\''+id+'\')">🗑</button>'):'';
     const isWeatherPost = !!(n.weatherSlot || n.weatherDate || n.authorUid==='weatherbot');
-    const botKind = isWeatherPost ? 'weather' : (n.holidaySlot||n.authorUid==='holidaybot') ? 'holiday' : (n.wordSlot||n.authorUid==='wordbot') ? 'words' : (n.factSlot||n.authorUid==='factbot') ? 'fact' : (n.watchSlot||n.authorUid==='watchbot') ? 'watch' : null;
-    const mh=(botKind==='watch'&&n.watchTitle)?'' : inlineMediaHtml(n,'');
-    if(botKind){ div.classList.add('bot-card'); const acc={weather:'#38bdf8',holiday:'#e84393',words:'#a78bfa',fact:'#34d399',watch:'#f59e0b'}[botKind]||'var(--primary)'; div.style.setProperty('--bot-accent',acc); }
+    const botKind = isWeatherPost ? 'weather' : (n.holidaySlot||n.authorUid==='holidaybot') ? 'holiday' : (n.wordSlot||n.authorUid==='wordbot') ? 'words' : (n.factSlot||n.authorUid==='factbot') ? 'fact' : (n.watchSlot||n.authorUid==='watchbot') ? 'watch' : (n.quoteSlot||n.authorUid==='quotebot') ? 'quote' : (n.poemSlot||n.authorUid==='poembot') ? 'poem' : (n.jokeSlot||n.authorUid==='jokebot') ? 'joke' : (n.gameSlot||n.authorUid==='gamebot') ? 'game' : null;
+    const richBotOwnsMedia = !!(n.botRichHtml && ['poem','quote','joke','game','words'].includes(botKind));
+    const mh=(botKind==='watch'&&n.watchTitle)||richBotOwnsMedia?'' : inlineMediaHtml(n,'');
+    if(botKind){ div.classList.add('bot-card'); const acc={weather:'#38bdf8',holiday:'#e84393',words:'#a78bfa',fact:'#34d399',watch:'#f59e0b',quote:'#c084fc',poem:'#fbbf24',joke:'#fb923c',game:'#22c55e'}[botKind]||'var(--primary)'; div.style.setProperty('--bot-accent',acc); }
     const botBadge = botKind ? {
       weather:'🌤️ Погода',
       holiday:'🎉 Праздник',
       words:'📚 Слова дня',
       fact:'🧠 Факт дня',
-      watch:'🎬 Что посмотреть'
+      watch:'🎬 Что посмотреть',
+      quote:'💬 Цитата дня',
+      poem:'📜 Стих дня',
+      joke:'😂 Анекдот и мем',
+      game:'🎮 Игры и Roblox'
     }[botKind] : null;
     const botHead = botBadge ? '<div class="bot-badge">'+botBadge+' · <span style="font-variant-numeric:tabular-nums">'+(typeof fmtClockEmoji==='function'?fmtClockEmoji(n.ts):fmtFull(n.ts))+'</span><span style="color:var(--text3);font-weight:600;margin-left:4px">'+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+'</span></div>' : '';
     const watchPoster = (botKind==='watch' && n.watchTitle) ? (()=>{
@@ -9695,7 +9797,7 @@ function renderNews(){
       (mh?'<div style="margin:0 0 4px">'+mh+'</div>':'')+
       titleHtml+
       (()=>{
-        const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot'].includes(n.authorUid);
+        const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot','quotebot','poembot','jokebot','gamebot'].includes(n.authorUid);
         if(trustedBot && n.botRichHtml) return '<div class="news-text bot-rich">'+n.botRichHtml+'</div>';
         return n.text?'<div class="news-text">'+(botKind?fmtBotText(n.text):esc(n.text))+'</div>':'';
       })()+
