@@ -2361,7 +2361,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 00:45';
+const BUILD='30.11.2026 01:00';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2716,10 +2716,8 @@ function enterApp(uid,info){
   ['pointerdown','keydown','touchstart'].forEach(ev=>
     document.addEventListener(ev,()=>{if(currentUser)touchSession();},{passive:true}));
   refreshGeo(uid);   // координаты сверяем при КАЖДОМ входе, а не один раз за жизнь
-  cleanupOldNews();repairWeatherNews();checkHolidayNews();clearInterval(weatherTimer);weatherTimer=setInterval(()=>{repairWeatherNews();checkHolidayNews();},3600000);
-  // Вкладка может жить днями (PWA на телефоне особенно) — и тогда весь код,
-  // включая погодный постер, работает на старой версии. Проверяем версию сами.
-  // авто-перезагрузка версии отключена
+  cleanupOldNews();checkWeatherNews();repairWeatherNews();checkHolidayNews();clearInterval(weatherTimer);weatherTimer=setInterval(()=>{checkWeatherNews();repairWeatherNews();checkHolidayNews();},3600000);
+  // авто-перезагрузка версии отключена (checkAppVersion не используем)
 
   cleanupOfflineUsers();setInterval(cleanupOfflineUsers,60000);
   startListeners();startIncomingListener();
