@@ -2364,7 +2364,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 02:20';
+const BUILD='30.11.2026 02:30';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -9611,11 +9611,11 @@ function renderNews(){
       if(!freshShown[id]) freshShown[id]=Date.now();
       if(Date.now()-freshShown[id] < 4000){ div.classList.add('news-fresh'); setTimeout(()=>{const e2=document.getElementById('news_'+id);if(e2)e2.classList.remove('news-fresh');}, Math.max(0,4000-(Date.now()-freshShown[id]))); }
     }
-    const mh=(botKind==='watch'&&n.watchTitle)?'' : inlineMediaHtml(n,'');
     const vC=n.views?Object.keys(n.views).length:0;
     const ctl=(currentUser&&currentUser.isAdmin)?('<button class="news-ctl" onclick="editNews(\''+id+'\')">✏️</button><button class="news-ctl" onclick="deleteNews(\''+id+'\')">🗑</button>'):'';
     const isWeatherPost = !!(n.weatherSlot || n.weatherDate || n.authorUid==='weatherbot');
     const botKind = isWeatherPost ? 'weather' : (n.holidaySlot||n.authorUid==='holidaybot') ? 'holiday' : (n.wordSlot||n.authorUid==='wordbot') ? 'words' : (n.factSlot||n.authorUid==='factbot') ? 'fact' : (n.watchSlot||n.authorUid==='watchbot') ? 'watch' : null;
+    const mh=(botKind==='watch'&&n.watchTitle)?'' : inlineMediaHtml(n,'');
     if(botKind){ div.classList.add('bot-card'); const acc={weather:'#38bdf8',holiday:'#e84393',words:'#a78bfa',fact:'#34d399',watch:'#f59e0b'}[botKind]||'var(--primary)'; div.style.setProperty('--bot-accent',acc); }
     const botBadge = botKind ? {
       weather:'🌤️ Погода',
