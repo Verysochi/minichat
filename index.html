@@ -2364,7 +2364,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 01:45';
+const BUILD='30.11.2026 02:00';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3279,34 +3279,34 @@ function checkDailyBots(){
   const wTt=_dailyPick(DAILY_WORDS_TT,'tt');
   const wRu=_dailyPick(DAILY_WORDS_RU,'ru');
   const wordsText=[
-    '📚 Слова дня — учимся вместе!',
+    '📚 *Слова дня — учимся вместе!*',
     '',
-    '🇬🇧 Английский:',
-    'Слово: '+wEn.w,
-    'Транскрипция: '+wEn.ipa+' ['+wEn.ru+']',
-    'Перевод: '+wEn.tr,
+    '🇬🇧 **Английский**',
+    'Слово: **'+wEn.w+'**',
+    'Транскрипция: `'+wEn.ipa+'`  *['+wEn.ru+']*',
+    'Перевод: *'+wEn.tr+'*',
     'Значение: '+wEn.def,
     '',
-    '🇯🇵 Японский:',
-    'Кандзи: '+wJp.kanji,
+    '🇯🇵 **Японский**',
+    'Кандзи: **'+wJp.kanji+'**',
     'Хирагана: '+wJp.hira,
     'Катакана: '+wJp.kata,
-    'Ромадзи (лат.): '+wJp.romaji,
-    'Чтение (рус.): '+wJp.ru,
-    'Перевод: '+wJp.tr,
+    'Ромадзи: `'+wJp.romaji+'`',
+    'Чтение (рус.): *['+wJp.ru+']*',
+    'Перевод: *'+wJp.tr+'*',
     'Значение: '+wJp.def,
     '',
-    '🇹🇷 Татарский:',
-    'Слово: '+wTt.w,
-    'Транскрипция (рус.): '+wTt.ru,
-    'Перевод: '+wTt.tr,
+    '🇹🇷 **Татарский**',
+    'Слово: **'+wTt.w+'**',
+    'Транскрипция (рус.): *['+wTt.ru+']*',
+    'Перевод: *'+wTt.tr+'*',
     'Значение: '+wTt.def,
     '',
-    '🇷🇺 Русское:',
-    'Слово: '+wRu.w,
+    '🇷🇺 **Русское**',
+    'Слово: **'+wRu.w+'**',
     'Значение: '+wRu.def,
     '',
-    'Хорошего дня и новых знаний! ✨'
+    '*Хорошего дня и новых знаний!* ✨'
   ].join('\n');
   _pushDailyBot('words-'+today,{
     text:wordsText,
@@ -3319,7 +3319,7 @@ function checkDailyBots(){
   // Факт дня
   const fact=_dailyPick(DAILY_FACTS,'fact');
   _pushDailyBot('fact-'+today,{
-    text:'🧠 Факт дня\n\n'+fact+'\n\nЗнал(а) об этом? Расскажи друзьям!',
+    text:'🧠 *Факт дня*\n\n**'+fact+'**\n\n*Знал(а) об этом? Расскажи друзьям!*',
     author:'🧠 Факт дня',
     authorUid:'factbot',
     color:'#10b981',
@@ -3329,16 +3329,16 @@ function checkDailyBots(){
   // Что посмотреть
   const pick=_dailyPick(DAILY_WATCH,'watch');
   const watchText=[
-    '🎬 Что посмотреть сегодня',
+    '🎬 *Что посмотреть сегодня*',
     '',
-    pick.type+' · возраст: '+pick.age,
-    'Название: '+pick.title,
+    '*'+pick.type+' · возраст: '+pick.age+'*',
+    '**'+pick.title+'**',
     '',
     pick.desc,
     '',
-    'Почему стоит: '+pick.why,
+    '*Почему стоит:* '+pick.why,
     '',
-    'Смотри на легальных платформах. Хорошего просмотра! 🍿'
+    '*Смотри на легальных платформах. Хорошего просмотра!* 🍿'
   ].join('\n');
   _pushDailyBot('watch-'+today,{
     text:watchText,
@@ -9569,6 +9569,13 @@ function commentsBlock(base,n,id){
   return '<button class="comment-btn" onclick="toggleComments(\''+base+'\',\''+id+'\')"><span>💬</span><span>'+cC+'</span><span>Комменты</span></button>';
 }
 function cmtSlot(id){return '<div class="cmt-inline" id="ncm_'+id+'"></div>';}
+function fmtBotText(s){
+  let h=esc(String(s||''));
+  h=h.replace(/\*\*(.+?)\*\*/g,'<b style="font-size:1.08em;letter-spacing:.2px">$1</b>');
+  h=h.replace(/\*(.+?)\*/g,'<i>$1</i>');
+  h=h.replace(/`(.+?)`/g,'<code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:6px">$1</code>');
+  return h;
+}
 function renderNews(){
   const list=document.getElementById('newsList');if(!list||!currentUser)return;
   stashVideos(list);
@@ -9618,7 +9625,7 @@ function renderNews(){
       botHead+
       (mh?'<div style="margin:0 0 4px">'+mh+'</div>':'')+
       titleHtml+
-      (n.text?'<div class="news-text">'+esc(n.text)+'</div>':'')+
+      (n.text?'<div class="news-text">'+(botKind?fmtBotText(n.text):esc(n.text))+'</div>':'')+
       rockHtml+
       '<div class="news-date">'+(n.authorUid&&ALL_USERS&&ALL_USERS[n.authorUid]?'<span class="clickable" style="cursor:pointer;font-weight:600" onclick="openUserProfile(\''+n.authorUid+'\')">'+esc(n.author||'Админ')+'</span>':esc(n.author||'Админ'))+' • '+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+ctl+'</div>'+
       '<div class="news-actions">'+shareBtnHtml('news',id)+commentsBlock('news',n,id)+'</div>'+cmtSlot(id)+
