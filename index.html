@@ -2075,7 +2075,6 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <div class="attach-menu" id="attachMenu">
       <button class="row" onclick="closeAttachMenu();addMediaToContainer('chat')">🖼 Фото или видео</button>
       <button class="row" onclick="closeAttachMenu();toggleRecord('audio')">🎤 Голосовое сообщение</button>
-      <button class="row" onclick="closeAttachMenu();toggleRecord('video')">🎥 Видео сообщение</button>
       <button class="row" onclick="closeAttachMenu();toggleRecord('videonote')">⭕ Видеокружок</button>
       <button class="row" onclick="closeAttachMenu();addFileToContainer()">📎 Любой файл</button>
       <button class="row" onclick="closeAttachMenu();addMediaUrl('chat')">▶ Медиа по ссылке (YouTube/фото/видео)</button>
@@ -2365,7 +2364,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 03:45';
+const BUILD='30.11.2026 03:50';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
