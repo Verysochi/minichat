@@ -2365,7 +2365,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 04:45';
+const BUILD='30.11.2026 05:00';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2948,6 +2948,107 @@ function _mskTomorrowDateStr(base){
   const d=new Date(base.getTime()+86400000);
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
+// ===== ГЕОЛОКАЦИЯ: каждый видит погоду ТОЛЬКО своего ближайшего города =====
+function geoDistKm(lat1,lon1,lat2,lon2){
+  const R=6371,r=Math.PI/180;
+  const dLat=(lat2-lat1)*r,dLon=(lon2-lon1)*r;
+  const a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(a)));
+}
+let _geoAskedAt=0;
+function userGeo(){
+  try{
+    const raw=localStorage.getItem('mc_geo');
+    if(raw){
+      const j=JSON.parse(raw);
+      if(j&&j.denied&&Date.now()-(j.ts||0)<86400000)return null;                    // отказ — не дёргаем сутки
+      if(j&&j.lat!=null&&j.lon!=null&&Date.now()-(j.ts||0)<7*86400000)return {lat:+j.lat,lon:+j.lon};
+    }
+  }catch(e){}
+  if(typeof navigator==='undefined'||!navigator.geolocation)return null;
+  if(Date.now()-_geoAskedAt<60000)return null;                                       // диалог не чаще раза в минуту
+  _geoAskedAt=Date.now();
+  try{
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const v={lat:pos.coords.latitude,lon:pos.coords.longitude,ts:Date.now()};
+      try{localStorage.setItem('mc_geo',JSON.stringify(v));}catch(e){}
+      try{
+        const ns=document.getElementById('newsScreen');
+        if(ns&&ns.classList.contains('active')&&typeof renderNews==='function')renderNews();
+      }catch(e){}
+    },()=>{
+      try{localStorage.setItem('mc_geo',JSON.stringify({denied:true,ts:Date.now()}));}catch(e){}
+    },{timeout:10000,maximumAge:21600000,enableHighAccuracy:false});
+  }catch(e){}
+  return null;
+}
+function wnNearestCity(cities){
+  const g=userGeo();
+  if(!g||!Array.isArray(cities)||!cities.length)return null;
+  let best=null,bd=Infinity;
+  cities.forEach(c=>{
+    if(!c||c.lat==null||c.lon==null)return;
+    const d=geoDistKm(g.lat,g.lon,+c.lat,+c.lon);
+    if(d<bd){bd=d;best=c;}
+  });
+  return best;
+}
+// Текст погодного поста для одного города (or null, если гео нет)
+function wnPersonalize(n){
+  const wn=n&&n.wn;
+  if(!wn||!Array.isArray(wn.cities)||!wn.cities.length)return null;
+  const c=wnNearestCity(wn.cities);
+  if(!c)return null;
+  return wnTextFrom(wn,c);
+}
+function wnSafetyLine(){return '🛡️ Безопасность: одевайся по погоде, будь осторожен(на) на дороге и при сильном ветре/дожде. При грозе не прячься под деревьями и избегай открытых возвышенностей.';}
+// Сборка поста: общий текст (для старых клиентов) + структура wn (для показа одного города)
+function wnBuild(slotKey,results){
+  const m=/^(\d{4}-\d{2}-\d{2})-(morning|noon|evening)$/.exec(slotKey||'');
+  if(!m)return null;
+  const tt=WN_TITLES[m[2]];if(!tt)return null;
+  const evening=m[2]==='evening';
+  const cities=[],warns=[];
+  (results||[]).forEach(r=>{
+    const sp=(r&&r.sp)||{};
+    const name=sp.name||'?',emoji=sp.emoji||'';
+    const city=(emoji?emoji+' ':'📍 ')+name;
+    const lines=[];
+    let warn=null,tomorrow=null;
+    if(!r||r.err||!r.c||r.c.t==null){
+      lines.push(city);lines.push('нет данных');
+    }else{
+      const c=r.c;
+      lines.push(city);
+      lines.push(weatherEmoji(c.c)+' '+c.t+'°C, '+wDesc(c.c)+' · ощущается '+(c.a!=null?c.a:'—')+'°C');
+      lines.push(wWindLine(c.w,c.d,c.gust)+' · 💧 влажн. '+(c.h!=null?c.h:'—')+'%');
+      const wa=wAnomalies({t:c.t,a:c.a,w:c.w,gust:c.gust,c:c.c}, r.tmr?{pprob:r.tmr.pp,wind:r.tmr.wind,gust:r.tmr.gust}:null);
+      if(wa.length){warn=name.replace(' (Рост. обл.)','')+': '+wa.join('; ');warns.push(warn);}
+    }
+    if(evening){
+      if(!r||r.err||!r.tmr||r.tmr.tmax==null)tomorrow='• '+name+': нет данных';
+      else{
+        const t=r.tmr;
+        const pp=(t.pp!=null)?(', 🌧 осадки '+t.pp+'%'):'';
+        let w='';if(t.wind!=null){w=', 💨 до '+t.wind+' м/с';if(t.gust!=null&&+t.gust>=20)w+=', порывы '+t.gust+' м/с';}
+        tomorrow='• '+name+': '+weatherEmoji(t.code)+' '+Math.round(t.tmin)+'…'+Math.round(t.tmax)+'°C'+pp+w;
+      }
+    }
+    cities.push({name:name,emoji:emoji,lat:(sp.lat!=null?sp.lat:null),lon:(sp.lon!=null?sp.lon:null),lines:lines,warn:warn,tomorrow:tomorrow});
+  });
+  const wn={title:tt[0],tail:tt[1],evening:evening,cities:cities};
+  return {text:wnTextFrom(wn),wn:wn};
+}
+function wnTextFrom(wn,only){
+  const cities=only?[only]:(wn.cities||[]);
+  const L=[wn.title,''];
+  cities.forEach(c=>{(c.lines||[]).forEach(x=>L.push(x));L.push('');});
+  const warns=cities.filter(c=>c.warn).map(c=>c.warn);
+  if(warns.length){L.push('⚠️ Внимание:');warns.forEach(w=>L.push('• '+w));L.push(wnSafetyLine());L.push('');}
+  if(wn.evening){L.push('🌅 Погода на завтра:');cities.forEach(c=>L.push(c.tomorrow||('• '+c.name+': нет данных')));L.push('');}
+  L.push(wn.tail);
+  return L.join('\n');
+}
 function checkWeatherNews(){
   // Резервный клиентский запуск (если админ онлайн). Основной автопост — через воркер/cron.
   if(!currentUser||!currentUser.isAdmin)return;
@@ -2990,39 +3091,17 @@ function checkWeatherNews(){
         })
         .catch(()=>({sp,c:{},tmr:null,err:1}));
     };
-    return Promise.all(WEATHER_SPOTS.map(_wfetch)).then(res=>{
-      const L=[title,''];
-      const warns=[];
-      res.forEach(({sp,c,err,tmr})=>{
-        const city=(sp.emoji?sp.emoji+' ':'📍 ')+sp.name;
-        if(err||c==null||c.temperature_2m==null){ L.push(city); L.push('нет данных'); L.push(''); return; }
-        L.push(city);
-        L.push(weatherEmoji(c.weather_code)+' '+c.temperature_2m+'°C, '+wDesc(c.weather_code)+' · ощущается '+(c.apparent_temperature??'—')+'°C');
-        L.push(wWindLine(c.wind_speed_10m,c.wind_direction_10m,c.wind_gusts_10m)+' · 💧 влажн. '+(c.relative_humidity_2m??'—')+'%');
-        L.push('');
-        const wa=wAnomalies({t:c.temperature_2m,a:c.apparent_temperature,w:c.wind_speed_10m,gust:c.wind_gusts_10m,c:c.weather_code},tmr);
-        if(wa.length) warns.push(sp.name.replace(' (Рост. обл.)','')+': '+wa.join('; '));
-      });
-      if(warns.length){ 
-        L.push('⚠️ Внимание:'); warns.forEach(w=>L.push('• '+w)); 
-        L.push('🛡️ Безопасность: одевайся по погоде, будь осторожен(на) на дороге и при сильном ветре/дожде. При грозе не прячься под деревьями и избегай открытых возвышенностей.');
-        L.push(''); 
-      }
-      if(isEvening){
-        L.push('🌅 Погода на завтра:');
-        res.forEach(({sp,tmr,err})=>{
-          if(err||!tmr||tmr.tmax==null){
-            L.push('• '+sp.name+': нет данных');
-          } else {
-            const pp=(tmr.pprob!=null)?(', 🌧 осадки '+tmr.pprob+'%'):'';
-            let w=''; if(tmr.wind!=null){ w=', 💨 до '+tmr.wind+' м/с'; if(tmr.gust!=null&&+tmr.gust>=20) w+=', порывы '+tmr.gust+' м/с'; }
-            L.push('• '+sp.name+': '+weatherEmoji(tmr.code)+' '+Math.round(tmr.tmin)+'…'+Math.round(tmr.tmax)+'°C'+pp+w);
-          }
-        });
-        L.push('');
-      }
-      L.push(tail);
-      db.ref('news').push({text:L.join('\n'),ts:Date.now(),author:'🌤 Погода-бот',authorUid:'weatherbot',color:'#0984e3',weatherDate:today,weatherSlot:slotKey,build:BUILD}).then(()=>{try{if(currentUser&&currentUser.isAdmin)toast('🌤 Погода опубликована ('+slotKey+')',true);}catch(e){}}).catch(e=>{console.warn('weather push',e);});
+    return Promise.all(WEATHER_SPOTS.map(_wfetch)).then(raw=>{
+      // нормализуем «сырой» ответ open-meteo к формату wnPick
+      const res=raw.map(r=>({
+        sp:r.sp,
+        err:(r.err||!r.c||r.c.temperature_2m==null)?1:0,
+        c:(r.c&&r.c.temperature_2m!=null)?{t:r.c.temperature_2m,a:r.c.apparent_temperature,h:r.c.relative_humidity_2m,w:r.c.wind_speed_10m,gust:r.c.wind_gusts_10m,d:r.c.wind_direction_10m,c:r.c.weather_code}:null,
+        tmr:r.tmr?{code:r.tmr.code,tmax:r.tmr.tmax,tmin:r.tmr.tmin,pp:r.tmr.pprob,wind:r.tmr.wind,gust:r.tmr.gust}:null
+      }));
+      const b=wnBuild(slotKey,res);
+      if(!b)return;
+      db.ref('news').push({text:b.text,wn:b.wn,ts:Date.now(),author:'🌤 Погода-бот',authorUid:'weatherbot',color:'#0984e3',weatherDate:today,weatherSlot:slotKey,build:BUILD}).then(()=>{try{if(currentUser&&currentUser.isAdmin)toast('🌤 Погода опубликована ('+slotKey+')',true);}catch(e){}}).catch(e=>{console.warn('weather push',e);});
     });
   }).catch(e=>{console.warn('weather check',e);});
 }
@@ -3079,34 +3158,8 @@ function wnPick(sp,j,ts,date,isEvening,tomorrow){
   }catch(e){ return {sp:sp,err:1}; }
 }
 function wnText(slotKey,results){
-  const m=/^(\d{4}-\d{2}-\d{2})-(morning|noon|evening)$/.exec(slotKey||'');
-  if(!m)return null;
-  const tt=WN_TITLES[m[2]];if(!tt)return null;
-  const L=[tt[0],''];
-  const warns=[];
-  results.forEach(r=>{
-    const city=(r.sp.emoji?r.sp.emoji+' ':'📍 ')+r.sp.name;
-    if(r.err||!r.c||r.c.t==null){L.push(city);L.push('нет данных');L.push('');return;}
-    L.push(city);
-    L.push(weatherEmoji(r.c.c)+' '+r.c.t+'°C, '+wDesc(r.c.c)+' · ощущается '+(r.c.a!=null?r.c.a:'—')+'°C');
-    L.push(wWindLine(r.c.w,r.c.d,r.c.gust)+' · 💧 влажн. '+(r.c.h!=null?r.c.h:'—')+'%');
-    L.push('');
-    const wa=wAnomalies({t:r.c.t,a:r.c.a,w:r.c.w,gust:r.c.gust,c:r.c.c}, r.tmr?{pprob:r.tmr.pp,wind:r.tmr.wind,gust:r.tmr.gust}:null);
-    if(wa.length) warns.push(r.sp.name.replace(' (Рост. обл.)','')+': '+wa.join('; '));
-  });
-  if(warns.length){ L.push('⚠️ Внимание:'); warns.forEach(w=>L.push('• '+w)); L.push(''); }
-  if(m[2]==='evening'){
-    L.push('🌅 Погода на завтра:');
-    results.forEach(r=>{
-      if(r.err||!r.tmr||r.tmr.tmax==null){L.push('• '+r.sp.name+': нет данных');return;}
-      const pp=(r.tmr.pp!=null)?(', 🌧 осадки '+r.tmr.pp+'%'):'';
-      let w=''; if(r.tmr.wind!=null){ w=', 💨 до '+r.tmr.wind+' м/с'; if(r.tmr.gust!=null&&+r.tmr.gust>=20) w+=', порывы '+r.tmr.gust+' м/с'; }
-      L.push('• '+r.sp.name+': '+weatherEmoji(r.tmr.code)+' '+Math.round(r.tmr.tmin)+'…'+Math.round(r.tmr.tmax)+'°C'+pp+w);
-    });
-    L.push('');
-  }
-  L.push(tt[1]);
-  return L.join('\n');
+  const b=wnBuild(slotKey,results);
+  return b?b.text:null;
 }
 let wnRepairing=false;
 function repairWeatherNews(){
@@ -3116,7 +3169,7 @@ function repairWeatherNews(){
     s.forEach(c=>{
       const v=c.val();
       if(!v||v.authorUid!=='weatherbot'||!v.weatherSlot)return;
-      if(!wnOldFormat(v.text))return;
+      if(!wnOldFormat(v.text)&&v.wn)return;   // новый формат И уже есть структура wn — чинить нечего
       if(Date.now()-(v.ts||0)>4*86400000)return;   // дальше4 дней не трогаем: данных там уже нет
       jobs.push({key:c.key,v:v});
     });
@@ -3133,9 +3186,9 @@ function repairWeatherNews(){
         .then(res=>{
           const ok=res.filter(r=>!r.err&&r.c&&r.c.t!=null).length;
           if(ok<4)return;                          // данные не доехали — пост не трогаем
-          const t=wnText(j.v.weatherSlot,res);
-          if(!t)return;
-          return db.ref('news/'+j.key).update({text:t,build:BUILD,repaired:Date.now()});
+          const b=wnBuild(j.v.weatherSlot,res);
+          if(!b)return;
+          return db.ref('news/'+j.key).update({text:b.text,wn:b.wn,build:BUILD,repaired:Date.now()});
         })
         .catch(()=>{})
         .then(fin,fin);
@@ -9880,6 +9933,8 @@ function renderNews(){
   // схлопываем задвоенные карточки (одинаковый автор/заголовок/текст в пределах 8 сек)
   items=items.filter(([id,n],i)=>!items.some(([id2,n2],j)=>j<i&&n2.authorUid===n.authorUid&&(n2.title||'')===(n.title||'')&&(n2.text||'')===(n.text||'')&&Math.abs((n2.ts||0)-(n.ts||0))<8000));
   const nb=document.getElementById('newsBadge');
+  // В ленте есть погода — просим геолокацию (один раз), чтобы показать 1 ближайший город
+  if(items.some(([,n])=>n&&n.authorUid==='weatherbot'))userGeo();
   const fresh=items.filter(([,n])=>n.ts>seen).length;
   const act=document.getElementById('newsScreen').classList.contains('active');
   if(fresh>0&&!act){nb.textContent=fresh;nb.classList.add('active');}else nb.classList.remove('active');
@@ -9950,7 +10005,18 @@ function renderNews(){
         const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot','quotebot','poembot','jokebot','gamebot','pollbot','motivationbot','safetybot','techbot','sciencebot','skillbot'].includes(n.authorUid);
         if(trustedBot && n.botRichHtml) return '<div class="news-text bot-rich">'+n.botRichHtml+'</div>';
         if(n.text && botKind==='weather'){
-          const lines=String(n.text).split('\n');
+          // Один город — по геолокации зрителя. Без гео (или для старых постов
+          // без структуры wn) показываем все города, как раньше.
+          let src=wnPersonalize(n);
+          if(!src){
+            src=String(n.text);
+            if(n.wn&&Array.isArray(n.wn.cities)&&n.wn.cities.length){
+              const ls=src.split('\n');
+              ls.splice(1,0,'📍 Все города. Разреши геолокацию — увидишь только свой ближайший город.');
+              src=ls.join('\n');
+            }
+          }
+          const lines=src.split('\n');
           const head=lines.slice(0,2).join('\n');
           const body=lines.slice(2).join('\n').trim();
           const compact=body.split('\n').slice(0,6).join('\n').trim();
