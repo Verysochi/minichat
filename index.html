@@ -1000,31 +1000,18 @@ img,video,canvas{max-width:100%}
   }
   #profileScreen .profile-identity-col,
   #profileScreen .profile-cards-col{min-width:0}
-  /* Липкая (sticky) левая колонка профиля.
-     ВАЖНО: у самого sticky-элемента НЕ должно быть border-radius/background/
-     overflow — Chromium (особенно на ПК) рисует в таком случае полупрозрачную
-     светлую «вуаль» у левого края контейнера поверх обложки и текста
-     (пользователи описывали её как «белую запятую/сегмент круга»).
-     Поэтому скругление и фон перенесены во внутренний блок .profile-identity-card,
-     а липкой остаётся простая прозрачная колонка. */
+  /* Левая колонка профиля — ОБЫЧНЫЙ контент (без sticky и без внутреннего
+     автоскролла). Раньше колонка была липкой, а JS дополнительно крутил её
+     scrollTop синхронно с правой колонкой — при перетаскивании ползунка справа
+     левая часть дёргалась. Теперь обе колонки скроллятся вместе как одно
+     содержимое .profile-wrap. */
   #profileScreen .profile-identity-col{
-    position:sticky;
-    top:8px;
     min-width:0;
     background:none;
     border:none;
     border-radius:0;
     padding:0;
     align-self:start;
-    max-height:calc(100dvh - 54px - 68px - 16px);
-    overflow-y:auto;
-    overscroll-behavior:contain;
-    scrollbar-width:thin;
-    /* Явно поднимаем колонку в отдельный слой и заставляем Chromium
-       перерисовывать её при прокрутке: без этого у «пустого» GPU-тайла
-       оставался белый полупрозрачный след. */
-    will-change:transform;
-    transform:translateZ(0);
   }
   #profileScreen .profile-identity-card{
     background:var(--surface);
@@ -1086,20 +1073,12 @@ img,video,canvas{max-width:100%}
   #viewProfileScreen .profile-identity-col,
   #viewProfileScreen .profile-cards-col{min-width:0}
   #viewProfileScreen .profile-identity-col{
-    position:sticky;
-    top:8px;
     min-width:0;
     background:none;
     border:none;
     border-radius:0;
     padding:0;
     align-self:start;
-    max-height:calc(100dvh - 54px - 68px - 16px);
-    overflow-y:auto;
-    overscroll-behavior:contain;
-    scrollbar-width:thin;
-    will-change:transform;
-    transform:translateZ(0);
   }
   #viewProfileScreen .profile-identity-card{
     background:var(--surface);
@@ -2389,7 +2368,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 05:30';
+const BUILD='30.11.2026 05:45';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -11277,33 +11256,12 @@ function initNavReorder(){
 }
 
 function initProfileStickyScroll(){
-  ['profileScreen','viewProfileScreen'].forEach(id=>{
-    const screen=document.getElementById(id);
-    const wrap=screen&&screen.querySelector('.profile-wrap');
-    const col=wrap&&wrap.querySelector('.profile-identity-col');
-    if(!wrap||!col||wrap._pStickyBound) return;
-    wrap._pStickyBound=true; wrap._pStickyLast=wrap.scrollTop||0;
-    let userScrollCol=false, userTimer=null;
-    col.addEventListener('mouseenter',()=>{ userScrollCol=true; });
-    col.addEventListener('mouseleave',()=>{ userScrollCol=false; });
-    col.addEventListener('touchstart',()=>{ userScrollCol=true; clearTimeout(userTimer); }, {passive:true});
-    col.addEventListener('touchend',()=>{ clearTimeout(userTimer); userTimer=setTimeout(()=>{ userScrollCol=false; },800); }, {passive:true});
-    const onScroll=()=>{
-      col.style.top='';
-      if(window.innerWidth<900) return;
-      if(userScrollCol) return;
-      const st=wrap.scrollTop;
-      wrap._pStickyLast=st;
-      const maxScroll = col.scrollHeight - col.clientHeight;
-      const wrapMax = wrap.scrollHeight - wrap.clientHeight;
-      if(maxScroll>4 && wrapMax>4){
-        col.scrollTop = (st / wrapMax) * maxScroll;
-      }
-    };
-    wrap.addEventListener('scroll', onScroll, {passive:true});
-    window.addEventListener('resize', onScroll);
-    onScroll();
-  });
+  // ОТКЛЮЧЕНО (просьба пользователя): левая колонка профиля больше не липкая,
+  // а JS-синхронизация её scrollTop с правой колонкой дёргала левую часть
+  // профиля при перетаскивании ползунка справа. Обе колонки теперь скроллятся
+  // вместе как обычный контент. Функция оставлена как заглушка — вызовы в
+  // showScreen() к ней обращаются и не должны падать.
+  return;
 }
 function initProfileCollapse(){
   try{
