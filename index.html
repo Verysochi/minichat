@@ -2365,7 +2365,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 04:30';
+const BUILD='30.11.2026 04:45';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -6760,7 +6760,10 @@ function stableSig(obj,skipComments){
   const o={};
   Object.entries(obj||{}).forEach(([k,v])=>{
     if(!v)return;
-    const {reactions,views,...rest}=v;
+    // rockTs — метка «кто рокнул первым». Она пишется при КАЖДОМ роке,
+    // поэтому тоже обязана быть вне подписи: иначе каждый рок менял sig
+    // и пересобирал всю ленту — страница дёргалась.
+    const {reactions,views,rockTs,...rest}=v;
     // Реакции в КОММЕНТАРИЯХ тоже не должны трогать перерисовку карточки:
     // раньше подпись менялась, карточка пересобиралась целиком, и открытая
     // ветка комментариев схлопывалась при каждом роке.
@@ -6773,7 +6776,7 @@ function stableSig(obj,skipComments){
         const cm={};
         Object.entries(rest.comments).forEach(([cid,c])=>{
           if(!c)return;
-          const {reactions:cr,views:cv,...cRest}=c;
+          const {reactions:cr,views:cv,rockTs:rt,...cRest}=c;
           cm[cid]=cRest;
         });
         rest.comments=cm;
@@ -6786,7 +6789,9 @@ function stableSig(obj,skipComments){
 // Подпись одного сообщения без реакций и отметок прочтения: если она не изменилась —
 // в сообщении поменялись только реакции, и пересобирать его целиком не нужно.
 function msgSig(m){
-  const {reactions,views,read,deliv,...rest}=m||{};
+  // rockTs (метка времени рока) тоже не должна менять подпись сообщения:
+  // иначе реакция в чате пересобирает сообщение целиком.
+  const {reactions,views,read,deliv,rockTs,...rest}=m||{};
   const sig=JSON.stringify(rest);
   // Файл часто приходит позже самого сообщения. Если не учесть это в подписи,
   // updateMsgEl решит, что «ничего важного не изменилось», и оставит
