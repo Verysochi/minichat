@@ -104,7 +104,9 @@ body.booting #bootLoader{position:fixed;inset:0;z-index:900;display:flex;flex-di
 @media (prefers-reduced-motion:reduce){.login-box .btn,.pass-toggle{transition:none}}
 .error-msg{color:var(--red);font-size:13px;margin-top:8px;min-height:18px}
 .success-msg{color:var(--green);font-size:13px;margin-top:8px;min-height:18px}
-.header{display:flex;align-items:center;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top, 0px));background:var(--surface);border-bottom:1px solid var(--surface2);gap:5px;min-height:52px;flex-shrink:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;position:relative}
+/* Шапка прозрачная: полоса в фоне не совпадала по ширине с блоками ниже
+   (карточки с отступами, контент по центру) и выглядела криво. */
+.header{display:flex;align-items:center;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top, 0px));background:transparent;border-bottom:1px solid var(--surface2);gap:5px;min-height:52px;flex-shrink:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;position:relative}
 /* Кнопки в шапке на телефоне прятались под «⋯» — открыть их было негде, толку
    от кнопки не было. Теперь они идут в ряд, просто мельче, и жать можно сразу. */
 .header-more{display:flex;align-items:center;gap:5px}
@@ -817,8 +819,10 @@ img,video,canvas{max-width:100%}
 .theme-preview{height:34px;border-radius:8px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
 .news-ctlbar{display:flex;gap:6px;padding:8px 12px;align-items:center;background:var(--surface);border-bottom:1px solid var(--surface2);flex-shrink:0}
 .news-card{background:var(--surface);border-radius:16px;padding:14px;margin:0 12px 12px;position:relative;border:1px solid rgba(255,255,255,.05);box-shadow:0 4px 18px rgba(0,0,0,.10)}
-.news-card.news-fresh{animation:freshGlow 4s ease-out}
-@keyframes freshGlow{0%{box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 10%, transparent);background:color-mix(in srgb,var(--primary) 2%, transparent)}100%{box-shadow:none;background:transparent}}
+.news-card.news-fresh{background:color-mix(in srgb,var(--primary) 4%, transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 30%, transparent),0 0 16px color-mix(in srgb,var(--primary) 25%, transparent);animation:freshGlow 1.5s ease-in-out infinite alternate}
+/* Пока новость не «увидели» (не долистали минимум на 80% во вьюпорт) —
+   подсветка пульсирует бесконечно; увидел — ещё 3 секунды и гаснет. */
+@keyframes freshGlow{0%{box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 15%, transparent),0 0 10px color-mix(in srgb,var(--primary) 15%, transparent);background:color-mix(in srgb,var(--primary) 2%, transparent)}100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 55%, transparent),0 0 26px color-mix(in srgb,var(--primary) 45%, transparent);background:color-mix(in srgb,var(--primary) 9%, transparent)}}
 .news-card.bot-card{border:1px solid rgba(255,255,255,.08);overflow:hidden}
 .news-card.bot-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bot-accent,var(--primary));border-radius:16px 0 0 16px}
 .bot-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;margin:0 0 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:12px;font-weight:700;color:var(--text)}
@@ -979,8 +983,9 @@ img,video,canvas{max-width:100%}
     border-radius:0;border-top:1px solid var(--surface2);border-left:none;border-right:none;border-bottom:none;box-shadow:0 -10px 34px rgba(0,0,0,.35)}
   .nav-btn{font-size:11px}
   .nav-btn .nav-icon{font-size:24px}
-  /* шапка чуть компактнее — контент начинается ближе к верху */
-  .header{min-height:54px;padding:8px 14px}
+  /* шапка чуть компактнее — контент начинается ближе к верху;
+     и — той же ширины, что и блоки под ней (контент по центру в --app-w) */
+  .header{min-height:54px;padding:8px 14px;max-width:var(--app-w);margin-left:auto;margin-right:auto;width:100%}
   .header-btn{width:40px;height:40px;font-size:18px}
   #viewProfileScreen .profile-wrap,#profileEditScreen .profile-wrap,#myColumnScreen .scroll{display:flex;flex-direction:column;align-items:center}
   /* базовая читаемая ширина (кроме чатов в split и переделанных экранов) */
@@ -1145,7 +1150,9 @@ img,video,canvas{max-width:100%}
   body.desktop-split #chatScreen.active{display:flex}
   body.desktop-split .screen:not(#mainScreen):not(#chatScreen){left:72px !important}
   body.desktop-split #chatScreen{left:432px !important}
-  body.desktop-split .header{left:72px;right:0;width:auto;max-width:none}
+  /* Шапка в split-режиме — по ширине контента ниже (та же колонка --app-w),
+     а не через всю панель; левый сдвиг убран — экран и так уже смещён на рейл. */
+  body.desktop-split .header{left:auto;right:auto;width:100%;max-width:var(--app-w);margin-left:auto;margin-right:auto}
   body.desktop-split:not(.chat-open-desktop) #chatScreen > *:not(#desktopChatPlaceholder){display:none !important}
   body.desktop-split:not(.chat-open-desktop) #desktopChatPlaceholder{display:flex !important;flex:1;align-items:center;justify-content:center;color:var(--text3);font-size:16px;padding:24px;text-align:center;background:var(--bg)}
   body.desktop-split.chat-open-desktop #desktopChatPlaceholder{display:none !important}
@@ -1237,8 +1244,9 @@ img,video,canvas{max-width:100%}
   body.desktop-split .bottom-nav .nav-btn[data-screen="notifScreen"]{display:none !important}
 }
 @media (max-width:899px){
-  /* В мобиле уведомления — страница через нижнюю навигацию, верхний колокольчик не нужен */
-  .header .header-btn[onclick*="openNotifDropdown()"]{display:none !important}
+  /* Уведомления в мобиле — колокольчик в шапке (открывает страницу уведомлений).
+     Кнопка «Увед.» в нижней навигации была дубликатом — убрана по просьбе. */
+  .bottom-nav .nav-btn[data-screen="notifScreen"]{display:none !important}
 }
   /* Выдвижной список уведомлений (ПК) */
 .notif-dropdown{position:fixed;top:64px;right:10px;width:min(420px,calc(100vw - 20px));max-height:72vh;background:var(--surface);border:1px solid var(--surface3);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.55);z-index:950;display:flex;flex-direction:column;overflow:hidden}
@@ -2368,7 +2376,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 05:45';
+const BUILD='01.12.2026 23:11';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2402,7 +2410,10 @@ function blockType(t){
   if(b.indexOf(t)<0){b.push(t);try{localStorage.setItem('mc_rectype',b.join(','));}catch(e){}}
 }
 let MSGS={},mediaCache={},translations={},THUMBS={},loadingMedia={},failedMedia={},lightboxKey=null;
-let freshSeenBefore=0,postingBusy=false,freshShown={};
+// Порог «нового» — время последнего открытия ленты. Читается один раз при
+// загрузке страницы и внутри сессии НЕ меняется: подсветка и счётчик держатся,
+// пока человек реально не увидит новость (минимум 80% карточки во вьюпорте).
+let freshSeenBefore=parseInt(localStorage.getItem('mc_news_seen')||'0',10)||0,postingBusy=false;
 let editingNewsId=null,openComments={},openWho={},openReactionPicker={},pendingCommentMedia={},pendingReply={},gAvatarData=null,gCoverData=null,CP=null,lastPostsSig='',lastNewsSig='';
 let pendingMediaTarget=null,toastTimer=null,audioCtx=null,fwdKey=null,shareCtx=null;
 let pc=null,localStream=null,callState=null,ringTimer=null,camFacing='user';
@@ -2829,6 +2840,38 @@ document.addEventListener('keydown',(e)=>{
   e.preventDefault();
   try{ history.back(); }catch(err){ goBack(); }
 }, true);
+// Escape (и Backspace вне полей ввода) — на уровень назад: чаты → новости →
+// профиль… пока не дойдём до корневого экрана. Срабатывает в фазе захвата,
+// поэтому сначала закрывает то, что открыто (лайтбокс, меню, опрос), и только
+// если закрывать нечего — уходит назад.
+document.addEventListener('keydown',(e)=>{
+  if(e.key!=='Escape') return;
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing) return;
+  const t=e.target; const tag=t&&t.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable)) return;
+  if(!currentUser) return;
+  if(mcOverlayOpen()) return;   // что-то открыто — его закроют обычные обработчики
+  e.preventDefault();
+  goBack();
+}, true);
+// Открытые поверх окна/меню: пока они есть — «назад» не трогаем.
+function mcOverlayOpen(){
+  try{
+    const vis=el=>!!el&&getComputedStyle(el).display!=='none';
+    if(vis(document.getElementById('lightbox'))) return true;
+    if(document.querySelector('.header-more.open')) return true;
+    const ch=document.getElementById('chatHeader'); if(ch&&ch.classList.contains('open')) return true;
+    // Выпадашки закрываем сами — у них нет своей обработки Escape
+    if(vis(document.getElementById('notifDropdown'))){ try{closeNotifDropdown();}catch(e){} return true; }
+    const va=document.getElementById('vpActionsDropdown');
+    if(va&&va.style.display==='block'){ try{closeVpActions();}catch(e){} return true; }
+    if(document.querySelector('.mini-overlay.active, .ae-overlay.active')) return true;
+    const pcm=document.getElementById('pollCreatorModal'); if(pcm&&vis(pcm)) return true;
+    if(typeof mentionState!=='undefined'&&mentionState) return true;
+    if(window._tamMenu&&window._tamMenu.open) return true;
+  }catch(e){}
+  return false;
+}
 function showBuildVer(){ try{ if(typeof BUILD!=='undefined'){ const t='Версия: '+BUILD; ['loginBuildVer','regBuildVer'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=t;}); } }catch(e){} }
 try{ setTimeout(showBuildVer, 0); }catch(e){}
 function showScreen(id,fromBack){
@@ -2874,8 +2917,9 @@ function showScreen(id,fromBack){
   // Панель музыки показывается только вне чата (в чате есть свой плеер)
   try{ if(typeof setSongBarVisible==='function'&&songKey)setSongBarVisible(true); }catch(e){}
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));
-  // подсветка «нового» гаснет сразу при уходе со страницы — ничего не висит
-  if(id!=='newsScreen'&&typeof clearFreshGlow==='function')clearFreshGlow();
+  // Подсветка «нового» не гаснет при уходе со страницы — она держится, пока
+  // новость не увидят. Прерываем только незавершённый «зал» на 3 секунды.
+  if(id!=='newsScreen'&&typeof cancelFreshDwell==='function')cancelFreshDwell();
   if(id!=='notifScreen'){ try{clearTimeout(_notifFreshTimer);}catch(e){} _notifFreshTimer=null; }
   try{
   if(id==='registerScreen')renderCaptcha();
@@ -2890,7 +2934,16 @@ function showScreen(id,fromBack){
   if(id==='profileEditScreen'){renderProfileEdit();const w=document.querySelector('#profileEditScreen .profile-wrap');if(w){w.scrollTop=0;try{w.scrollTo({top:0});}catch(e){}}}
   if(id==='myColumnScreen')renderMyColumn();
   if(id==='friendsScreen'){renderPeople();renderFriends();renderFind();}
-  if(id==='newsScreen'){freshSeenBefore=parseInt(localStorage.getItem('mc_news_seen')||'0',10);localStorage.setItem('mc_news_seen',Date.now());freshShown={};document.getElementById('newsClearBtn').style.display=currentUser.isAdmin?'flex':'none';renderNews();const sc=document.getElementById('newsScroll');if(sc)sc.scrollTop=0;}
+  if(id==='newsScreen'){
+    // Запоминаем время открытия как порог «нового» для следующей сессии.
+    // Сам freshSeenBefore (порог ЭТОЙ сессии) не трогаем — иначе новости,
+    // пришедшие до открытия, выпадут из подсветки и счётчика.
+    localStorage.setItem('mc_news_seen',Date.now());
+    document.getElementById('newsClearBtn').style.display=currentUser.isAdmin?'flex':'none';
+    renderNews();
+    const sc=document.getElementById('newsScroll');if(sc)sc.scrollTop=0;
+    setTimeout(()=>{try{checkFreshGlow();}catch(e){}},80);
+  }
   if(id==='groupInfoScreen'){renderGroupInfo();if(watchGroupJoinReqs)watchGroupJoinReqs(currentIsGroup?currentChatId:null);}
   else if(watchGroupJoinReqs)watchGroupJoinReqs(null);
   if(id==='notifScreen'){
@@ -9959,17 +10012,22 @@ function renderNews(){
   document.getElementById('newsComposer').style.display=currentUser.isAdmin?'block':'none';
   document.getElementById('proposeComposer').style.display=currentUser.isAdmin?'none':'block';
   const frag=document.createDocumentFragment();
-  const seen=parseInt(localStorage.getItem('mc_news_seen')||'0',10);
   let items=lastNews?Object.entries(lastNews):[];
   // схлопываем задвоенные карточки (одинаковый автор/заголовок/текст в пределах 8 сек)
   items=items.filter(([id,n],i)=>!items.some(([id2,n2],j)=>j<i&&n2.authorUid===n.authorUid&&(n2.title||'')===(n.title||'')&&(n2.text||'')===(n.text||'')&&Math.abs((n2.ts||0)-(n.ts||0))<8000));
-  const nb=document.getElementById('newsBadge');
+  // Новости, которые ещё НЕ увидели (не долистали минимум на 80% во вьюпорт):
+  // из этого набора строятся и подсветка карточек, и счётчик в навигации.
+  // Новое добавляем по порогу свежести, старое не выбрасываем, пока не увидят.
+  const seenFloor=freshSeenBefore;
+  const unviewed=newsUnviewedLoad();
+  const viewed=newsViewedLoad();
+  items.forEach(([id,n])=>{ if(n&&n.ts>seenFloor&&viewed.indexOf(id)<0&&!unviewed[id]) unviewed[id]=n.ts||0; });
+  const nowIds={}; items.forEach(([id])=>{nowIds[id]=1;});
+  Object.keys(unviewed).forEach(id=>{ if(!nowIds[id]) delete unviewed[id]; });   // пропавшие из ленты
+  newsUnviewedSave(unviewed);
   // В ленте есть погода — просим геолокацию (один раз), чтобы показать 1 ближайший город
   if(items.some(([,n])=>n&&n.authorUid==='weatherbot'))userGeo();
-  const fresh=items.filter(([,n])=>n.ts>seen).length;
-  const act=document.getElementById('newsScreen').classList.contains('active');
-  if(fresh>0&&!act){nb.textContent=fresh;nb.classList.add('active');}else nb.classList.remove('active');
-  if(!items.length){list.innerHTML='<div class="empty-state"><div class="icon">📰</div><div>Новостей нет</div></div>';return;}
+  if(!items.length){list.innerHTML='<div class="empty-state"><div class="icon">📰</div><div>Новостей нет</div></div>';newsBadgeRefresh();return;}
   items.forEach(([id,n])=>{if(!(n.views&&n.views[currentUser.uid]))db.ref('news/'+id+'/views/'+currentUser.uid).set(true);});
   items.sort((a,b)=>newsSortDesc?(b[1].ts-a[1].ts):(a[1].ts-b[1].ts));
   items.forEach(([id,n])=>{ try{
@@ -9978,13 +10036,7 @@ function renderNews(){
     if(n.mediaList)n.mediaList.forEach(m=>{if(!mediaCache[m.key])loadMediaSilent(m.key);});else maybeLoad(n);
     if(n.comments)Object.values(n.comments).forEach(cc=>maybeLoad(cc));
     const div=document.createElement('div');div.className='news-card';div.id='news_'+id;
-    if(typeof freshSeenBefore!=='undefined' && typeof freshShown!=='undefined' && freshSeenBefore&&n.ts>freshSeenBefore){
-      if(!freshShown[id]) freshShown[id]='pending';
-      if(freshShown[id]!=='seen'){
-        div.classList.add('news-fresh');
-        div.dataset.fresh='1';
-      }
-    }
+    if(unviewed[id]){ div.classList.add('news-fresh'); div.dataset.fresh='1'; }
     const vC=n.views?Object.keys(n.views).length:0;
     const ctl=(currentUser&&currentUser.isAdmin)?('<button class="news-ctl" onclick="editNews(\''+id+'\')">✏️</button><button class="news-ctl" onclick="deleteNews(\''+id+'\')">🗑</button>'):'';
     const isWeatherPost = !!(n.weatherSlot || n.weatherDate || n.authorUid==='weatherbot');
@@ -10068,34 +10120,86 @@ function renderNews(){
   keepScroll.set();
   reviveVideos(list);
   restoreVideos(vidSnap);
+  newsBadgeRefresh();
   // Карточка перерисована целиком, а блок комментариев жил внутри неё —
   // открытая ветка исчезала сама. Возвращаем её на место.
   if(CP)renderCommentsPanel();
   setupNewsFreshObserver();
 }
-let newsFreshObserver=null;
-function setupNewsFreshObserver(){
-  const root=document.getElementById('newsList');
-  if(!root) return;
-  if(!newsFreshObserver){
-    const scrollRoot=document.getElementById('newsScroll')||null;
-    newsFreshObserver=new IntersectionObserver((entries)=>{
-      entries.forEach(en=>{
-        if(!en.isIntersecting) return;
-        const el=en.target;
-        if(!el.dataset.fresh) { newsFreshObserver.unobserve(el); return; }
-        const id=(el.id||'').replace(/^news_/,'');
-        if(id) freshShown[id]='seen';
-        delete el.dataset.fresh;
-        setTimeout(()=>{ el.classList.remove('news-fresh'); }, 3000);
-        newsFreshObserver.unobserve(el);
-      });
-    }, {root:scrollRoot, threshold:0.15});
-  }
-  root.querySelectorAll('.news-card[data-fresh="1"]').forEach(el=>newsFreshObserver.observe(el));
+// ===== НОВОСТИ: подсветка и счётчик до реального просмотра =====
+// mc_news_unviewed — {id:ts} новости, которые ещё не увидели; пока они там,
+//   карточки светятся, а счётчик в навигации не убывает.
+// mc_news_viewed   — [id] просмотренные (увидели минимум 80% во вьюпорте),
+//   чтобы после возврата на экран они не засвечивались заново.
+function newsUnviewedLoad(){ try{ const o=JSON.parse(localStorage.getItem('mc_news_unviewed')||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
+function newsUnviewedSave(o){ try{ localStorage.setItem('mc_news_unviewed',JSON.stringify(o)); }catch(e){} }
+function newsViewedLoad(){ try{ const a=JSON.parse(localStorage.getItem('mc_news_viewed')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function newsViewedSave(a){ try{ localStorage.setItem('mc_news_viewed',JSON.stringify(a.slice(-300))); }catch(e){} }
+function newsMarkViewed(id){
+  if(!id) return;
+  const u=newsUnviewedLoad();
+  if(u[id]){ delete u[id]; newsUnviewedSave(u); }
+  const v=newsViewedLoad();
+  if(v.indexOf(id)<0){ v.push(id); newsViewedSave(v); }
+  newsBadgeRefresh();
 }
-// Подсветка «нового» держится несколько секунд и только один раз за новость
-function clearFreshGlow(){document.querySelectorAll('.news-fresh').forEach(e=>e.classList.remove('news-fresh'));}
+// Счётчик «новых» — по карточкам в ленте, которые ещё не увидели.
+function newsBadgeRefresh(){
+  try{
+    const nb=document.getElementById('newsBadge'); if(!nb) return;
+    const act=document.getElementById('newsScreen').classList.contains('active');
+    const n=document.querySelectorAll('#newsList .news-card[data-fresh="1"]').length;
+    if(n>0&&!act){ nb.textContent=n; nb.classList.add('active'); } else nb.classList.remove('active');
+  }catch(e){}
+}
+let _freshDwellRaf=0;
+function setupNewsFreshObserver(){
+  const sc=document.getElementById('newsScroll');
+  if(sc&&!sc._freshBound){
+    sc._freshBound=true;
+    sc.addEventListener('scroll',()=>{ if(_freshDwellRaf)return; _freshDwellRaf=requestAnimationFrame(()=>{_freshDwellRaf=0;checkFreshGlow();}); },{passive:true});
+    window.addEventListener('resize',()=>{ try{checkFreshGlow();}catch(e){} });
+  }
+  checkFreshGlow();
+}
+// Подсветка держится, пока новость не «увидели»: минимум 80% карточки
+// (для высоких карточек — 80% высоты экрана) должны быть во вьюпорте.
+// Только после этого — ещё 3 секунды — подсветка гаснет и счётчик убывает.
+function checkFreshGlow(){
+  try{
+    const sc=document.getElementById('newsScroll'); if(!sc) return;
+    const rootR=sc.getBoundingClientRect();
+    const rootH=rootR.height||window.innerHeight||1;
+    sc.querySelectorAll('.news-card[data-fresh="1"]').forEach(el=>{
+      if(el._freshSeen) return;
+      const r=el.getBoundingClientRect();
+      if(!r.height) return;   // экран скрыт — просмотра не было
+      const vis=Math.max(0,Math.min(r.bottom,rootR.bottom)-Math.max(r.top,rootR.top));
+      const frac=vis/r.height;
+      if(!(frac>=0.8||vis>=rootH*0.8)) return;
+      el._freshSeen=true;
+      el._freshTimer=setTimeout(()=>{
+        el._freshTimer=null;
+        try{
+          el.classList.remove('news-fresh');
+          delete el.dataset.fresh;
+          newsMarkViewed((el.id||'').replace(/^news_/,''));
+        }catch(e){}
+      },3000);
+    });
+  }catch(e){}
+}
+// Ушёл со страницы новостей — незавершённый «зал» на 3 секунды отменяем:
+// кредит за просмотр даём, только если человек реально посидел на ленте.
+// Сама подсветка при этом НЕ гаснет — она ждёт, пока новость увидят.
+function cancelFreshDwell(){
+  try{
+    document.querySelectorAll('#newsList .news-card[data-fresh="1"]').forEach(el=>{
+      if(el._freshTimer){ clearTimeout(el._freshTimer); el._freshTimer=null; }
+      el._freshSeen=false;
+    });
+  }catch(e){}
+}
 
 // ===== КОЛОНКИ =====
 function setColTab(t){colTab=t;try{document.getElementById('colTabMy').classList.toggle('active',t==='my');document.getElementById('colTabFriends').classList.toggle('active',t==='friends');}catch(e){}renderMyColumn();}
@@ -11271,20 +11375,21 @@ function initProfileCollapse(){
     if(wrap._pcolBound) return;
     wrap._pcolBound=true;
     wrap._pcolCur = 0; wrap._pcolTarget = 0; wrap._pcolRaf = 0;
-    const ease=(t)=>1-(1-t)*(1-t);
     const tick=()=>{
       wrap._pcolRaf = 0;
       if(!document.body.contains(wrap)) return;
       if(window.innerWidth>=900){ screen.style.removeProperty('--pcol'); wrap._pcolCur=0; wrap._pcolTarget=0; return; }
       const cur = wrap._pcolCur || 0;
       const target = wrap._pcolTarget || 0;
-      const diff = Math.abs(target-cur);
-      const step = diff > 0.02 ? (target-cur) * 0.22 : (target-cur) * 0.5;
-      const next = cur + step;
-      const finalv = Math.abs(target-next) < 0.001 ? target : next;
-      wrap._pcolCur = finalv;
-      screen.style.setProperty('--pcol', String(ease(Math.max(0,Math.min(1,finalv)))));
-      if(Math.abs(target-finalv) >= 0.001){
+      const diff = target - cur;
+      // Раньше обе стороны ползли одинаково медленно (шаг 0.22) плюс сверху
+      // накладывалось ease — восстановление обложки казалось бесконечным.
+      // Теперь: вверх (восстановление) — быстро, вниз (сжатие) — мягко.
+      const k = target > cur ? 0.55 : 0.35;
+      const next = Math.abs(diff) < 0.004 ? target : cur + diff * k;
+      wrap._pcolCur = next;
+      screen.style.setProperty('--pcol', String(Math.max(0, Math.min(1, next))));
+      if(Math.abs(target-next) >= 0.001){
         wrap._pcolRaf = requestAnimationFrame(tick);
       }
     };
