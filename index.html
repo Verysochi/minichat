@@ -2365,7 +2365,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 04:15';
+const BUILD='30.11.2026 04:30';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3352,39 +3352,57 @@ function checkDailyBots(){
      en:{w:'friend',ipa:'/frend/',ru:'френд',tr:'друг',def:'человек, с которым ты в хороших отношениях'},
      jp:{kanji:'友達',hira:'ともだち',kata:'トモダチ',romaji:'tomodachi',ru:'томода́чи',tr:'друг',def:'человек, с которым дружат'},
      tt:{w:'дус',ru:'дус',tr:'друг',def:'близкий знакомый, с которым дружат'},
+     de:{w:'Freund',ipa:'/fʁɔʏnt/',ru:'фройнд',tr:'друг',def:'близкий человек, с которым дружат'},
+     fr:{w:'ami',ipa:'/ami/',ru:'ами́',tr:'друг',def:'человек, с которым дружат'},
+     zh:{han:'朋友',pinyin:'péngyǒu',ru:'пэнъйо́у',tr:'друг',def:'человек, с которым дружат'},
      ru:{w:'друг',fact:'В русском языке «друг» — это не просто знакомый, а человек, которому доверяют. Говорят: «Старый друг лучше новых двух».'}},
     {concept:'семья',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Family_Portrait.jpg/640px-Family_Portrait.jpg',
      en:{w:'family',ipa:'/ˈfæməli/',ru:'фэ́мили',tr:'семья',def:'группа близких родных людей'},
      jp:{kanji:'家族',hira:'かぞく',kata:'カゾク',romaji:'kazoku',ru:'кадзо́ку',tr:'семья',def:'близкие родные люди'},
      tt:{w:'гаилә',ru:'гаилә́',tr:'семья',def:'родные люди, живущие вместе или близкие по родству'},
+     de:{w:'Familie',ipa:'/faˈmiːliə/',ru:'фами́лиэ',tr:'семья',def:'группа близких родных людей'},
+     fr:{w:'famille',ipa:'/famij/',ru:'фами́й',tr:'семья',def:'группа близких родных людей'},
+     zh:{han:'家庭',pinyin:'jiātíng',ru:'цзяти́н',tr:'семья',def:'близкие родные люди, семья'},
      ru:{w:'семья́',fact:'Семью часто называют «ячейкой общества»: именно в семье человек сначала учится общению, заботе и поддержке.'}},
     {concept:'вода',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Water_drop_001.jpg/640px-Water_drop_001.jpg',
      en:{w:'water',ipa:'/ˈwɔːtə(r)/',ru:'уо́тэ',tr:'вода',def:'прозрачная жидкость, необходимая для жизни'},
      jp:{kanji:'水',hira:'みず',kata:'ミズ',romaji:'mizu',ru:'мидзу́',tr:'вода',def:'прозрачная жидкость, необходимая для жизни'},
      tt:{w:'су',ru:'су',tr:'вода',def:'жидкость, без которой невозможна жизнь'},
+     de:{w:'Wasser',ipa:'/ˈvasɐ/',ru:'ва́сэр',tr:'вода',def:'прозрачная жидкость, необходимая для жизни'},
+     fr:{w:'eau',ipa:'/o/',ru:'о',tr:'вода',def:'прозрачная жидкость, необходимая для жизни'},
+     zh:{han:'水',pinyin:'shuǐ',ru:'шуэй',tr:'вода',def:'вода, жидкость'},
      ru:{w:'вода́',fact:'Вода — одно из самых важных веществ на Земле. В быту мы говорим «чистая как вода», когда имеем в виду что-то честное и ясное.'}},
     {concept:'мир',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/640px-The_Earth_seen_from_Apollo_17.jpg',
      en:{w:'peace',ipa:'/piːs/',ru:'пис',tr:'мир, спокойствие',def:'состояние без войны и ссор; спокойствие'},
      jp:{kanji:'平和',hira:'へいわ',kata:'ヘイワ',romaji:'heiwa',ru:'хэйва́',tr:'мир',def:'спокойное состояние без войны и конфликтов'},
      tt:{w:'тынычлык',ru:'тынычлы́к',tr:'мир, спокойствие',def:'спокойное состояние без ссор и войны'},
+     de:{w:'Frieden',ipa:'/ˈfʁiːdn̩/',ru:'фри́дэн',tr:'мир',def:'состояние без войны, спокойствие'},
+     fr:{w:'paix',ipa:'/pɛ/',ru:'пэ',tr:'мир',def:'спокойствие, отсутствие войны'},
+     zh:{han:'和平',pinyin:'hépíng',ru:'хэпи́н',tr:'мир',def:'мир, спокойствие, отсутствие войны'},
      ru:{w:'мир',fact:'Слово «мир» в русском языке имеет два важных смысла: мир как планета/общество и мир как отсутствие войны. Оба значения связаны с жизнью людей вместе.'}},
     {concept:'улыбка',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Smiling_little_girl.jpg/640px-Smiling_little_girl.jpg',
      en:{w:'smile',ipa:'/smaɪl/',ru:'смайл',tr:'улыбка',def:'радостное выражение лица'},
      jp:{kanji:'笑顔',hira:'えがお',kata:'エガオ',romaji:'egao',ru:'эга́о',tr:'улыбка',def:'радостное выражение лица'},
      tt:{w:'елмаю',ru:'елмаю́',tr:'улыбка',def:'радостное выражение лица'},
+     de:{w:'Lächeln',ipa:'/ˈlɛçl̩n/',ru:'ле́хьльн',tr:'улыбка',def:'радостное выражение лица'},
+     fr:{w:'sourire',ipa:'/suʁiʁ/',ru:'сури́р',tr:'улыбка',def:'радостное выражение лица'},
+     zh:{han:'微笑',pinyin:'wēixiào',ru:'вэйся́о',tr:'улыбка',def:'улыбка, лёгкая радостная улыбка'},
      ru:{w:'улы́бка',fact:'Улыбка помогает людям чувствовать себя дружелюбнее. Даже простая улыбка при встрече может сделать разговор теплее.'}}
   ];
   const wc=_dailyPick(WORD_CONCEPTS,'wconcept');
-  const wEn=wc.en, wJp=wc.jp, wTt=wc.tt, wRu=wc.ru;
+  const wEn=wc.en, wJp=wc.jp, wTt=wc.tt, wDe=wc.de, wFr=wc.fr, wZh=wc.zh, wRu=wc.ru;
   const wordsText=[
     '📚 *Слово дня на разных языках: '+wc.concept+'*',
     '',
     '🇬🇧 Английский: **'+wEn.w+'** ['+wEn.ru+'] — '+wEn.tr,
+    '🇩🇪 Немецкий: **'+wDe.w+'** ['+wDe.ru+'] — '+wDe.tr,
+    '🇫🇷 Французский: **'+wFr.w+'** ['+wFr.ru+'] — '+wFr.tr,
+    '🇨🇳 Китайский: **'+wZh.han+'** ('+wZh.pinyin+', ['+wZh.ru+']) — '+wZh.tr,
     '🇯🇵 Японский: **'+wJp.kanji+'** ('+wJp.hira+', '+wJp.romaji+') — '+wJp.tr,
     '🇹🇷 Татарский: **'+wTt.w+'** ['+wTt.ru+'] — '+wTt.tr,
     '🇷🇺 Русский: **'+wRu.w+'** — '+wRu.fact,
     '',
-    '*Одно слово — четыре языка!* ✨'
+    '*Одно слово — семь языков!* ✨'
   ].join('\n');
   const escH=x=>String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const wordCard=(lang,color,icon,word,rows)=>{
@@ -3398,10 +3416,13 @@ function checkDailyBots(){
     '<details style="margin:10px 0 12px;padding:0;border:1px solid rgba(255,255,255,.10);border-radius:14px;background:rgba(255,255,255,.03);overflow:hidden">'
     +'<summary style="cursor:pointer;padding:12px 14px;font-weight:800;color:#fff;list-style:none">🔤 Азбуки и как читать (нажми, чтобы открыть)</summary>'
     +'<div style="padding:0 14px 14px;font-size:13px;color:rgba(255,255,255,.86);line-height:1.55">'
-    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(239,68,68,.08)"><b style="color:#fca5a5">🇯🇵 Японский — 3 системы письма</b><br><b>Хирагана</b> — слоговая азбука (родные слова): あ い う え お / か き く け こ<br><b>Катакана</b> — для иностранных слов: ア イ ウ エ オ / カ キ ク ケ コ<br><b>Кандзи</b> — иероглифы со смыслом: 友 (друг), 達 (множественность/достижение) → 友達 = друзья</div>'
-    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(59,130,246,.08)"><b style="color:#93c5fd">🇬🇧 Английский</b><br>Латиница, 26 букв: A B C D E F G H I J K L M N O P Q R S T U V W X Y Z<br>Чтение часто отличается от написания — поэтому даём IPA и русскую транскрипцию.</div>'
-    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(34,197,94,.08)"><b style="color:#86efac">🇹🇷 Татарский</b><br>Кириллица с особыми буквами: Ә ә, Ө ө, Ү ү, Җ җ, Ң ң, Һ һ<br>Пример: рәхмәт — «рахмэт», спасибо.</div>'
-    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(245,158,11,.08)"><b style="color:#fcd34d">🇷🇺 Русский</b><br>Кириллица, 33 буквы. Важно ударение: любозна́тельность — ударный слог произносится сильнее.</div>'
+    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(239,68,68,.08)"><b style="color:#fca5a5">🇯🇵 Японский</b><br>Хирагана: あいうえお · Катакана: アイウエオ · Кандзи: 友達</div>'
+    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(59,130,246,.08)"><b style="color:#93c5fd">🇬🇧 Английский</b><br>Латиница A-Z. Чтение часто отличается от написания — даём IPA и русскую подсказку.</div>'
+    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(251,191,36,.08)"><b style="color:#fde68a">🇩🇪 Немецкий</b><br>Латиница + умлауты Ä Ö Ü и ß. Пример: Straße [штра́сэ] — улица.</div>'
+    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(168,85,247,.08)"><b style="color:#d8b4fe">🇫🇷 Французский</b><br>Латиница с акцентами: é è ê ç. Многие буквы на конце не читаются.</div>'
+    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(244,63,94,.08)"><b style="color:#fda4af">🇨🇳 Китайский</b><br>Иероглифы + пиньинь (латинская запись произношения с тонами): 朋友 péngyǒu.</div>'
+    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(34,197,94,.08)"><b style="color:#86efac">🇹🇷 Татарский</b><br>Кириллица с особыми буквами: Ә ә, Ө ө, Ү ү, Җ җ, Ң ң, Һ һ.</div>'
+    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(245,158,11,.08)"><b style="color:#fcd34d">🇷🇺 Русский</b><br>Кириллица, 33 буквы. Важно ударение.</div>'
     +'</div></details>';
   const heroBlock = wc.img ? '<div style="margin:0 0 12px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)"><img src="'+escH(wc.img)+'" alt="'+escH(wc.concept)+'" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;display:block" onerror="this.parentNode.style.display=\'none\'"><div style="padding:10px 12px;font-size:13px;color:rgba(255,255,255,.78)">🖼️ Слово дня: <b style="color:#fff">'+escH(wc.concept)+'</b> — одно понятие на разных языках. Попробуй сказать его вслух на каждом языке!</div></div>' : '';
   const wordsRich=
@@ -3412,6 +3433,22 @@ function checkDailyBots(){
       {k:'Транскрипция',v:'<code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px">'+escH(wEn.ipa)+'</code> <i style="color:rgba(255,255,255,.65)">['+escH(wEn.ru)+']</i>'},
       {k:'Перевод',v:'<b style="color:#bfdbfe">'+escH(wEn.tr)+'</b>'},
       {k:'Значение',v:escH(wEn.def)}
+    ])
+    +wordCard('Немецкий','#f59e0b','🇩🇪','<span style="color:#fcd34d">'+escH(wDe.w)+'</span>',[
+      {k:'Произношение',v:'<code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px">'+escH(wDe.ipa)+'</code> <i style="color:rgba(255,255,255,.65)">['+escH(wDe.ru)+']</i>'},
+      {k:'Перевод',v:'<b style="color:#fde68a">'+escH(wDe.tr)+'</b>'},
+      {k:'Значение',v:escH(wDe.def)}
+    ])
+    +wordCard('Французский','#a855f7','🇫🇷','<span style="color:#d8b4fe">'+escH(wFr.w)+'</span>',[
+      {k:'Произношение',v:'<code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px">'+escH(wFr.ipa)+'</code> <i style="color:rgba(255,255,255,.65)">['+escH(wFr.ru)+']</i>'},
+      {k:'Перевод',v:'<b style="color:#e9d5ff">'+escH(wFr.tr)+'</b>'},
+      {k:'Значение',v:escH(wFr.def)}
+    ])
+    +wordCard('Китайский','#ef4444','🇨🇳','<span style="color:#fca5a5">'+escH(wZh.han)+'</span>',[
+      {k:'Пиньинь',v:'<code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px">'+escH(wZh.pinyin)+'</code>'},
+      {k:'Чтение (рус.)',v:'<i style="color:rgba(255,255,255,.65)">['+escH(wZh.ru)+']</i>'},
+      {k:'Перевод',v:'<b style="color:#fecaca">'+escH(wZh.tr)+'</b>'},
+      {k:'Значение',v:escH(wZh.def)}
     ])
     +wordCard('Японский','#fb7185','🇯🇵',
       '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">'
@@ -9804,9 +9841,12 @@ function scrollKeeper(el){
     if(sc.scrollHeight>sc.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(sc).overflowY))break;
     sc=sc.parentElement;
   }
-  if(!sc)return {get:()=>0,set:()=>{}};
-  const top=sc.scrollTop;
-  return {get:()=>top,set:()=>{sc.scrollTop=top;}};
+  if(!sc || sc===document.body) sc=document.scrollingElement||document.documentElement;
+  const top=sc ? sc.scrollTop : 0;
+  return {
+    get:()=>top,
+    set:()=>{ if(!sc) return; sc.scrollTop=top; requestAnimationFrame(()=>{ try{ sc.scrollTop=top; }catch(e){} }); }
+  };
 }
 function commentsBlock(base,n,id){
   // Кнопка остаётся в строке действий, а раскрывающийся блок живёт отдельно,
@@ -9829,7 +9869,7 @@ function renderNews(){
   const keepScroll=scrollKeeper(list);
   document.getElementById('newsComposer').style.display=currentUser.isAdmin?'block':'none';
   document.getElementById('proposeComposer').style.display=currentUser.isAdmin?'none':'block';
-  list.innerHTML='';
+  const frag=document.createDocumentFragment();
   const seen=parseInt(localStorage.getItem('mc_news_seen')||'0',10);
   let items=lastNews?Object.entries(lastNews):[];
   // схлопываем задвоенные карточки (одинаковый автор/заголовок/текст в пределах 8 сек)
@@ -9904,14 +9944,25 @@ function renderNews(){
       (()=>{
         const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot','quotebot','poembot','jokebot','gamebot','pollbot','motivationbot','safetybot','techbot','sciencebot','skillbot'].includes(n.authorUid);
         if(trustedBot && n.botRichHtml) return '<div class="news-text bot-rich">'+n.botRichHtml+'</div>';
+        if(n.text && botKind==='weather'){
+          const lines=String(n.text).split('\n');
+          const head=lines.slice(0,2).join('\n');
+          const body=lines.slice(2).join('\n').trim();
+          const compact=body.split('\n').slice(0,6).join('\n').trim();
+          const rest=body.split('\n').slice(6).join('\n').trim();
+          return '<div class="news-text">'+fmtBotText(head+(compact?'\n\n'+compact:''))+
+            (rest?'<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--text2);font-weight:700">Показать подробнее</summary><div style="margin-top:8px">'+fmtBotText(rest)+'</div></details>':'')+
+            '</div>';
+        }
         return n.text?'<div class="news-text">'+(botKind?fmtBotText(n.text):esc(n.text))+'</div>':'';
       })()+
       rockHtml+
       '<div class="news-date">'+(n.authorUid&&ALL_USERS&&ALL_USERS[n.authorUid]?'<span class="clickable" style="cursor:pointer;font-weight:600" onclick="openUserProfile(\''+n.authorUid+'\')">'+esc(n.author||'Админ')+'</span>':esc(n.author||'Админ'))+' • '+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+ctl+'</div>'+
       '<div class="news-actions">'+shareBtnHtml('news',id)+commentsBlock('news',n,id)+'</div>'+cmtSlot(id)+
       '<div>'+whoListHtml('news',id,n)+'</div>';
-    list.appendChild(div);
+    frag.appendChild(div);
   }catch(e){ console.warn('renderNews item',id,e); } });
+  list.replaceChildren(frag);
   keepScroll.set();
   reviveVideos(list);
   restoreVideos(vidSnap);
