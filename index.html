@@ -2365,7 +2365,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 04:00';
+const BUILD='30.11.2026 04:15';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3003,7 +3003,11 @@ function checkWeatherNews(){
         const wa=wAnomalies({t:c.temperature_2m,a:c.apparent_temperature,w:c.wind_speed_10m,gust:c.wind_gusts_10m,c:c.weather_code},tmr);
         if(wa.length) warns.push(sp.name.replace(' (Рост. обл.)','')+': '+wa.join('; '));
       });
-      if(warns.length){ L.push('⚠️ Внимание:'); warns.forEach(w=>L.push('• '+w)); L.push(''); }
+      if(warns.length){ 
+        L.push('⚠️ Внимание:'); warns.forEach(w=>L.push('• '+w)); 
+        L.push('🛡️ Безопасность: одевайся по погоде, будь осторожен(на) на дороге и при сильном ветре/дожде. При грозе не прячься под деревьями и избегай открытых возвышенностей.');
+        L.push(''); 
+      }
       if(isEvening){
         L.push('🌅 Погода на завтра:');
         res.forEach(({sp,tmr,err})=>{
@@ -3210,7 +3214,7 @@ const DAILY_WORDS_RU=[
 ];
 const DAILY_FACTS=[
   'Осьминог имеет три сердца и голубую кровь.',
-  'Пчёлы умеют распознавать человеческие лица.',
+  'Пчёлы умеют распознавать человеческие лица и сообщают о еде танцем.',
   'Молния горячее поверхности Солнца — примерно в 5 раз.',
   'У жирафа и человека одинаковое количество шейных позвонков — семь.',
   'Бананы — это ягоды, а клубника — нет.',
@@ -3219,16 +3223,16 @@ const DAILY_FACTS=[
   'Мёд не портится: археологи находили съедобный мёд в древних гробницах.',
   'Дельфины называют друг друга по «имени» с помощью особых свистов.',
   'Свету от Солнца нужно около 8 минут 20 секунд, чтобы достичь Земли.',
-  'Кошки могут издавать более 100 разных звуков.',
   'Деревья общаются между собой через грибницу в почве — «лесной интернет».',
-  'У морской выдры есть любимый камень, который она хранит в кармашке под лапой.',
   'Самая высокая гора в Солнечной системе — Олимп на Марсе, около 21 км высотой.',
-  'Следы пальцев коалы очень похожи на человеческие.',
-  'Бабочки пробуют пищу лапками.',
   'В космосе нет звука, потому что там нет воздуха для распространения звуковых волн.',
-  'Улитка может спать до трёх лет.',
-  'Слон — единственное млекопитающее, которое не умеет прыгать.',
-  'Дождь на Сатурне и Юпитере может состоять из алмазов.'
+  'Один день на Венере длиннее, чем один год на Венере.',
+  'Пчелиная матка может откладывать до 2000 яиц в день в сезон.',
+  'Некоторые акулы старше деревьев: гренландская акула может жить сотни лет.',
+  'У осьминога нейроны есть не только в мозге, но и в щупальцах.',
+  'Сатурн настолько лёгкий для своего размера, что мог бы «плавать» в огромной ванне с водой (в теории).',
+  'Муравьи не имеют лёгких — кислород проходит через маленькие отверстия в теле.',
+  'На Луне нет атмосферы, поэтому небо там всегда чёрное, даже днём.'
 ];
 const DAILY_WATCH=[
   {type:'Мультфильм',age:'6+',title:'Головоломка',desc:'История о том, как эмоции внутри нас помогают переживать перемены.',why:'Учит понимать чувства',img:'https://upload.wikimedia.org/wikipedia/en/0/0a/Inside_Out_%282015_film%29_poster.jpg'},
@@ -3255,13 +3259,13 @@ const DAILY_WATCH=[
 
 const DAILY_QUOTES=[
   {q:'Не важно, как медленно ты идёшь, главное — не останавливаться.',a:'Конфуций',ctx:'Про упорство',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Confucius_Tang_Dynasty.jpg/640px-Confucius_Tang_Dynasty.jpg'},
-  {q:'Сила не в том, чтобы никогда не падать, а в том, чтобы подниматься каждый раз.',a:'Наруто Узумаки, «Наруто»',ctx:'Аниме · про стойкость',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Naruto_Whirlpools_taken_4-21-2008.jpg/640px-Naruto_Whirlpools_taken_4-21-2008.jpg'},
-  {q:'Будь собой; все остальные роли уже заняты.',a:'Оскар Уайльд',ctx:'Про индивидуальность',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Oscar_Wilde_Sarony.jpg/640px-Oscar_Wilde_Sarony.jpg'},
-  {q:'Даже самый маленький человек может изменить ход будущего.',a:'Галадриэль, «Властелин колец»',ctx:'Культовая фраза · про смелость',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/One_Ring_Blender_Render.png/640px-One_Ring_Blender_Render.png'},
+  {q:'Я не сбегаю, я не отступаю, и это мой ниндзя-путь!',a:'Наруто Узумаки, «Наруто»',ctx:'Аниме · про упорство',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Naruto_Whirlpools_taken_4-21-2008.jpg/640px-Naruto_Whirlpools_taken_4-21-2008.jpg'},
+  {q:'Тот, кто прощает себя и может принять свою истинную природу — тот побеждает.',a:'Итачи Учиха, «Наруто»',ctx:'Аниме · про принятие себя',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Red_Moon_%28cropped%29.jpg/640px-Red_Moon_%28cropped%29.jpg'},
+  {q:'В мире шиноби те, кто нарушают правила, считаются отбросами, но те, кто бросают друзей, хуже отбросов.',a:'Какаши Хатаке, «Наруто»',ctx:'Аниме · про дружбу',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Ninja-kanji.svg/640px-Ninja-kanji.svg.png'},
   {q:'Если можешь мечтать об этом — можешь это сделать.',a:'Уолт Дисней',ctx:'Про мечту',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Walt_Disney_1946.JPG/640px-Walt_Disney_1946.JPG'},
   {q:'Важно не то, что ты смотришь, а то, что ты видишь.',a:'Генри Дэвид Торо',ctx:'Про внимательность',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Henry_David_Thoreau.jpg/640px-Henry_David_Thoreau.jpg'},
-  {q:'В мире нет ничего невозможного — само слово говорит: «Я возможно!»',a:'Одри Хепбёрн',ctx:'Про оптимизм',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Audrey_Hepburn_1956.jpg/640px-Audrey_Hepburn_1956.jpg'},
-  {q:'Настоящая магия — это никогда не сдаваться.',a:'Аста, «Black Clover»',ctx:'Аниме · про настойчивость',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Star_Wars_Logo.svg/640px-Star_Wars_Logo.svg.png'}
+  {q:'Будь собой; все остальные роли уже заняты.',a:'Оскар Уайльд',ctx:'Про индивидуальность',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Oscar_Wilde_Sarony.jpg/640px-Oscar_Wilde_Sarony.jpg'},
+  {q:'В мире нет ничего невозможного — само слово говорит: «Я возможно!»',a:'Одри Хепбёрн',ctx:'Про оптимизм',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Audrey_Hepburn_1956.jpg/640px-Audrey_Hepburn_1956.jpg'}
 ];
 const DAILY_POEMS=[
   {title:'У лукоморья',author:'Александр Пушкин',years:'1799–1837',text:'У лукоморья дуб зелёный;\nЗлатая цепь на дубе том:\nИ днём и ночью кот учёный\nВсё ходит по цепи кругом;\nИдёт направо — песнь заводит,\nНалево — сказку говорит.\nТам чудеса: там леший бродит,\nРусалка на ветвях сидит…',img:'https://upload.wikimedia.org/wikipedia/commons/5/56/Kiprensky_Pushkin.jpg'},
@@ -3290,6 +3294,37 @@ const DAILY_POLLS=[
   {q:'Какой напиток вкуснее?', opts:['Чай 🍵','Какао ☕','Сок 🧃','Вода 💧']},
   {q:'Что важнее в игре?', opts:['Сюжет 📖','Графика 🎨','Играть с друзьями 👥','Сложность/челлендж 🏆']}
 ];
+const DAILY_MOTIVATION=[
+  {t:'Ты справишься',text:'Даже если сегодня трудно — это не значит, что ты не справишься. Маленький шаг вперёд тоже прогресс.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Fronalpstock_big.jpg/640px-Fronalpstock_big.jpg'},
+  {t:'Учись спокойно',text:'Не обязательно понимать всё сразу. Хороший результат часто приходит через практику и терпение.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Books-aj.svg_aj_ashton_01.svg/640px-Books-aj.svg_aj_ashton_01.svg.png'},
+  {t:'Ошибки — это нормально',text:'Ошибки помогают учиться. Главное — посмотреть, что можно улучшить, и попробовать снова.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Hands_keyboard.jpg/640px-Hands_keyboard.jpg'}
+];
+const DAILY_SAFETY=[
+  {t:'Пожарная безопасность дома',text:'Не оставляй плиту и утюг без присмотра. Не перегружай удлинители. Если почувствовал запах дыма — сразу скажи взрослым и выходи в безопасное место.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Fire_extinguisher.jpg/640px-Fire_extinguisher.jpg'},
+  {t:'Безопасность на улице',text:'Переходи дорогу по светофору или пешеходному переходу. Сними наушники и убери телефон, когда переходишь дорогу.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Pedestrian_crossing_sign.svg/640px-Pedestrian_crossing_sign.svg.png'},
+  {t:'Безопасность на рабочем месте/в мастерской',text:'Используй защиту: очки, перчатки, наушники, когда это нужно. Не работай с инструментом, если не знаешь, как им пользоваться безопасно.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Safety_Helmet.svg/640px-Safety_Helmet.svg.png'}
+];
+const DAILY_TECH=[
+  {t:'От перфокарт до ИИ',text:'Первые компьютеры использовали перфокарты — картонные листы с отверстиями. Потом появились транзисторы, микросхемы, персональные компьютеры, интернет, смартфоны, а теперь и ИИ-ассистенты. Каждое поколение делало вычисления быстрее и доступнее.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Punched_card_program_deck.agr.jpg/640px-Punched_card_program_deck.agr.jpg',tag:'История технологий'},
+  {t:'Что внутри ПК',text:'Процессор (CPU) — мозг компьютера, он выполняет вычисления. Оперативная память (RAM) — быстрый временный стол для задач. Накопитель SSD/HDD — долгосрочное хранилище. Видеокарта (GPU) — рисует изображение и ускоряет графику/ИИ.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Inside_of_a_computer.jpg/640px-Inside_of_a_computer.jpg',tag:'ПК'},
+  {t:'Периферия: чем отличается',text:'Клавиатура и мышь — устройства ввода. Монитор — вывода. Наушники/колонки — звук. Принтер/сканер — работа с бумагой. Веб-камера и микрофон — общение. Хорошая периферия делает работу удобнее и быстрее.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Computer_keyboard.jpg/640px-Computer_keyboard.jpg',tag:'Периферия'},
+  {t:'Как ИИ помогает людям',text:'ИИ может переводить текст, помогать искать информацию, распознавать речь, находить ошибки в коде и анализировать изображения. Но важно проверять ответы ИИ и не передавать ему личные данные.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Video-Game-Controller-Icon.svg/640px-Video-Game-Controller-Icon.svg.png',tag:'ИИ'}
+];
+
+const DAILY_SCIENCE=[
+  {t:'Синус, косинус, тангенс — просто',text:'В прямоугольном треугольнике: синус угла = противолежащий катет / гипотенуза, косинус = прилежащий катет / гипотенуза, тангенс = противолежащий / прилежащий. Котангенс — наоборот: прилежащий / противолежащий. Запоминалка: "СОКАТОА" — Sin=Opp/Hyp, Cos=Adj/Hyp, Tan=Opp/Adj.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Sinus_und_Kosinus_am_Einheitskreis_1.svg/640px-Sinus_und_Kosinus_am_Einheitskreis_1.svg.png',tag:'Геометрия'},
+  {t:'Логарифм без боли',text:'Логарифм отвечает на вопрос: "в какую степень нужно возвести основание, чтобы получить число?" Пример: log10(100)=2, потому что 10²=100. log2(8)=3, потому что 2³=8. Логарифмы удобны, когда числа очень большие.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Logarithm_plots.png/640px-Logarithm_plots.png',tag:'Математика'},
+  {t:'Китайское/японское умножение линиями',text:'Пример: 12 × 13. Рисуем линии для 1 и 2 (первое число) в одну сторону, и 1 и 3 (второе) — поперёк. Считаем пересечения по группам: слева, по середине, справа. Получаем 1, 5, 6 → 156. Метод наглядный, но для больших чисел удобнее обычный столбик.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Chinese_multiplication_12x13.svg/640px-Chinese_multiplication_12x13.svg.png',tag:'Математика'},
+  {t:'Три закона Ньютона простыми словами',text:'1) Если ничего не толкает — тело остаётся на месте или едет ровно. 2) Чем сильнее толкаешь и чем легче предмет, тем быстрее он разгоняется (F=ma). 3) На каждое действие есть равное ответное действие: оттолкнулся от земли — земля "оттолкнула" тебя.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Portrait_of_Sir_Isaac_Newton%2C_1689.jpg/640px-Portrait_of_Sir_Isaac_Newton%2C_1689.jpg',tag:'Физика'}
+];
+
+const DAILY_SKILLS=[
+  {t:'Как правильно подметать пол',text:'1) Убери крупные предметы. 2) Подметай от краёв к центру. 3) Не поднимай веник высоко — так меньше пыли. 4) Собери мусор совком. 5) Вымой совок и веник после уборки. Совет: слегка увлажнённый пол меньше пылит.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Broom_and_dustpan.jpg/640px-Broom_and_dustpan.jpg',tag:'Быт'},
+  {t:'Как обжать RJ-45 (интернет-коннектор)',text:'1) Сними 2-3 см изоляции. 2) Расправь 8 жил по схеме T568B. 3) Ровно обрежь. 4) Вставь в коннектор до упора. 5) Обожми кримпером. 6) Проверь тестером. Важно: не путай порядок жил и не пережать кабель.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/RJ-45_plug_and_crimping_tool.jpg/640px-RJ-45_plug_and_crimping_tool.jpg',tag:'Сети'},
+  {t:'Как натянуть москитную сетку',text:'1) Сними рамку и очисти её. 2) Положи сетку поверх рамки с запасом. 3) Вдавли шнур роликом в паз, начиная с длинной стороны. 4) Слегка натягивай, но не перекоси рамку. 5) Обрежь лишнее. Совет: работай на ровном столе.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Fly_screen.jpg/640px-Fly_screen.jpg',tag:'Дом'},
+  {t:'ЧПУ станок: с чего начать',text:'ЧПУ — станок, которым управляет программа (G-код). Перед работой: проверь крепление заготовки, инструмент, нулевые точки и защиту. Сначала сделай "холостой прогон" без реза. Всегда используй очки и не тянись к вращающемуся инструменту.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/CNC_machine.jpg/640px-CNC_machine.jpg',tag:'Мастерство'}
+];
+
 function _dailyPick(arr, key){
   const now=mskNow();
   const dayNum=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
@@ -3507,6 +3542,51 @@ function checkDailyBots(){
   const pollImg='https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Question_mark_%28black%29.svg/640px-Question_mark_%28black%29.svg.png';
   const pollRich='<div style="padding:12px;border-radius:14px;background:linear-gradient(135deg,rgba(96,165,250,.16),rgba(139,92,246,.10));border:1px solid rgba(96,165,250,.22);margin-bottom:8px"><img src="'+escH(pollImg)+'" alt="Опрос" loading="lazy" style="width:100%;max-height:160px;object-fit:contain;background:rgba(255,255,255,.04);border-radius:12px;margin-bottom:10px;display:block;padding:10px" onerror="this.style.display=\'none\'"><div style="font-size:13px;color:rgba(255,255,255,.55)">📊 Опрос дня</div><div style="font-size:20px;font-weight:800;color:#fff;margin-top:4px">'+escH(dp.q)+'</div></div>';
   _pushDailyBot('poll-'+today,{text:'📊 Опрос дня\n\n'+dp.q, botRichHtml:pollRich, author:'📊 Опрос дня',authorUid:'pollbot',color:'#60a5fa',pollSlot:'poll-'+today,poll:dpPoll});
+
+  // Мотивация дня (1 раз в день)
+  const mot=_dailyPick(DAILY_MOTIVATION,'motivation');
+  const motRich='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(245,158,11,.10));border:1px solid rgba(251,191,36,.22)">'
+    +(mot.img?'<img src="'+escH(mot.img)+'" alt="'+escH(mot.t)+'" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block" onerror="this.style.display=\'none\'">':'')
+    +'<div style="font-size:13px;color:rgba(255,255,255,.55);margin-bottom:8px">💪 Мотивация дня</div>'
+    +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(mot.t)+'</div>'
+    +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9)">'+escH(mot.text)+'</div></div>';
+  _pushDailyBot('motivation-'+today,{text:'💪 '+mot.t+'\n\n'+mot.text,botRichHtml:motRich,author:'💪 Мотивация дня',authorUid:'motivationbot',color:'#f59e0b',motivationSlot:'motivation-'+today});
+
+  // Безопасность дня (1 раз в день)
+  const saf=_dailyPick(DAILY_SAFETY,'safety');
+  const safRich='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(239,68,68,.14),rgba(245,158,11,.10));border:1px solid rgba(239,68,68,.22)">'
+    +(saf.img?'<img src="'+escH(saf.img)+'" alt="'+escH(saf.t)+'" loading="lazy" style="width:100%;max-height:200px;object-fit:contain;background:rgba(255,255,255,.04);border-radius:12px;margin-bottom:10px;display:block;padding:8px" onerror="this.style.display=\'none\'">':'')
+    +'<div style="font-size:13px;color:rgba(255,255,255,.55);margin-bottom:8px">🛡️ Безопасность</div>'
+    +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(saf.t)+'</div>'
+    +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9)">'+escH(saf.text)+'</div></div>';
+  _pushDailyBot('safety-'+today,{text:'🛡️ '+saf.t+'\n\n'+saf.text,botRichHtml:safRich,author:'🛡️ Безопасность',authorUid:'safetybot',color:'#ef4444',safetySlot:'safety-'+today});
+
+  // Технологии / ПК
+  const te=_dailyPick(DAILY_TECH,'tech');
+  const teRich='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(56,189,248,.16),rgba(99,102,241,.10));border:1px solid rgba(56,189,248,.22)">'
+    +(te.img?'<img src="'+escH(te.img)+'" alt="'+escH(te.t)+'" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block" onerror="this.style.display=\'none\'">':'')
+    +'<div style="font-size:12px;color:#7dd3fc;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">💻 '+escH(te.tag||'Технологии')+'</div>'
+    +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(te.t)+'</div>'
+    +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9)">'+escH(te.text)+'</div></div>';
+  _pushDailyBot('tech-'+today,{text:'💻 '+te.t+'\n\n'+te.text,botRichHtml:teRich,author:'💻 Технологии',authorUid:'techbot',color:'#38bdf8',techSlot:'tech-'+today});
+
+  // Наука и математика
+  const sc=_dailyPick(DAILY_SCIENCE,'science');
+  const scRich='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(167,139,250,.16),rgba(59,130,246,.10));border:1px solid rgba(167,139,250,.22)">'
+    +(sc.img?'<img src="'+escH(sc.img)+'" alt="'+escH(sc.t)+'" loading="lazy" style="width:100%;max-height:220px;object-fit:contain;background:rgba(255,255,255,.04);border-radius:12px;margin-bottom:10px;display:block;padding:8px" onerror="this.style.display=\'none\'">':'')
+    +'<div style="font-size:12px;color:#c4b5fd;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">🔬 '+escH(sc.tag||'Наука')+'</div>'
+    +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(sc.t)+'</div>'
+    +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);white-space:pre-line">'+escH(sc.text)+'</div></div>';
+  _pushDailyBot('science-'+today,{text:'🔬 '+sc.t+'\n\n'+sc.text,botRichHtml:scRich,author:'🔬 Наука и математика',authorUid:'sciencebot',color:'#a78bfa',scienceSlot:'science-'+today});
+
+  // Профессии и навыки
+  const sk=_dailyPick(DAILY_SKILLS,'skill');
+  const skRich='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(249,115,22,.16),rgba(251,191,36,.10));border:1px solid rgba(249,115,22,.22)">'
+    +(sk.img?'<img src="'+escH(sk.img)+'" alt="'+escH(sk.t)+'" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block" onerror="this.style.display=\'none\'">':'')
+    +'<div style="font-size:12px;color:#fdba74;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">🛠️ '+escH(sk.tag||'Навык')+'</div>'
+    +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(sk.t)+'</div>'
+    +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);white-space:pre-line">'+escH(sk.text)+'</div></div>';
+  _pushDailyBot('skill-'+today,{text:'🛠️ '+sk.t+'\n\n'+sk.text,botRichHtml:skRich,author:'🛠️ Профессии и навыки',authorUid:'skillbot',color:'#f97316',skillSlot:'skill-'+today});
 }
 
 function checkHolidayNews(){
@@ -9768,16 +9848,19 @@ function renderNews(){
     if(n.comments)Object.values(n.comments).forEach(cc=>maybeLoad(cc));
     const div=document.createElement('div');div.className='news-card';div.id='news_'+id;
     if(typeof freshSeenBefore!=='undefined' && typeof freshShown!=='undefined' && freshSeenBefore&&n.ts>freshSeenBefore){
-      if(!freshShown[id]) freshShown[id]=Date.now();
-      if(Date.now()-freshShown[id] < 4000){ div.classList.add('news-fresh'); setTimeout(()=>{const e2=document.getElementById('news_'+id);if(e2)e2.classList.remove('news-fresh');}, Math.max(0,4000-(Date.now()-freshShown[id]))); }
+      if(!freshShown[id]) freshShown[id]='pending';
+      if(freshShown[id]!=='seen'){
+        div.classList.add('news-fresh');
+        div.dataset.fresh='1';
+      }
     }
     const vC=n.views?Object.keys(n.views).length:0;
     const ctl=(currentUser&&currentUser.isAdmin)?('<button class="news-ctl" onclick="editNews(\''+id+'\')">✏️</button><button class="news-ctl" onclick="deleteNews(\''+id+'\')">🗑</button>'):'';
     const isWeatherPost = !!(n.weatherSlot || n.weatherDate || n.authorUid==='weatherbot');
-    const botKind = isWeatherPost ? 'weather' : (n.holidaySlot||n.authorUid==='holidaybot') ? 'holiday' : (n.wordSlot||n.authorUid==='wordbot') ? 'words' : (n.factSlot||n.authorUid==='factbot') ? 'fact' : (n.watchSlot||n.authorUid==='watchbot') ? 'watch' : (n.quoteSlot||n.authorUid==='quotebot') ? 'quote' : (n.poemSlot||n.authorUid==='poembot') ? 'poem' : (n.jokeSlot||n.authorUid==='jokebot') ? 'joke' : (n.gameSlot||n.authorUid==='gamebot') ? 'game' : (n.pollSlot||n.authorUid==='pollbot') ? 'poll' : null;
-    const richBotOwnsMedia = !!(n.botRichHtml && ['poem','quote','joke','game','words'].includes(botKind));
+    const botKind = isWeatherPost ? 'weather' : (n.holidaySlot||n.authorUid==='holidaybot') ? 'holiday' : (n.wordSlot||n.authorUid==='wordbot') ? 'words' : (n.factSlot||n.authorUid==='factbot') ? 'fact' : (n.watchSlot||n.authorUid==='watchbot') ? 'watch' : (n.quoteSlot||n.authorUid==='quotebot') ? 'quote' : (n.poemSlot||n.authorUid==='poembot') ? 'poem' : (n.jokeSlot||n.authorUid==='jokebot') ? 'joke' : (n.gameSlot||n.authorUid==='gamebot') ? 'game' : (n.pollSlot||n.authorUid==='pollbot') ? 'poll' : (n.motivationSlot||n.authorUid==='motivationbot') ? 'motivation' : (n.safetySlot||n.authorUid==='safetybot') ? 'safety' : (n.techSlot||n.authorUid==='techbot') ? 'tech' : (n.scienceSlot||n.authorUid==='sciencebot') ? 'science' : (n.skillSlot||n.authorUid==='skillbot') ? 'skill' : null;
+    const richBotOwnsMedia = !!(n.botRichHtml && ['poem','quote','joke','game','words','motivation','safety','fact','poll','tech','science','skill'].includes(botKind));
     const mh=(botKind==='watch'&&n.watchTitle)||richBotOwnsMedia?'' : inlineMediaHtml(n,'');
-    if(botKind){ div.classList.add('bot-card'); const acc={weather:'#38bdf8',holiday:'#e84393',words:'#a78bfa',fact:'#34d399',watch:'#f59e0b',quote:'#c084fc',poem:'#fbbf24',joke:'#fb923c',game:'#22c55e',poll:'#60a5fa'}[botKind]||'var(--primary)'; div.style.setProperty('--bot-accent',acc); }
+    if(botKind){ div.classList.add('bot-card'); const acc={weather:'#38bdf8',holiday:'#e84393',words:'#a78bfa',fact:'#34d399',watch:'#f59e0b',quote:'#c084fc',poem:'#fbbf24',joke:'#fb923c',game:'#22c55e',poll:'#60a5fa',motivation:'#f59e0b',safety:'#ef4444',tech:'#38bdf8',science:'#a78bfa',skill:'#f97316'}[botKind]||'var(--primary)'; div.style.setProperty('--bot-accent',acc); }
     const botBadge = botKind ? {
       weather:'🌤️ Погода',
       holiday:'🎉 Праздник',
@@ -9788,7 +9871,12 @@ function renderNews(){
       poem:'📜 Стих дня',
       joke:'😂 Анекдот и мем',
       game:'🎮 Игры и Roblox',
-      poll:'📊 Опрос дня'
+      poll:'📊 Опрос дня',
+      motivation:'💪 Мотивация дня',
+      safety:'🛡️ Безопасность',
+      tech:'💻 Технологии',
+      science:'🔬 Наука и математика',
+      skill:'🛠️ Профессии и навыки'
     }[botKind] : null;
     const botHead = botBadge ? '<div class="bot-badge">'+botBadge+' · <span style="font-variant-numeric:tabular-nums">'+(typeof fmtClockEmoji==='function'?fmtClockEmoji(n.ts):fmtFull(n.ts))+'</span><span style="color:var(--text3);font-weight:600;margin-left:4px">'+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+'</span></div>' : '';
     const watchPoster = (botKind==='watch' && n.watchTitle) ? (()=>{
@@ -9814,7 +9902,7 @@ function renderNews(){
       titleHtml+
       pollBlock+
       (()=>{
-        const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot','quotebot','poembot','jokebot','gamebot','pollbot'].includes(n.authorUid);
+        const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot','quotebot','poembot','jokebot','gamebot','pollbot','motivationbot','safetybot','techbot','sciencebot','skillbot'].includes(n.authorUid);
         if(trustedBot && n.botRichHtml) return '<div class="news-text bot-rich">'+n.botRichHtml+'</div>';
         return n.text?'<div class="news-text">'+(botKind?fmtBotText(n.text):esc(n.text))+'</div>':'';
       })()+
@@ -9830,6 +9918,28 @@ function renderNews(){
   // Карточка перерисована целиком, а блок комментариев жил внутри неё —
   // открытая ветка исчезала сама. Возвращаем её на место.
   if(CP)renderCommentsPanel();
+  setupNewsFreshObserver();
+}
+let newsFreshObserver=null;
+function setupNewsFreshObserver(){
+  const root=document.getElementById('newsList');
+  if(!root) return;
+  if(!newsFreshObserver){
+    const scrollRoot=document.getElementById('newsScroll')||null;
+    newsFreshObserver=new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(!en.isIntersecting) return;
+        const el=en.target;
+        if(!el.dataset.fresh) { newsFreshObserver.unobserve(el); return; }
+        const id=(el.id||'').replace(/^news_/,'');
+        if(id) freshShown[id]='seen';
+        delete el.dataset.fresh;
+        setTimeout(()=>{ el.classList.remove('news-fresh'); }, 3000);
+        newsFreshObserver.unobserve(el);
+      });
+    }, {root:scrollRoot, threshold:0.15});
+  }
+  root.querySelectorAll('.news-card[data-fresh="1"]').forEach(el=>newsFreshObserver.observe(el));
 }
 // Подсветка «нового» держится несколько секунд и только один раз за новость
 function clearFreshGlow(){document.querySelectorAll('.news-fresh').forEach(e=>e.classList.remove('news-fresh'));}
