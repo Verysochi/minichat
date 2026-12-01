@@ -1473,8 +1473,8 @@ img,video,canvas{max-width:100%}
   .pet-egg-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-direction:column;padding:10px;cursor:pointer}
   .pet-totem{width:86px;height:112px;position:relative;transform-origin:50% 85%;filter:drop-shadow(0 14px 24px rgba(0,0,0,.45));transition:transform .3s ease,opacity .4s ease}
   .pet-totem.idle{animation:totemIdle 3s ease-in-out infinite}
-  .pet-totem.hatching{animation:totemHatch 2.8s cubic-bezier(.2,.9,.2,1) forwards}
-  .pet-totem.hatched{opacity:0;transform:scale(.2) rotate(720deg);pointer-events:none}
+  .pet-totem.hatching{animation:totemHatch 2.2s cubic-bezier(.2,.9,.2,1) forwards}
+  .pet-totem.hatched{opacity:0;transform:scale(.2) rotate(-720deg);pointer-events:none}
   .pet-totem-wood{position:absolute;inset:0;border-radius:18px 18px 22px 22px;background:linear-gradient(160deg,#8b5a2b 0%,#6d4520 40%,#4e2f14 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -8px 18px rgba(0,0,0,.25)}
   .pet-totem-wood::before{content:'';position:absolute;inset:5px;border-radius:14px 14px 18px 18px;border:1px solid rgba(255,220,170,.18);background:repeating-linear-gradient(180deg,rgba(255,255,255,.03) 0 6px,rgba(0,0,0,.03) 6px 12px)}
   .pet-totem-carve{position:absolute;left:10px;right:10px;top:18px;bottom:18px;border-radius:12px;border:1px dashed rgba(255,210,140,.25);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
@@ -1546,18 +1546,42 @@ img,video,canvas{max-width:100%}
   @keyframes petHintFloat{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-4px)}}
   @keyframes totemIdle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-1deg)}}
   @keyframes totemHatch{
-    0%{transform:translate(0,0) rotate(0) scale(1);filter:drop-shadow(0 14px 24px rgba(0,0,0,.45)) brightness(1)}
-    10%{transform:translate(18px,-18px) rotate(-120deg) scale(1.04);filter:drop-shadow(0 18px 30px rgba(0,0,0,.4)) brightness(1.05)}
-    22%{transform:translate(-14px,-34px) rotate(-280deg) scale(1.08);filter:drop-shadow(0 0 20px color-mix(in srgb,var(--totem-c) 50%,white)) brightness(1.1)}
-    36%{transform:translate(10px,-18px) rotate(-420deg) scale(1.05)}
-    48%{transform:translate(-4px,-4px) rotate(-540deg) scale(1.02)}
-    58%{transform:translate(0,0) rotate(-720deg) scale(1);filter:drop-shadow(0 0 30px color-mix(in srgb,var(--totem-c) 70%,white)) brightness(1.25)}
-    68%{transform:translate(0,-6px) rotate(-720deg) scale(1.12);filter:drop-shadow(0 0 44px color-mix(in srgb,var(--totem-c) 85%,white)) brightness(1.35)}
-    78%{transform:translate(0,0) rotate(-720deg) scale(.96);opacity:1}
-    88%{transform:translate(0,-2px) rotate(-720deg) scale(.55);opacity:.7;filter:drop-shadow(0 0 50px rgba(255,255,255,.9))}
-    100%{transform:translate(0,0) rotate(-720deg) scale(.15);opacity:0;filter:drop-shadow(0 0 60px rgba(255,255,255,1))}
+    /* Перерождение: тотем крутится ВОКРУГ СЕБЯ (вокруг своей оси) — без спирали */
+    0%{transform:rotate(0) scale(1);filter:drop-shadow(0 14px 24px rgba(0,0,0,.45)) brightness(1)}
+    15%{transform:rotate(-70deg) scale(1.05);filter:drop-shadow(0 0 16px color-mix(in srgb,var(--el-c) 45%,white)) brightness(1.08)}
+    32%{transform:rotate(-180deg) scale(1.1);filter:drop-shadow(0 0 26px color-mix(in srgb,var(--el-c) 60%,white)) brightness(1.15)}
+    50%{transform:rotate(-300deg) scale(1.12);filter:drop-shadow(0 0 38px color-mix(in srgb,var(--el-c) 80%,white)) brightness(1.3)}
+    62%{transform:rotate(-420deg) scale(1.02);filter:drop-shadow(0 0 44px color-mix(in srgb,var(--totem-c) 75%,white)) brightness(1.35)}
+    74%{transform:rotate(-540deg) scale(1);opacity:1}
+    86%{transform:rotate(-660deg) scale(.55);opacity:.7;filter:drop-shadow(0 0 50px rgba(255,255,255,.9))}
+    100%{transform:rotate(-720deg) scale(.15);opacity:0;filter:drop-shadow(0 0 60px rgba(255,255,255,1))}
   }
   @keyframes hatchRing{0%{opacity:.8;transform:scale(.2)}100%{opacity:0;transform:scale(8)}}
+
+  /* ===== Стихии тотемов (4) + волшебство и магия природы ===== */
+  .pet-totem{--el-c:#ffe9a8}
+  .pet-totem.el-fire{--el-c:#ff6b4a}
+  .pet-totem.el-water{--el-c:#4cc9f0}
+  .pet-totem.el-earth{--el-c:#7bd88f}
+  .pet-totem.el-air{--el-c:#a8d8ff}
+  .pet-totem[class*="el-"] .pet-totem-wood{background:linear-gradient(160deg,color-mix(in srgb,var(--el-c) 30%,#8b5a2b) 0%,color-mix(in srgb,var(--el-c) 12%,#6d4520) 42%,#4e2f14 100%)}
+  .pet-totem[class*="el-"] .pet-totem-carve{border-color:color-mix(in srgb,var(--el-c) 45%,transparent);box-shadow:inset 0 0 8px color-mix(in srgb,var(--el-c) 22%,transparent)}
+  .pet-totem[class*="el-"] .pet-totem-gem{box-shadow:0 0 0 3px color-mix(in srgb,var(--el-c) 55%,transparent),0 0 22px color-mix(in srgb,var(--el-c) 65%,transparent),0 8px 20px rgba(0,0,0,.35)}
+  .pet-totem[class*="el-"] .pet-totem-runes{color:color-mix(in srgb,var(--el-c) 75%,white);animation:totemRunes 2.4s ease-in-out infinite}
+  .pet-totem[class*="el-"] .pet-totem-base{box-shadow:0 4px 10px rgba(0,0,0,.35),0 0 14px color-mix(in srgb,var(--el-c) 45%,transparent)}
+  @keyframes totemRunes{0%,100%{opacity:.7;text-shadow:0 0 4px color-mix(in srgb,var(--el-c) 40%,transparent)}50%{opacity:1;text-shadow:0 0 14px color-mix(in srgb,var(--el-c) 90%,white)}}
+  .pet-totem-aura{position:absolute;left:50%;top:52%;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--el-c) 32%,transparent) 0%,color-mix(in srgb,var(--el-c) 10%,transparent) 45%,transparent 70%);filter:blur(4px);opacity:.7;animation:totemAura 2.8s ease-in-out infinite;pointer-events:none}
+  .pet-totem.hatching .pet-totem-aura{animation:totemAura .55s ease-in-out infinite;opacity:1}
+  @keyframes totemAura{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+  .pet-totem-magic{position:absolute;inset:-18px;pointer-events:none}
+  .pet-totem-magic i{position:absolute;font-style:normal;font-size:13px;opacity:0;animation:totemMagic 3.2s ease-in-out infinite;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--el-c) 75%,white))}
+  .pet-totem-magic i:nth-child(1){left:4%;top:14%}
+  .pet-totem-magic i:nth-child(2){right:6%;top:24%;animation-delay:.65s}
+  .pet-totem-magic i:nth-child(3){left:14%;bottom:14%;animation-delay:1.3s}
+  .pet-totem-magic i:nth-child(4){right:12%;bottom:10%;animation-delay:1.95s}
+  .pet-totem-magic i:nth-child(5){left:50%;top:-8%;margin-left:-8px;animation-delay:2.6s;font-size:15px}
+  @keyframes totemMagic{0%{opacity:0;transform:translateY(8px) scale(.5) rotate(-10deg)}25%{opacity:.95}65%{opacity:.75}100%{opacity:0;transform:translateY(-22px) scale(1.15) rotate(18deg)}}
+  .pet-totem-el{position:absolute;left:50%;top:-15px;transform:translateX(-50%);z-index:3;font-size:9px;font-weight:800;letter-spacing:.4px;padding:1px 8px;border-radius:999px;background:rgba(0,0,0,.5);color:color-mix(in srgb,var(--el-c) 85%,white);border:1px solid color-mix(in srgb,var(--el-c) 55%,transparent);white-space:nowrap;box-shadow:0 0 12px color-mix(in srgb,var(--el-c) 45%,transparent);pointer-events:none}
 
   /* Выпадающее меню действий профиля (вместо открытых кнопок) */
   .vp-actions-card{background:var(--surface);border:1px solid var(--surface3);border-radius:14px;padding:10px}
@@ -2365,7 +2389,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='30.11.2026 05:00';
+const BUILD='30.11.2026 05:30';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2423,17 +2447,24 @@ function isAdminEmail(email){return !!ADMIN_EMAIL&&!!email&&String(email).toLowe
 const MAX_REC_SAFE=30*60,MAX_REC_INLINE=4500000,MAX_AVATAR=1800000,CHUNK=800000,MAX_MEDIA_ITEMS=10;
 const PALETTE=['#f0f0f0','#6c5ce7','#e74c3c','#00b894','#0984e3','#fdcb6e','#e84393','#00cec9','#ff7675','#55efc4'];
 const FRAMES=[{id:'',name:'Без рамки'},{id:'gold',name:'Золотая'},{id:'silver',name:'Серебро'},{id:'neon',name:'Неон'},{id:'rainbow',name:'Радуга'}];
+// Четыре стихии тотемов: у каждой свой цвет, своя магия вокруг тотема
+const ELEMENTS={
+  fire:{name:'Огонь',emoji:'🔥',color:'#ff6b4a',magic:['🔥','✨','⭐','🔥','✨']},
+  water:{name:'Вода',emoji:'💧',color:'#4cc9f0',magic:['💧','✨','🌿','💧','⭐']},
+  earth:{name:'Земля',emoji:'🌿',color:'#7bd88f',magic:['🍃','✨','🌿','🌸','⭐']},
+  air:{name:'Воздух',emoji:'💨',color:'#a8d8ff',magic:['✨','🪶','☁️','✨','🍃']}
+};
 const TOTEMS=[
-  {id:'cat',name:'Кот',emoji:'🐱',color:'#ffb347',decor:['🐾','🧶','🥛','🐾','✨']},
-  {id:'dog',name:'Собака',emoji:'🐶',color:'#d4a373',decor:['🦴','🎾','🥣','🐾','✨']},
-  {id:'frog',name:'Лягушка',emoji:'🐸',color:'#7bd88f',decor:['🪷','💧','🌿','💧','✨']},
-  {id:'panda',name:'Панда',emoji:'🐼',color:'#e8e8e8',decor:['🎋','🍃','☁️','🎋','✨']},
-  {id:'sapsan',name:'Сапсан',emoji:'🦅',color:'#b0c4de',decor:['🪶','☁️','🏔️','🪶','✨']},
-  {id:'fox',name:'Лисица',emoji:'🦊',color:'#ff9f43',decor:['🍂','🍄','✨','🍁','🌿']},
-  {id:'monkey',name:'Обезьянка',emoji:'🐵',color:'#c49a6c',decor:['🍍','🌴','🍌','🌴','🥥']},
-  {id:'tiger',name:'Тигр',emoji:'🐯',color:'#ff9f1a',decor:['🌿','🐾','✨','🌿','🔥']},
-  {id:'elephant',name:'Слон',emoji:'🐘',color:'#bfc9d4',decor:['🌺','🌿','💦','🌺','✨']},
-  {id:'parrot',name:'Попугай',emoji:'🦜',color:'#7dffb2',decor:['🌺','🍃','✨','🪶','🌈']}
+  {id:'cat',name:'Кот',emoji:'🐱',color:'#ffb347',el:'air',decor:['🐾','🧶','🥛','🐾','✨']},
+  {id:'dog',name:'Собака',emoji:'🐶',color:'#d4a373',el:'earth',decor:['🦴','🎾','🥣','🐾','✨']},
+  {id:'frog',name:'Лягушка',emoji:'🐸',color:'#7bd88f',el:'water',decor:['🪷','💧','🌿','💧','✨']},
+  {id:'panda',name:'Панда',emoji:'🐼',color:'#e8e8e8',el:'earth',decor:['🎋','🍃','☁️','🎋','✨']},
+  {id:'sapsan',name:'Сапсан',emoji:'🦅',color:'#b0c4de',el:'air',decor:['🪶','☁️','🏔️','🪶','✨']},
+  {id:'fox',name:'Лисица',emoji:'🦊',color:'#ff9f43',el:'fire',decor:['🍂','🍄','✨','🍁','🌿']},
+  {id:'monkey',name:'Обезьянка',emoji:'🐵',color:'#c49a6c',el:'earth',decor:['🍍','🌴','🍌','🌴','🥥']},
+  {id:'tiger',name:'Тигр',emoji:'🐯',color:'#ff9f1a',el:'fire',decor:['🌿','🐾','✨','🌿','🔥']},
+  {id:'elephant',name:'Слон',emoji:'🐘',color:'#bfc9d4',el:'water',decor:['🌺','🌿','💦','🌺','✨']},
+  {id:'parrot',name:'Попугай',emoji:'🦜',color:'#7dffb2',el:'air',decor:['🌺','🍃','✨','🪶','🌈']}
 ];
 // Реакция-тотем: у каждого своё животное и своя анимация. Кот — прыжки,
 // лягушка — прыжок на тебя, сапсан — пикирование, слон — топает и уходит вниз.
@@ -4347,7 +4378,7 @@ function nameOf(u,fb){return displayNameOf(ALL_USERS[u],fb);}
 function colorOf(i){return (i&&i.color)||'#f0f0f0';}
 function nameSpan(u,fb){const i=ALL_USERS[u];return '<span style="color:'+colorOf(i)+'">'+esc(nameOf(u,fb))+'</span>';}
 function totemOf(i){const a=i&&i.anketa;if(!a||!a.totem)return null;return TOTEMS.find(t=>t.id===a.totem)||null;}
-function totemChip(i){const t=totemOf(i);if(!t)return '';const n=i.anketa&&i.anketa.totemName;return '<span class="totem-chip">'+t.emoji+' '+esc(n||t.name)+'</span>';}
+function totemChip(i){const t=totemOf(i);if(!t)return '';const n=i.anketa&&i.anketa.totemName;const eld=(t.el&&typeof ELEMENTS!=='undefined'&&ELEMENTS[t.el])?ELEMENTS[t.el]:null;return '<span class="totem-chip">'+t.emoji+' '+esc(n||t.name)+(eld?' <b style="color:'+eld.color+'">'+eld.emoji+'</b>':'')+'</span>';}
 function frameCls(i){return (i&&i.frame)?' frame-'+i.frame:'';}
 function uidOf(i){if(!i)return '';return Object.keys(ALL_USERS).find(u=>ALL_USERS[u]===i)||'';}
 let lastSnowballs={};
@@ -4698,7 +4729,7 @@ function videoNoteHtml(key,m,src){
       '<input id="vn_seek_'+id+'" type="range" min="0" max="1000" value="0" oninput="vnSeek(\''+keyJs+'\',this.value)" style="flex:1;height:4px;accent-color:var(--primary)">'+
       '<span id="vn_dur_'+id+'" style="font-size:11px;color:var(--text3);min-width:34px;text-align:right">0:00</span>'+
     '</div>'+
-    '<div id="tr_'+id+'" style="display:none;margin-top:6px;padding:6px 8px;border-radius:10px;background:var(--surface2);font-size:13px;line-height:1.35;white-space:pre-wrap;word-break:break-word">'+(tr?esc(tr):'Расшифровка не сохранена для этого сообщения.')+'</div>'+
+    '<div id="tr_'+id+'" style="display:none;margin-top:6px;padding:6px 8px;border-radius:10px;background:var(--surface2);font-size:13px;line-height:1.35;white-space:pre-wrap;word-break:break-word">'+(tr?esc(tr):'Расшифровка не сохранена: распознавание речи не сработало при записи.')+'</div>'+
   '</div>';
 }
 function vnGet(key){ return document.getElementById('vn_'+CSS_ID(key)); }
@@ -4738,10 +4769,20 @@ function vnUpdate(key){
   const t=document.getElementById('vn_time_'+id); if(t) t.textContent=fmtDur(cur);
   const d=document.getElementById('vn_dur_'+id); if(d) d.textContent=dur?fmtDur(dur):'0:00';
 }
+// Открытые расшифровки: сообщение может пересобраться (updateMsgEl) — панель
+// не должна схлопываться сама после нажатия «T».
+const openTranscripts={};
+function applyOpenTranscript(key){
+  if(!openTranscripts[key])return;
+  const el=document.getElementById('tr_'+CSS_ID(key));
+  if(el)el.style.display='block';
+}
 function toggleTranscript(key){
   const el=document.getElementById('tr_'+CSS_ID(key));
-  if(!el) return;
-  el.style.display = (el.style.display==='none'||!el.style.display) ? 'block' : 'none';
+  if(!el){ toast('Расшифровка пока недоступна — дождись загрузки медиа'); return; }
+  const show=el.style.display!=='block';
+  el.style.display=show?'block':'none';
+  if(show)openTranscripts[key]=1; else delete openTranscripts[key];
 }
 function songMiniHtml(key,m){
   const playing=(songKey===key&&!songPaused);
@@ -4762,7 +4803,7 @@ function songMiniHtml(key,m){
     '<div class="song-time" id="songt_'+CSS_ID(key)+'">'+(dur?fmtDur(cur)+' / '+fmtDur(dur):(src?'0:00':'…'))+'</div>'+
     '<button class="song-dl" title="Расшифровка" onclick="event.stopPropagation();toggleTranscript(\''+keyJs+'\')">T</button>'+
     '<button class="song-dl" title="Скачать" onclick="event.stopPropagation();downloadTrack(\''+keyJs+'\')">⬇</button>'+
-    '<div id="tr_'+CSS_ID(key)+'" style="display:none;flex-basis:100%;width:100%;margin-top:6px;padding-top:6px;border-top:1px solid var(--surface3);font-size:13px;line-height:1.35;opacity:.92;white-space:pre-wrap;word-break:break-word">'+(tr?esc(tr):'Расшифровка не сохранена для этого сообщения.')+'</div>'+
+    '<div id="tr_'+CSS_ID(key)+'" style="display:none;flex-basis:100%;width:100%;margin-top:6px;padding-top:6px;border-top:1px solid var(--surface3);font-size:13px;line-height:1.35;opacity:.92;white-space:pre-wrap;word-break:break-word">'+(tr?esc(tr):'Расшифровка не сохранена: распознавание речи не сработало при записи.')+'</div>'+
   '</div>';
 }
 // ===== статичный плеер под верхней рамкой чата + управление песнями =====
@@ -7786,6 +7827,7 @@ function updateMsgEl(key,m,rx){const el=document.querySelector('.msg[data-key="'
   el.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'')+(highlightedMsg===key?' highlighted':'')+(vnOnlyMsg(m)?' vn-only':'');
   el.innerHTML=msgInnerHtml(m,key);
   el.dataset.sig=sig;
+  try{applyOpenTranscript(key);}catch(e){}   // открытая расшифровка переживает пересборку
   if(box&&keepScroll!==null)box.scrollTop=keepScroll;      // сообщение могло стать толще — прокрутку не двигаем
   if(highlightedMsg===key){ const tr=findReactionTrain(el,key); if(tr&&tr.classList.contains('show')) placeReactionTrain(el,null,true,key); }
   if(songKey)paintSongBtn();}
@@ -7883,7 +7925,9 @@ function toggleRecord(mode){
     const sendB=document.getElementById('recSendBtn'); if(sendB) sendB.style.display='none';
     const mb=document.getElementById(mode==='videonote'?'recVideoNoteBtn':'recBtn');
     if(mb){mb.classList.add('recording');mb.title='Остановить запись';}
-    try{startRecSpeech();}catch(e){}
+    // Голосовое распознаём сразу; кружки — только после первого куска записи.
+    window._srPending=(mode==='videonote');
+    if(mode!=='videonote'){ try{startRecSpeech();}catch(e){} }
     startSegment();
     recTimer=setInterval(()=>{
       const ms=recElapsed+(recPaused?0:(Date.now()-recStart));
@@ -7924,9 +7968,10 @@ function pickRecType(mode){
 }
 function startRecSpeech(){
   recTranscriptText='';
-  // На видеокружках SpeechRecognition может конфликтовать с MediaRecorder на части устройств,
-  // из-за чего запись получается пустой. Пока оставляем расшифровку только для голосовых.
-  try{ if(recMode!=='audio') return; }catch(e){}
+  // Распознаём голосовые и ВИДЕОКРУЖКИ. Полное видео не трогаем — там SR чаще
+  // конфликтует с MediaRecorder. Для кружков старт отложен (см. window._srPending):
+  // сначала убеждаемся, что запись реально идёт, и только потом берём микрофон.
+  try{ if(recMode!=='audio' && recMode!=='videonote') return; }catch(e){}
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR) return;
   try{
@@ -7945,7 +7990,7 @@ function startRecSpeech(){
       }catch(e){}
     };
     r.onerror=function(){};
-    r.onend=function(){ try{ if(isRecording && !recPaused && recMode==='audio' && window._recSpeech===r){ try{r.start();}catch(e){} } }catch(e){} };
+    r.onend=function(){ try{ if(isRecording && !recPaused && (recMode==='audio'||recMode==='videonote') && window._recSpeech===r){ try{r.start();}catch(e){} } }catch(e){} };
     window._recSpeech=r; r.start();
   }catch(e){ window._recSpeech=null; }
 }
@@ -7963,7 +8008,11 @@ function startSegment(){
   recLastWant=want;recGen++;
   try{
     mediaRecorder=new MediaRecorder(recStream,want?{mimeType:want}:undefined);
-    mediaRecorder.ondataavailable=e=>{ if(e.data&&e.data.size){ audioChunks.push(e.data); recWatchTry=0; recWatchFail=false; recWatchWhy=''; } };
+    mediaRecorder.ondataavailable=e=>{ if(e.data&&e.data.size){ audioChunks.push(e.data); recWatchTry=0; recWatchFail=false; recWatchWhy='';
+      // Первый кусок подтверждает, что запись идёт — вот теперь безопасно включать
+      // распознавание речи (раньше SR на кружках мог перехватить микрофон и запись пустела).
+      if(window._srPending){ window._srPending=false; try{startRecSpeech();}catch(err){} }
+    } };
     // Без обработчика ошибок запись могла умереть молча: пользователь видел
     // только «запись вышла пустой», а настоящая причина терялась.
     mediaRecorder.onerror=e=>{ recWatchFail=true; recWatchWhy=((e&&e.error&&e.error.message)||'ошибка записи'); };
@@ -8186,6 +8235,7 @@ function stopRecording(autoSend){
 }
 function finishStopNow(autoSend){
   recPaused=false;clearInterval(recTimer);recTimer=null;
+  window._srPending=false;
   try{stopRecSpeech();}catch(e){}
   if(autoSend===true)recAutoSend=true;
   document.querySelectorAll('#chatInputBar .recording').forEach(b=>{b.classList.remove('recording');b.title='Голосовое сообщение';});
@@ -8227,7 +8277,7 @@ function sendRecorded(){
 function cancelRecorded(){recordedDataUrl=null;recordedType=null;recAutoSend=false;recPaused=false;recGen++;
   if(recordedObjUrl){try{URL.revokeObjectURL(recordedObjUrl);}catch(e){} recordedObjUrl=null;}
   clearTimeout(recWatchdog);recWatchdog=null;recWatchTry=0;recWatchFail=false;recWatchWhy='';recWatchSlice=true;
-  try{stopRecSpeech();}catch(e){} recTranscriptText='';
+  try{stopRecSpeech();}catch(e){} recTranscriptText='';window._srPending=false;
   recordedSending=false;recSegs=[];audioChunks=[];recElapsed=0;recPausedAt=0;
   if(recStream){try{recStream.getTracks().forEach(t=>t.stop());}catch(e){}}
   recStream=null;mediaRecorder=null;isRecording=false;
@@ -9151,7 +9201,9 @@ function openTotemChooser(){
   const cur=((ALL_USERS[currentUser.uid]||{}).anketa||{}).totem||'';
   const l=document.getElementById('totemList');l.innerHTML='';
   const mk=(id,emoji,name)=>{const b=document.createElement('button');b.className='btn '+(cur===id?'btn-primary':'btn-outline');b.style.marginTop='6px';
-    b.innerHTML=(id?emoji+' '+name:'✖ Тотемное животное не выбрано');b.onclick=()=>selectTotem(id);l.appendChild(b);};
+    const t=TOTEMS.find(x=>x.id===id); const eld=(t&&t.el)?ELEMENTS[t.el]:null;
+    b.innerHTML=(id?emoji+' '+name+(eld?' <span style="color:'+eld.color+'">'+eld.emoji+' '+eld.name+'</span>':''):'✖ Тотемное животное не выбрано');
+    b.onclick=()=>selectTotem(id);l.appendChild(b);};
   mk('','','');TOTEMS.forEach(t=>mk(t.id,t.emoji,t.name));
   document.getElementById('totemChooser').classList.add('active');
 }
@@ -10647,6 +10699,9 @@ const PET_CRITICAL = 25;   // ниже этого — питомец зовит 
 const PET_LOW = 45;        // ниже этого — нужно присмотреть
 // Скорость падения шкал (в час игрового времени)
 const PET_DECAY_PER_HOUR = { hunger: 8, fun: 7, toilet: 6, affection: 5, discipline: 2, health: 3 };
+// Просьба: шкалы проседают слишком быстро — замедляем падение в 7 раз.
+// (Все вычитания шкал идут через «hours» в petCompute, поэтому одного делителя хватает.)
+const PET_DECAY_SLOW = 7;
 
 function petDefaultState(){
   return {
@@ -10675,7 +10730,7 @@ function petCompute(state){
   const realElapsed = Math.max(0, now - (s0.lastUpdated||now));
   // Кэп офлайн-декэя: питомец не должен "умирать" просто потому что игрок зашёл раз в день.
   const gameElapsed = Math.min(gameMinutesFrom(realElapsed), 10*60); // макс 10 игровых часов за отсутствие
-  const hours = gameElapsed / 60;                   // игровые часы
+  const hours = gameElapsed / 60 / PET_DECAY_SLOW;  // игровые часы шкал — просадка в 7 раз медленнее
 
   // Если питомец умер/сбежал — превращаем в яйцо, которое вылупится только по тапу
   if(s0.stage==='dead'||s0.stage==='runaway'){
@@ -10983,13 +11038,21 @@ function renderPetTree(targetUid, petEmoji, opts){
   const statVal = (k)=>{ if(!st) return ''; const v=Math.max(0,Math.min(100,Math.round(+st[k]||0))); return v+'%'; };
   const statCls = (k)=>{ if(!st) return ''; const v=Math.max(0,Math.min(100,Math.round(+st[k]||0))); return v<30?' low':(v<60?' mid':''); };
   const bubbleHint = opts.hint ? '<div class="pet-float-hint"><span class="pet-float-hint-ico">'+esc(opts.hint.emoji||'💬')+'</span><span>'+esc(opts.hint.text||'')+'</span></div>' : '';
+  // Стихия тотема: свечение, руны, бейдж и «магия природы» вокруг тотема
+  const elKey = opts.element || '';
+  const elDef = (elKey && typeof ELEMENTS!=='undefined' && ELEMENTS[elKey]) ? ELEMENTS[elKey] : null;
+  const elClass = elDef ? ' el-'+elKey : '';
+  const magicHtml = elDef ? '<div class="pet-totem-magic" aria-hidden="true">'+elDef.magic.map(x=>'<i>'+esc(x)+'</i>').join('')+'</div>' : '';
+  const elBadge = elDef ? '<div class="pet-totem-el">'+elDef.emoji+' '+esc(elDef.name)+'</div>' : '';
   const center = isEgg
     ? '<div style="position:relative">'+bubbleHint+
         '<div class="pet-egg-wrap" style="pointer-events:auto" onclick="petAction(\''+uid+'\',\'hatch\',event)" title="Нажми на тотем — появится питомец!">'+
-          '<div class="pet-totem idle" id="petTotem'+uid+'" style="--totem-c:'+esc(eggColor)+'">'+
+          '<div class="pet-totem idle'+elClass+'" id="petTotem'+uid+'" style="--totem-c:'+esc(eggColor)+'">'+
+            '<div class="pet-totem-aura" aria-hidden="true"></div>'+
             '<div class="pet-totem-wood"></div><div class="pet-totem-carve"></div>'+
             '<div class="pet-totem-gem">'+pe+'</div>'+
             '<div class="pet-totem-runes">✦ ✧ ✦</div><div class="pet-totem-base"></div>'+
+            magicHtml+elBadge+
           '</div>'+
           '<div class="pet-hatch-shine" id="petHatchLight'+uid+'"></div>'+
           '<div class="pet-hatch-ring" style="--totem-c:'+esc(eggColor)+'"></div>'+
@@ -11051,7 +11114,7 @@ function renderPetRow(targetUid, elId){
   let actionsHtml='';
   const petStats = {hunger:st.hunger, fun:st.fun, toilet:st.toilet, affection:st.affection, discipline:st.discipline, health:st.health};
   if(st.stage==='egg' && st.waitingHatch){
-    actionsHtml = renderPetTree(targetUid, petEmoji, {egg:true, stats:petStats, hint:att, eggColor:(petObj.color||'#f5f7fa'), totemEmoji:petObj.emoji||petEmoji, decor:petObj.decor||[]});
+    actionsHtml = renderPetTree(targetUid, petEmoji, {egg:true, stats:petStats, hint:att, eggColor:(petObj.color||'#f5f7fa'), totemEmoji:petObj.emoji||petEmoji, decor:petObj.decor||[], element:(petObj.el||'')});
   } else if(canCare && st.stage!=='dead' && st.stage!=='runaway' && st.stage!=='egg'){
     actionsHtml = renderPetTree(targetUid, petEmoji, {egg:false, name:petNameRaw, avatar:st.avatar||'', stats:petStats, isOwner:isOwner, hint:att, eggColor:(petObj.color||'#f5f7fa'), totemEmoji:petObj.emoji||petEmoji, decor:petObj.decor||[]});
   }
