@@ -817,6 +817,14 @@ img,video,canvas{max-width:100%}
 .theme-card{flex:1;min-width:70px;padding:10px;border-radius:12px;cursor:pointer;border:2.5px solid transparent;text-align:center;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text)}
 .theme-card.sel{border-color:var(--primary);background:var(--accent-soft)}
 .theme-preview{height:34px;border-radius:8px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+/* Композер «Новая новость»: по умолчанию свёрнут в одну кнопку,
+   форма выезжает сверху вниз по нажатию «раскрыть». */
+.news-composer-toggle{display:flex;width:auto;margin:10px 12px 0;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--surface3);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.10);transition:transform .2s ease,background .2s ease}
+.news-composer-toggle:active{transform:scale(.97)}
+.news-composer-toggle .nct-chev{color:var(--text2);font-size:16px;transition:transform .3s ease}
+#newsComposer.open .news-composer-toggle .nct-chev{transform:rotate(180deg)}
+.news-composer-body{max-height:0;opacity:0;overflow:hidden;transition:max-height .35s ease,opacity .25s ease}
+#newsComposer.open .news-composer-body{opacity:1}
 .news-ctlbar{display:flex;gap:6px;padding:8px 12px;align-items:center;background:var(--surface);border-bottom:1px solid var(--surface2);flex-shrink:0}
 .news-card{background:var(--surface);border-radius:16px;padding:14px;margin:0 12px 12px;position:relative;border:1px solid rgba(255,255,255,.05);box-shadow:0 4px 18px rgba(0,0,0,.10)}
 .news-card.news-fresh{background:color-mix(in srgb,var(--primary) 4%, transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 30%, transparent),0 0 16px color-mix(in srgb,var(--primary) 25%, transparent);animation:freshGlow 1.5s ease-in-out infinite alternate}
@@ -1666,15 +1674,20 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
   </div>
   <div class="scroll" id="newsScroll">
     <div id="newsComposer" style="display:none">
-      <div class="card">
-        <div class="card-title" id="composerTitle">Новая новость</div>
-        <div id="newsMediaContainer" class="media-container" style="display:none"></div>
-        <div class="input-group" style="margin:0"><input type="text" id="newsTitle" placeholder="Заголовок (необязательно)"></div>
-        <div class="input-group" style="margin:0"><textarea id="newsInput" rows="3" placeholder="Основной текст (необязательно)"></textarea></div>
-        <div class="row" style="margin-top:10px">
-          <button class="btn btn-outline btn-sm" onclick="addMediaToContainer('news')">📎 Медиа / 📷</button>
-          <button class="btn btn-primary btn-sm" id="newsSubmitBtn" onclick="postNews()">📣 Опубликовать</button>
-          <button class="btn btn-outline btn-sm" id="newsCancelBtn" style="display:none" onclick="cancelEdit()">Отмена</button>
+      <button type="button" class="news-composer-toggle" id="newsComposerToggle" onclick="toggleNewsComposer()">
+        <span id="newsComposerToggleText">✏️ Написать новость</span><span class="nct-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="news-composer-body" id="newsComposerBody">
+        <div class="card">
+          <div class="card-title" id="composerTitle">Новая новость</div>
+          <div id="newsMediaContainer" class="media-container" style="display:none"></div>
+          <div class="input-group" style="margin:0"><input type="text" id="newsTitle" placeholder="Заголовок (необязательно)"></div>
+          <div class="input-group" style="margin:0"><textarea id="newsInput" rows="3" placeholder="Основной текст (необязательно)"></textarea></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn btn-outline btn-sm" onclick="addMediaToContainer('news')">📎 Медиа / 📷</button>
+            <button class="btn btn-primary btn-sm" id="newsSubmitBtn" onclick="postNews()">📣 Опубликовать</button>
+            <button class="btn btn-outline btn-sm" id="newsCancelBtn" style="display:none" onclick="cancelEdit()">Отмена</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2376,7 +2389,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='01.12.2026 23:11';
+const BUILD='02.12.2026 20:40';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2940,6 +2953,7 @@ function showScreen(id,fromBack){
     // пришедшие до открытия, выпадут из подсветки и счётчика.
     localStorage.setItem('mc_news_seen',Date.now());
     document.getElementById('newsClearBtn').style.display=currentUser.isAdmin?'flex':'none';
+    try{toggleNewsComposer(false);}catch(e){}   // на входе в ленту композер всегда свёрнут
     renderNews();
     const sc=document.getElementById('newsScroll');if(sc)sc.scrollTop=0;
     setTimeout(()=>{try{checkFreshGlow();}catch(e){}},80);
@@ -9564,7 +9578,7 @@ function postNews(){
   const finish=()=>{
     const it={title:title||null,text:text||null,ts:Date.now(),authorUid:currentUser.uid,author:displayNameOf(currentUser),color:colorOf(currentUser)};
     if(list.length){ applyPrimaryMedia(it,list); }
-    db.ref('news/'+key).set(it).then(()=>{postingBusy=false;toast('📣 Опубликовано!',true);}).catch(()=>{postingBusy=false;restore();toast('Ошибка публикации');});
+    db.ref('news/'+key).set(it).then(()=>{postingBusy=false;toast('📣 Опубликовано!',true);toggleNewsComposer(false);}).catch(()=>{postingBusy=false;restore();toast('Ошибка публикации');});
   };
   if(list.length)uploadMediaList(key,list).then(finish).catch(()=>{postingBusy=false;restore();toast('Ошибка загрузки медиа');});else finish();
 }
@@ -9659,6 +9673,8 @@ function editNews(id){
   document.getElementById('newsSubmitBtn').textContent='💾 Сохранить';
   document.getElementById('newsCancelBtn').style.display='inline-flex';
   showScreen('newsScreen');
+  const tt=document.getElementById('newsComposerToggleText');if(tt)tt.textContent='✏️ Редактировать новость';
+  toggleNewsComposer(true);   // правка — форма раскрыта, не надо жать «раскрыть»
   renderMediaContainer('news');
   const old=document.getElementById('newsEditMedia');
   if(old)old.remove();
@@ -9678,7 +9694,32 @@ function editNews(id){
   }
 }
 function cancelEdit(){editingNewsId=null;newsMediaQueue=[];renderMediaContainer('news');
-  document.getElementById('newsInput').value='';document.getElementById('newsTitle').value='';document.getElementById('composerTitle').textContent='Новая новость';document.getElementById('newsSubmitBtn').textContent='📣 Опубликовать';document.getElementById('newsCancelBtn').style.display='none';}
+  document.getElementById('newsInput').value='';document.getElementById('newsTitle').value='';document.getElementById('composerTitle').textContent='Новая новость';document.getElementById('newsSubmitBtn').textContent='📣 Опубликовать';document.getElementById('newsCancelBtn').style.display='none';
+  const tt=document.getElementById('newsComposerToggleText');if(tt)tt.textContent='✏️ Написать новость';
+  toggleNewsComposer(false);}
+// Композер новости свёрнут по умолчанию: кнопка раскрывает форму сверху вниз.
+function toggleNewsComposer(force){
+  try{
+    const c=document.getElementById('newsComposer');if(!c)return;
+    const b=document.getElementById('newsComposerBody');if(!b)return;
+    const open=(force===undefined)?!c.classList.contains('open'):!!force;
+    if(open){
+      c.classList.add('open');
+      b.style.maxHeight=b.scrollHeight+'px';           // concrete height → плавная анимация
+      clearTimeout(b._mt);
+      // после анимации снимаем ограничение — медиа/длинный текст не обрежет
+      b._mt=setTimeout(()=>{if(c.classList.contains('open'))b.style.maxHeight='none';},380);
+    }else{
+      if(c.classList.contains('open')||b.style.maxHeight==='none'){
+        b.style.maxHeight=b.scrollHeight+'px';         // фиксируем текущую высоту…
+        void b.offsetHeight;                           // …перерисовка…
+      }
+      b.style.maxHeight='0';                           // …и схлопываем
+      c.classList.remove('open');
+      clearTimeout(b._mt);
+    }
+  }catch(e){console.warn('toggleNewsComposer',e);}
+}
 function deleteNews(id){if(!confirm('Удалить новость?'))return;db.ref('news/'+id).remove().then(()=>toast('🗑'));}
 function toggleWho(base,id){const k=base+':'+id;openWho[k]=!openWho[k];if(base==='news')renderNews();else{renderProfileColumn();renderViewColumn();renderMyColumn();}}
 // Сам список «кто рокнул» — вынесен отдельно от кнопки, потому что его
@@ -10771,8 +10812,8 @@ function petTotem(targetUid){
 // Страсти: яйцо -> младенец -> ребёнок -> подросток -> взрослый.
 // Время ускорено: 1 реальная минута = 10 игровых минут (1 игровой час = 6 реальных минут).
 const PET_STAGES = ['egg','baby','child','teen','adult'];
-const PET_STAGE_LABEL = { egg:'Яйцо', baby:'Младенец', child:'Ребёнок', teen:'Подросток', adult:'Взрослый', dead:'Ушёл', runaway:'Сбежал' };
-const PET_STAGE_EMOJI = { egg:'🥚', baby:'🐣', child:'🐥', teen:'🦮', adult:'🐕', dead:'💀', runaway:'👋' };
+const PET_STAGE_LABEL = { egg:'Тотем', baby:'Младенец', child:'Ребёнок', teen:'Подросток', adult:'Взрослый', dead:'Ушёл', runaway:'Сбежал' };
+const PET_STAGE_EMOJI = { egg:'🗿', baby:'🐣', child:'🐥', teen:'🦮', adult:'🐕', dead:'💀', runaway:'👋' };
 // Сколько игровых минут длится каждая стадия (до эволюции)
 const PET_STAGE_DURATION = { egg:60, baby:120, child:180, teen:240, adult:0 };
 // Ускорение времени: реальных миллисекунд на 1 игровую минуту
@@ -10873,9 +10914,9 @@ function petCompute(state){
 }
 
 function petMood(p){
-  if(p.stage==='egg') return p.waitingHatch ? {emoji:'🥚', text:'Нажми, чтобы питомец скорее появился!'} : {emoji:'🥚', text:'Яйцо скоро вылупится...'};
-  if(p.stage==='dead') return {emoji:'🥚', text:'Нажми, чтобы питомец скорее появился!'};
-  if(p.stage==='runaway') return {emoji:'🥚', text:'Нажми, чтобы питомец скорее появился!'};
+  if(p.stage==='egg') return p.waitingHatch ? {emoji:'✨', text:'Нажми, чтобы питомец скорее появился!'} : {emoji:'✨', text:'Тотем скоро пробудится...'};
+  if(p.stage==='dead') return {emoji:'✨', text:'Нажми, чтобы питомец скорее появился!'};
+  if(p.stage==='runaway') return {emoji:'✨', text:'Нажми, чтобы питомец скорее появился!'};
   const h = p.health!=null?p.health:100;
   const happy = (p.hunger+p.fun+p.toilet+p.affection+p.discipline+p.health)/6;
   if(p.hunger<PET_CRITICAL) return {emoji:'🍖', text:'Мне очень голодно!'};
@@ -10891,7 +10932,7 @@ function petMood(p){
 }
 
 function petNeedsText(p){
-  if(p.stage==='egg') return p.waitingHatch ? 'Нажми, чтобы питомец скорее появился' : 'Скоро вылупится из яйца';
+  if(p.stage==='egg') return p.waitingHatch ? 'Нажми, чтобы питомец скорее появился' : 'Тотем скоро пробудится';
   if(p.stage==='dead'||p.stage==='runaway') return 'Нажми, чтобы питомец скорее появился';
   const needs=[];
   if(p.hunger<PET_LOW) needs.push('покормить');
@@ -11040,7 +11081,7 @@ async function petAction(ownerUid, action, ev){
         return;
       }
       if(cur.waitingHatch){
-        const careLabels={feed:'🍖 Яйцо согрелось!', play:'🎾 Яйцо покачнулось!', toilet:'🚽 Чистота и уют!', pet:'🐾 Яйцо откликнулось!', walk:'🚶 Яйцо прогулялось!', discipline:'📚 Яйцо слушает сказку!'};
+        const careLabels={feed:'🍖 Тотем согрелся!', play:'🎾 Тотем покачнулся!', toilet:'🚽 Чистота и уют!', pet:'🐾 Тотем откликнулся!', walk:'🚶 Тотем прогулялся!', discipline:'📚 Тотем слушает сказку!'};
         if(careLabels[action]){
           cur.eggCare = (cur.eggCare||0) + 1;
           cur.affection = petClamp((cur.affection||100) + 5);
@@ -11051,10 +11092,10 @@ async function petAction(ownerUid, action, ev){
           _pt(careLabels[action], true);
           return;
         }
-        _pt('Нажми на яйцо, чтобы питомец появился!', true);
+        _pt('Нажми на тотем, чтобы питомец появился!', true);
         return;
       }
-      _pt('Яйцо ещё не вылупилось', true);
+      _pt('Тотем ещё не пробудился', true);
       return;
     }
 
@@ -11188,7 +11229,7 @@ function renderPetRow(targetUid, elId){
   const canCare = isOwner || !!currentUser;
   loadPetState(targetUid);
 
-  const stageEmoji = PET_STAGE_EMOJI[st.stage] || '🐾';
+  const stageEmoji = st.stage==='egg' ? petEmoji : (PET_STAGE_EMOJI[st.stage] || '🐾');   // на этапе тотема показываем его животное
   const stageLabel = PET_STAGE_LABEL[st.stage] || st.stage;
   const isTamOpen = window._tamMenu && window._tamMenu.open && window._tamMenu.ownerUid===targetUid;
   const curOpt = isTamOpen ? TAM_OPTIONS[window._tamMenu.idx] : null;
