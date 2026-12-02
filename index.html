@@ -2389,7 +2389,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='02.12.2026 20:40';
+const BUILD='02.12.2026 21:54';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3367,24 +3367,24 @@ const DAILY_FACTS=[
 const DAILY_WATCH=[
   {type:'Мультфильм',age:'6+',title:'Головоломка',desc:'История о том, как эмоции внутри нас помогают переживать перемены.',why:'Учит понимать чувства',img:'https://upload.wikimedia.org/wikipedia/en/0/0a/Inside_Out_%282015_film%29_poster.jpg'},
   {type:'Мультфильм',age:'6+',title:'ВАЛЛ·И',desc:'Маленький робот-уборщик отправляется в большое космическое приключение.',why:'Добрая история о заботе и дружбе',img:'https://upload.wikimedia.org/wikipedia/en/c/c2/WALL-Eposter.jpg'},
-  {type:'Мультфильм',age:'6+',title:'Клаус',desc:'Необычная история происхождения Санта-Клауса.',why:'Тёплый мультфильм о доброте'},
+  {type:'Мультфильм',age:'6+',title:'Клаус',desc:'Необычная история происхождения Санта-Клауса.',why:'Тёплый мультфильм о доброте',img:'https://upload.wikimedia.org/wikipedia/en/2/26/Klaus_poster.jpeg'},
   {type:'Мультфильм',age:'6+',title:'Рататуй',desc:'Крысёнок Реми мечтает стать шеф-поваром в Париже.',why:'Про мечту и упорство',img:'https://upload.wikimedia.org/wikipedia/en/5/50/RatatouillePoster.jpg'},
-  {type:'Мультфильм',age:'6+',title:'Зверополис',desc:'Кролик-полицейский и лис расследуют загадочное дело в городе зверей.',why:'Про дружбу и справедливость'},
+  {type:'Мультфильм',age:'6+',title:'Зверополис',desc:'Кролик-полицейский и лис расследуют загадочное дело в городе зверей.',why:'Про дружбу и справедливость',img:'https://upload.wikimedia.org/wikipedia/en/9/96/Zootopia_%28movie_poster%29.jpg'},
   {type:'Мультфильм',age:'0+',title:'Мой сосед Тоторо',desc:'Две сестры знакомятся с добрым лесным духом Тоторо.',why:'Спокойное и доброе аниме',img:'https://upload.wikimedia.org/wikipedia/en/0/02/My_Neighbor_Totoro_-_Tonari_no_Totoro_%28Movie_Poster%29.jpg'},
   {type:'Мультфильм',age:'6+',title:'Как приручить дракона',desc:'Подросток-викинг дружит с драконом вопреки традициям своего племени.',why:'Про дружбу и смелость быть собой',img:'https://upload.wikimedia.org/wikipedia/en/9/99/How_to_Train_Your_Dragon_Poster.jpg'},
   {type:'Сериал',age:'6+',title:'Гравити Фолз',desc:'Близнецы проводят лето у дяди и раскрывают тайны странного городка.',why:'Загадки, юмор и приключения',img:'https://upload.wikimedia.org/wikipedia/en/c/c2/Gravity_Falls%2C_Volume_1_cover_art.jpg'},
   {type:'Сериал',age:'6+',title:'Аватар: Легенда об Аанге',desc:'Мальчик-Аватар учится управлять стихиями, чтобы спасти мир.',why:'Приключения, дружба и рост героя',img:'https://upload.wikimedia.org/wikipedia/en/8/86/Avatar_Aang.png'},
-  {type:'Сериал',age:'0+',title:'Смешарики',desc:'Короткие истории о круглых друзьях и их приключениях.',why:'Добрые сюжеты и полезные мысли'},
-  {type:'Аниме',age:'6+',title:'Ведьмина служба доставки',desc:'Юная ведьма Кики начинает самостоятельную жизнь в новом городе.',why:'Про взросление и уверенность в себе'},
+  {type:'Сериал',age:'0+',title:'Смешарики',desc:'Короткие истории о круглых друзьях и их приключениях.',why:'Добрые сюжеты и полезные мысли',img:'https://upload.wikimedia.org/wikipedia/commons/6/60/%D0%A1%D0%BC%D0%B5%D1%88%D0%B0%D1%80%D0%B8%D0%BA%D0%B8_%D0%BB%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF.png'},
+  {type:'Аниме',age:'6+',title:'Ведьмина служба доставки',desc:'Юная ведьма Кики начинает самостоятельную жизнь в новом городе.',why:'Про взросление и уверенность в себе',img:'https://upload.wikimedia.org/wikipedia/en/0/07/Kiki%27s_Delivery_Service_%28Movie%29.jpg'},
   {type:'Аниме',age:'6+',title:'Понё на утёсе',desc:'Золотая рыбка Понё мечтает стать человеком.',why:'Сказочная и добрая история',img:'https://upload.wikimedia.org/wikipedia/en/5/51/Ponyo.png'},
   {type:'Мультфильм',age:'6+',title:'Паддингтон',desc:'Вежливый медвежонок из Перу ищет дом в Лондоне.',why:'Добрый семейный фильм',img:'https://upload.wikimedia.org/wikipedia/en/0/06/PaddingtonPOSTER.jpg'},
-  {type:'Мультфильм',age:'6+',title:'Лего. Фильм',desc:'Обычная фигурка Лего оказывается героем большого приключения.',why:'Весело и про веру в себя'},
-  {type:'Мультфильм',age:'6+',title:'Энканто',desc:'Семья Мадригаль живёт в волшебном доме, где у каждого есть дар.',why:'Про семью и принятие себя'},
+  {type:'Мультфильм',age:'6+',title:'Лего. Фильм',desc:'Обычная фигурка Лего оказывается героем большого приключения.',why:'Весело и про веру в себя',img:'https://upload.wikimedia.org/wikipedia/en/1/10/The_Lego_Movie_poster.jpg'},
+  {type:'Мультфильм',age:'6+',title:'Энканто',desc:'Семья Мадригаль живёт в волшебном доме, где у каждого есть дар.',why:'Про семью и принятие себя',img:'https://upload.wikimedia.org/wikipedia/en/8/83/Encanto_poster.jpg'},
   {type:'Мультфильм',age:'6+',title:'Лука',desc:'Двое друзей-морских чудиков проводят незабываемое лето в Италии.',why:'Про дружбу и смелость',img:'https://upload.wikimedia.org/wikipedia/en/3/33/Luca_%282021_film%29.png'},
-  {type:'Сериал',age:'6+',title:'Кармен Сандиего',desc:'Героиня путешествует по миру и предотвращает преступления.',why:'Приключения и география'},
-  {type:'Мультфильм',age:'0+',title:'Малыш и Карлсон',desc:'История о дружбе Малыша и весёлого Карлсона.',why:'Классика, добрый юмор'},
+  {type:'Сериал',age:'6+',title:'Кармен Сандиего',desc:'Героиня путешествует по миру и предотвращает преступления.',why:'Приключения и география',img:'https://upload.wikimedia.org/wikipedia/en/a/a6/Carmen_Sandiego_NF_Logo.png'},
+  {type:'Мультфильм',age:'0+',title:'Малыш и Карлсон',desc:'История о дружбе Малыша и весёлого Карлсона.',why:'Классика, добрый юмор',img:'https://upload.wikimedia.org/wikipedia/ru/8/81/%D0%9C%D0%B0%D0%BB%D1%8B%D1%88_%D0%B8_%D0%9A%D0%B0%D1%80%D0%BB%D1%81%D0%BE%D0%BD.jpg'},
   {type:'Мультфильм',age:'6+',title:'Ходячий замок',desc:'Софи попадает в волшебное приключение с загадочным Хаулом.',why:'Красивая сказка о доброте и смелости',img:'https://upload.wikimedia.org/wikipedia/en/a/a0/Howls-moving-castleposter.jpg'},
-  {type:'Сериал',age:'6+',title:'Соник Бум',desc:'Соник и друзья защищают остров и попадают в забавные ситуации.',why:'Лёгкий юмор и приключения'}
+  {type:'Сериал',age:'6+',title:'Соник Бум',desc:'Соник и друзья защищают остров и попадают в забавные ситуации.',why:'Лёгкий юмор и приключения',img:'https://upload.wikimedia.org/wikipedia/en/b/b5/Sonic_Boom_franchise_and_video_game_logo.png'}
 ];
 
 const DAILY_QUOTES=[
@@ -3406,10 +3406,16 @@ const DAILY_POEMS=[
   {title:'Что такое хорошо',author:'Владимир Маяковский',years:'1893–1930',text:'Крошка сын к отцу пришёл,\nи спросила кроха:\n— Что такое хорошо\nи что такое плохо?\n\nУ меня секретов нет, —\nслушайте, детишки, —\nпапы этого ответ\nпомещаю в книжке.',img:'https://upload.wikimedia.org/wikipedia/commons/5/50/Majakovszkij.jpg'}
 ];
 const DAILY_JOKES=[
-  {j:'— Почему компьютер замёрз?\n— Потому что оставил открытым много окон!',m:'Когда ты «просто на минутку» открыл 47 вкладок',e:'🪟💻',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Cat03.jpg/640px-Cat03.jpg'},
-  {j:'— Как называют кота-программиста?\n— Кот-лин!',m:'Когда код наконец заработал, но ты не знаешь почему',e:'🐱‍💻',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Cat_November_2010-1a.jpg/640px-Cat_November_2010-1a.jpg'},
-  {j:'— Что сказал один океан другому?\n— Ничего, они просто помахали!',m:'Я, когда увидел друга через улицу',e:'🌊👋',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Clouds_over_the_Atlantic_Ocean.jpg/640px-Clouds_over_the_Atlantic_Ocean.jpg'},
-  {j:'— Почему робот пошёл в отпуск?\n— Ему нужно было перезагрузиться!',m:'Мой мозг в пятницу вечером',e:'🤖🔋',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/ChessSet.jpg/640px-ChessSet.jpg'}
+  {j:'— Что сказал ноль числу восемь?\n— Классный поясок!',m:'Когда прочитал задачу второй раз — и стало только хуже',e:'🤯',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Cat_looking_surprised.jpg/960px-Cat_looking_surprised.jpg'},
+  {j:'— Что любит супергерой?\n— Суп!',m:'Мама: «Съешь суп» — и я уже спасаю мир',e:'🦸',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Tigger_Seyranian_the_Muffin_Cat%2C_Kitten_sitting_funny.jpg/960px-Tigger_Seyranian_the_Muffin_Cat%2C_Kitten_sitting_funny.jpg'},
+  {j:'— Почему компьютер замёрз?\n— Потому что оставил открытым много окон!',m:'«Просто на минутку» — и 47 вкладок спустя',e:'🪟',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Cat_Sleeping_on_Keyboard.jpg/960px-Cat_Sleeping_on_Keyboard.jpg'},
+  {j:'— Что сказал один океан другому?\n— Ничего, они просто помахали!',m:'Я, когда начал махать руки, а махал чужому человеку',e:'👋',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Cat-with-Paw-Stretching-Out.jpg/960px-Cat-with-Paw-Stretching-Out.jpg'},
+  {j:'— Почему робот пошёл в отпуск?\n— Ему нужно было перезагрузиться!',m:'Мозг в 23:59: «А помнишь тот случай в 3 классе?»',e:'🌙',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/That_is_a_wide_yawn_%285062963659%29.jpg/960px-That_is_a_wide_yawn_%285062963659%29.jpg'},
+  {j:'— Что сказал виноград, когда его высушили?\n— Зато теперь я изюм!',m:'Когда похвалили за то, что ты просто не навредил',e:'😌',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/A_Beagle_making_a_funny_face.jpg/960px-A_Beagle_making_a_funny_face.jpg'},
+  {j:'— Что любит программист перед сном?\n— Печеньки!',m:'Когда код заработал с первого раза — подозрительно',e:'🍪',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Cat_Sleeping_on_Keyboard.jpg/960px-Cat_Sleeping_on_Keyboard.jpg'},
+  {j:'— Что сказал HTML к CSS?\n— Ты всё всегда портишь!\n— А ты без меня вообще никто.',m:'Ожидание: идеальный сайт. Реальность: «у меня нет стилей»',e:'🎨',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Cat_inside_a_wong_container_funny_2025_sns_s_%281%29.jpg/960px-Cat_inside_a_wong_container_funny_2025_sns_s_%281%29.jpg'},
+  {j:'— Как назвать кота, который работает поваром?\n— Кот-лет!',m:'Когда приготовил впервые — и это съедобно',e:'🍳',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Cat_looking_surprised.jpg/960px-Cat_looking_surprised.jpg'},
+  {j:'— Что любит ленивец?\n— Ничего не делать!',m:'Планы на выходные vs 12:00 в субботу',e:'🦥',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/That_is_a_wide_yawn_%285062963659%29.jpg/960px-That_is_a_wide_yawn_%285062963659%29.jpg'}
 ];
 const DAILY_GAMES=[
   {title:'Roblox: создавай своё',text:'В Roblox можно не только играть, но и создавать собственные миры в Roblox Studio. Многие популярные игры сделали сами игроки!',tip:'Совет: начни с простых obby-карт и изучай основы.',tag:'Roblox',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Roblox_2022_logo.svg/640px-Roblox_2022_logo.svg.png'},
@@ -10108,7 +10114,8 @@ function renderNews(){
       const g=pal[n.watchType]||['#6366f1','#8b5cf6'];
       const emoji=n.watchType==='Аниме'?'🎌':n.watchType==='Сериал'?'📺':'🎬';
       const fb='<div style="width:96px;height:136px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:42px;background:rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.25)">'+emoji+'</div>';
-      const img=n.url&&n.type==='image'?'<img src="'+esc(n.url)+'" alt="'+esc(n.watchTitle)+'" loading="lazy" style="width:96px;height:136px;object-fit:cover;border-radius:10px;flex:0 0 auto;box-shadow:0 8px 24px rgba(0,0,0,.35);background:rgba(255,255,255,.06)" onerror="this.outerHTML=decodeURIComponent(\''+encodeURIComponent(fb)+'\')">' : fb;
+      const posterUrl=(n.url&&n.type==='image')?n.url:((typeof DAILY_WATCH!=='undefined'&&DAILY_WATCH.find(x=>x.title===n.watchTitle)||{}).img||'');
+      const img=posterUrl?'<img src="'+esc(posterUrl)+'" alt="'+esc(n.watchTitle)+'" loading="lazy" style="width:96px;height:136px;object-fit:cover;border-radius:10px;flex:0 0 auto;box-shadow:0 8px 24px rgba(0,0,0,.35);background:rgba(255,255,255,.06)" onerror="this.outerHTML=decodeURIComponent(\''+encodeURIComponent(fb)+'\')">' : fb;
       return '<div style="display:flex;gap:12px;align-items:stretch;padding:12px;margin:0 0 10px;border-radius:14px;background:linear-gradient(135deg,'+g[0]+'22,'+g[1]+'18);border:1px solid rgba(255,255,255,.08)">'+img+
         '<div style="min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px">'+
         '<div style="font-size:11px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.6px">'+esc(n.watchType||'')+' · '+esc(n.watchAge||'')+'</div>'+
