@@ -2389,7 +2389,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='02.12.2026 21:54';
+const BUILD='03.12.2026 20:43';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3366,13 +3366,13 @@ const DAILY_FACTS=[
 ];
 const DAILY_WATCH=[
   {type:'Мультфильм',age:'6+',title:'Головоломка',desc:'История о том, как эмоции внутри нас помогают переживать перемены.',why:'Учит понимать чувства',img:'https://upload.wikimedia.org/wikipedia/en/0/0a/Inside_Out_%282015_film%29_poster.jpg'},
-  {type:'Мультфильм',age:'6+',title:'ВАЛЛ·И',desc:'Маленький робот-уборщик отправляется в большое космическое приключение.',why:'Добрая история о заботе и дружбе',img:'https://upload.wikimedia.org/wikipedia/en/c/c2/WALL-Eposter.jpg'},
+  {type:'Мультфильм',age:'6+',title:'ВАЛЛ·И',desc:'Маленький робот-уборщик отправляется в большое космическое приключение.',why:'Добрая история о заботе и дружбе',img:'https://upload.wikimedia.org/wikipedia/en/4/4c/WALL-E_poster.jpg'},
   {type:'Мультфильм',age:'6+',title:'Клаус',desc:'Необычная история происхождения Санта-Клауса.',why:'Тёплый мультфильм о доброте',img:'https://upload.wikimedia.org/wikipedia/en/2/26/Klaus_poster.jpeg'},
   {type:'Мультфильм',age:'6+',title:'Рататуй',desc:'Крысёнок Реми мечтает стать шеф-поваром в Париже.',why:'Про мечту и упорство',img:'https://upload.wikimedia.org/wikipedia/en/5/50/RatatouillePoster.jpg'},
   {type:'Мультфильм',age:'6+',title:'Зверополис',desc:'Кролик-полицейский и лис расследуют загадочное дело в городе зверей.',why:'Про дружбу и справедливость',img:'https://upload.wikimedia.org/wikipedia/en/9/96/Zootopia_%28movie_poster%29.jpg'},
   {type:'Мультфильм',age:'0+',title:'Мой сосед Тоторо',desc:'Две сестры знакомятся с добрым лесным духом Тоторо.',why:'Спокойное и доброе аниме',img:'https://upload.wikimedia.org/wikipedia/en/0/02/My_Neighbor_Totoro_-_Tonari_no_Totoro_%28Movie_Poster%29.jpg'},
   {type:'Мультфильм',age:'6+',title:'Как приручить дракона',desc:'Подросток-викинг дружит с драконом вопреки традициям своего племени.',why:'Про дружбу и смелость быть собой',img:'https://upload.wikimedia.org/wikipedia/en/9/99/How_to_Train_Your_Dragon_Poster.jpg'},
-  {type:'Сериал',age:'6+',title:'Гравити Фолз',desc:'Близнецы проводят лето у дяди и раскрывают тайны странного городка.',why:'Загадки, юмор и приключения',img:'https://upload.wikimedia.org/wikipedia/en/c/c2/Gravity_Falls%2C_Volume_1_cover_art.jpg'},
+  {type:'Сериал',age:'6+',title:'Гравити Фолз',desc:'Близнецы проводят лето у дяди и раскрывают тайны странного городка.',why:'Загадки, юмор и приключения',img:'https://upload.wikimedia.org/wikipedia/en/b/b0/Gravity_Falls_season_1_poster.png'},
   {type:'Сериал',age:'6+',title:'Аватар: Легенда об Аанге',desc:'Мальчик-Аватар учится управлять стихиями, чтобы спасти мир.',why:'Приключения, дружба и рост героя',img:'https://upload.wikimedia.org/wikipedia/en/8/86/Avatar_Aang.png'},
   {type:'Сериал',age:'0+',title:'Смешарики',desc:'Короткие истории о круглых друзьях и их приключениях.',why:'Добрые сюжеты и полезные мысли',img:'https://upload.wikimedia.org/wikipedia/commons/6/60/%D0%A1%D0%BC%D0%B5%D1%88%D0%B0%D1%80%D0%B8%D0%BA%D0%B8_%D0%BB%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF.png'},
   {type:'Аниме',age:'6+',title:'Ведьмина служба доставки',desc:'Юная ведьма Кики начинает самостоятельную жизнь в новом городе.',why:'Про взросление и уверенность в себе',img:'https://upload.wikimedia.org/wikipedia/en/0/07/Kiki%27s_Delivery_Service_%28Movie%29.jpg'},
@@ -10114,8 +10114,12 @@ function renderNews(){
       const g=pal[n.watchType]||['#6366f1','#8b5cf6'];
       const emoji=n.watchType==='Аниме'?'🎌':n.watchType==='Сериал'?'📺':'🎬';
       const fb='<div style="width:96px;height:136px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:42px;background:rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.25)">'+emoji+'</div>';
-      const posterUrl=(n.url&&n.type==='image')?n.url:((typeof DAILY_WATCH!=='undefined'&&DAILY_WATCH.find(x=>x.title===n.watchTitle)||{}).img||'');
-      const img=posterUrl?'<img src="'+esc(posterUrl)+'" alt="'+esc(n.watchTitle)+'" loading="lazy" style="width:96px;height:136px;object-fit:cover;border-radius:10px;flex:0 0 auto;box-shadow:0 8px 24px rgba(0,0,0,.35);background:rgba(255,255,255,.06)" onerror="this.outerHTML=decodeURIComponent(\''+encodeURIComponent(fb)+'\')">' : fb;
+      const dwImg=(typeof DAILY_WATCH!=='undefined'&&DAILY_WATCH.find(x=>x.title===n.watchTitle)||{}).img||'';
+      const postUrl=(n.url&&n.type==='image')?n.url:'';
+      const cands=[]; if(postUrl)cands.push(postUrl); if(dwImg&&dwImg!==postUrl)cands.push(dwImg);
+      const posterUrl=cands[0]||'';
+      const altUrl=cands[1]||'';
+      const img=posterUrl?'<img src="'+esc(posterUrl)+'" alt="'+esc(n.watchTitle)+'" loading="lazy" data-alt="'+esc(altUrl)+'" style="width:96px;height:136px;object-fit:cover;border-radius:10px;flex:0 0 auto;box-shadow:0 8px 24px rgba(0,0,0,.35);background:rgba(255,255,255,.06)" onerror="if(this.dataset.alt){var a=this.dataset.alt;this.dataset.alt=\'\';this.src=a}else{this.outerHTML=decodeURIComponent(\''+encodeURIComponent(fb)+'\')}">' : fb;
       return '<div style="display:flex;gap:12px;align-items:stretch;padding:12px;margin:0 0 10px;border-radius:14px;background:linear-gradient(135deg,'+g[0]+'22,'+g[1]+'18);border:1px solid rgba(255,255,255,.08)">'+img+
         '<div style="min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px">'+
         '<div style="font-size:11px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.6px">'+esc(n.watchType||'')+' · '+esc(n.watchAge||'')+'</div>'+
