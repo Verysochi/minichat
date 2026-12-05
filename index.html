@@ -106,7 +106,7 @@ body.booting #bootLoader{position:fixed;inset:0;z-index:900;display:flex;flex-di
 .success-msg{color:var(--green);font-size:13px;margin-top:8px;min-height:18px}
 /* Шапка прозрачная: полоса в фоне не совпадала по ширине с блоками ниже
    (карточки с отступами, контент по центру) и выглядела криво. */
-.header{display:flex;align-items:center;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top, 0px));background:transparent;border-bottom:1px solid var(--surface2);gap:5px;min-height:52px;flex-shrink:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;position:relative}
+.header{display:flex;align-items:center;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top, 0px));background:transparent;gap:5px;min-height:52px;flex-shrink:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;position:relative}
 /* Кнопки в шапке на телефоне прятались под «⋯» — открыть их было негде, толку
    от кнопки не было. Теперь они идут в ряд, просто мельче, и жать можно сразу. */
 .header-more{display:flex;align-items:center;gap:5px}
@@ -2389,7 +2389,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='03.12.2026 22:36';
+const BUILD='05.12.2026 12:30';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3454,11 +3454,19 @@ const DAILY_SCIENCE=[
   {t:'Три закона Ньютона простыми словами',text:'1) Если ничего не толкает — тело остаётся на месте или едет ровно. 2) Чем сильнее толкаешь и чем легче предмет, тем быстрее он разгоняется (F=ma). 3) На каждое действие есть равное ответное действие: оттолкнулся от земли — земля "оттолкнула" тебя.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Portrait_of_Sir_Isaac_Newton%2C_1689.jpg/640px-Portrait_of_Sir_Isaac_Newton%2C_1689.jpg',tag:'Физика'}
 ];
 
+const T568B_IMG='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NjAgNDAwIj4KPHJlY3Qgd2lkdGg9IjY2MCIgaGVpZ2h0PSI0MDAiIHJ4PSIxOCIgZmlsbD0iIzBmMTcyYSIvPgo8dGV4dCB4PSIzMzAiIHk9IjQyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNmOGZhZmMiPtCg0LDRgdC/0LjQvdC+0LLQutCwINC60LDQsdC10LvRjyBUNTY4QjwvdGV4dD4KPHRleHQgeD0iMzMwIiB5PSI2OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiM5NGEzYjgiPtCf0L7RgNGP0LTQvtC6INC20LjQuyDRgdC70LXQstCwINC90LDQv9GA0LDQstC+LCDQutC+0L3RgtCw0LrRgtGLIDHigJM4PC90ZXh0Pgo8cmVjdCB4PSI1MCIgeT0iOTIiIHdpZHRoPSI1NjAiIGhlaWdodD0iMTE4IiByeD0iMTIiIGZpbGw9IiMxZTI5M2IiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLXdpZHRoPSIzIi8+CjxyZWN0IHg9IjMwNSIgeT0iMjEwIiB3aWR0aD0iNTAiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjMWUyOTNiIiBzdHJva2U9IiM0NzU1NjkiIHN0cm9rZS13aWR0aD0iMyIvPgo8cmVjdCB4PSI1MCIgeT0iOTIiIHdpZHRoPSI1NjAiIGhlaWdodD0iMTQiIHJ4PSI3IiBmaWxsPSIjMGYxNzJhIiBvcGFjaXR5PSIwLjUiLz4KPGcgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSJib2xkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KPHJlY3QgeD0iNTIiIHk9IjExMiIgd2lkdGg9IjY4IiBoZWlnaHQ9Ijg0IiBmaWxsPSIjZmRiYTc0Ii8+PHRleHQgeD0iODYiIHk9IjE2MiIgZmlsbD0iIzdjMmQxMiI+MTwvdGV4dD4KPHJlY3QgeD0iMTIyIiB5PSIxMTIiIHdpZHRoPSI2OCIgaGVpZ2h0PSI4NCIgZmlsbD0iI2Y5NzMxNiIvPjx0ZXh0IHg9IjE1NiIgeT0iMTYyIiBmaWxsPSIjZmZmIj4yPC90ZXh0Pgo8cmVjdCB4PSIxOTIiIHk9IjExMiIgd2lkdGg9IjY4IiBoZWlnaHQ9Ijg0IiBmaWxsPSIjYmJmN2QwIi8+PHRleHQgeD0iMjI2IiB5PSIxNjIiIGZpbGw9IiMxNDUzMmQiPjM8L3RleHQ+CjxyZWN0IHg9IjI2MiIgeT0iMTEyIiB3aWR0aD0iNjgiIGhlaWdodD0iODQiIGZpbGw9IiMzYjgyZjYiLz48dGV4dCB4PSIyOTYiIHk9IjE2MiIgZmlsbD0iI2ZmZiI+NDwvdGV4dD4KPHJlY3QgeD0iMzMyIiB5PSIxMTIiIHdpZHRoPSI2OCIgaGVpZ2h0PSI4NCIgZmlsbD0iI2JmZGJmZSIvPjx0ZXh0IHg9IjM2NiIgeT0iMTYyIiBmaWxsPSIjMWUzYThhIj41PC90ZXh0Pgo8cmVjdCB4PSI0MDIiIHk9IjExMiIgd2lkdGg9IjY4IiBoZWlnaHQ9Ijg0IiBmaWxsPSIjMjJjNTVlIi8+PHRleHQgeD0iNDM2IiB5PSIxNjIiIGZpbGw9IiNmZmYiPjY8L3RleHQ+CjxyZWN0IHg9IjQ3MiIgeT0iMTEyIiB3aWR0aD0iNjgiIGhlaWdodD0iODQiIGZpbGw9IiNlN2QzYzEiLz48dGV4dCB4PSI1MDYiIHk9IjE2MiIgZmlsbD0iIzQ0NDAzYyI+NzwvdGV4dD4KPHJlY3QgeD0iNTQyIiB5PSIxMTIiIHdpZHRoPSI2NiIgaGVpZ2h0PSI4NCIgZmlsbD0iIzkyNDAwZSIvPjx0ZXh0IHg9IjU3NSIgeT0iMTYyIiBmaWxsPSIjZmZmIj44PC90ZXh0Pgo8L2c+CjxnIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjY2JkNWUxIj4KPHRleHQgeD0iODYiIHk9IjI1MiI+0L7RgC/QsdC10Ls8L3RleHQ+PHRleHQgeD0iMTU2IiB5PSIyNTIiPtC+0YDQsNC90LY8L3RleHQ+PHRleHQgeD0iMjI2IiB5PSIyNTIiPtC30LXQuy/QsdC10Ls8L3RleHQ+PHRleHQgeD0iMjk2IiB5PSIyNTIiPtGB0LjQvdC40Lk8L3RleHQ+Cjx0ZXh0IHg9IjM2NiIgeT0iMjUyIj7RgdC40L0v0LHQtdC7PC90ZXh0Pjx0ZXh0IHg9IjQzNiIgeT0iMjUyIj7Qt9C10LvRkdC90YvQuTwvdGV4dD48dGV4dCB4PSI1MDYiIHk9IjI1MiI+0LrQvtGAL9Cx0LXQuzwvdGV4dD48dGV4dCB4PSI1NzUiIHk9IjI1MiI+0LrQvtGA0LjRh9C9PC90ZXh0Pgo8L2c+Cjx0ZXh0IHg9IjMzMCIgeT0iMjkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzk0YTNiOCI+0LfQsNGJ0ZHQu9C60LAg0YHQvdC40LfRgyDigJQg0YLQsNC6LCDQutCw0Log0L3QsNGA0LjRgdC+0LLQsNC90L48L3RleHQ+Cjx0ZXh0IHg9IjMzMCIgeT0iMzMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZmlsbD0iI2Y4ZmFmYyI+0KHRhdC10LzQsCBUNTY4QiDigJQg0YHRgtCw0L3QtNCw0YDRgiDQtNC70Y8g0LjQvdGC0LXRgNC90LXRgi3QutCw0LHQtdC70Y8g0Lgg0L/QsNGC0Yct0LrQvtGA0LTQvtCyPC90ZXh0Pgo8dGV4dCB4PSIzMzAiIHk9IjM1OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5NGEzYjgiPtCh0LjQvNC80LXRgtGA0LjRh9C90L46IDEtMiDigJQg0L7RgNCw0L3QttC10LLQsNGPINC/0LDRgNCwLCAzLTYg4oCUINC30LXQu9GR0L3QsNGPLCA0LTUg4oCUINGB0LjQvdGP0Y8sIDctOCDigJQg0LrQvtGA0LjRh9C90LXQstCw0Y88L3RleHQ+Cjx0ZXh0IHg9IjMzMCIgeT0iMzg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzY0NzQ4YiI+0J3QtSDQv9C10YDQtdC20LjQvNCw0Lkg0LrQsNCx0LXQu9GMINC4INC90LUg0L/Rg9GC0LDQuSDQv9C+0YDRj9C00L7QuiDQttC40LshPC90ZXh0Pgo8L3N2Zz4=';
 const DAILY_SKILLS=[
   {t:'Как правильно подметать пол',text:'1) Убери крупные предметы. 2) Подметай от краёв к центру. 3) Не поднимай веник высоко — так меньше пыли. 4) Собери мусор совком. 5) Вымой совок и веник после уборки. Совет: слегка увлажнённый пол меньше пылит.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Broom_and_dustpan.jpg/640px-Broom_and_dustpan.jpg',tag:'Быт'},
-  {t:'Как обжать RJ-45 (интернет-коннектор)',text:'1) Сними 2-3 см изоляции. 2) Расправь 8 жил по схеме T568B. 3) Ровно обрежь. 4) Вставь в коннектор до упора. 5) Обожми кримпером. 6) Проверь тестером. Важно: не путай порядок жил и не пережать кабель.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/RJ-45_plug_and_crimping_tool.jpg/640px-RJ-45_plug_and_crimping_tool.jpg',tag:'Сети'},
+  {t:'Как обжать RJ-45 (интернет-коннектор)',text:'1) Сними 2-3 см изоляции. 2) Расправь 8 жил по схеме T568B. 3) Ровно обрежь. 4) Вставь в коннектор до упора. 5) Обожми кримпером. 6) Проверь тестером. Важно: не путай порядок жил и не пережать кабель.',img:T568B_IMG,img2:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/RJ-45_plug_and_crimping_tool.jpg/640px-RJ-45_plug_and_crimping_tool.jpg',tag:'Сети'},
   {t:'Как натянуть москитную сетку',text:'1) Сними рамку и очисти её. 2) Положи сетку поверх рамки с запасом. 3) Вдавли шнур роликом в паз, начиная с длинной стороны. 4) Слегка натягивай, но не перекоси рамку. 5) Обрежь лишнее. Совет: работай на ровном столе.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Fly_screen.jpg/640px-Fly_screen.jpg',tag:'Дом'},
   {t:'ЧПУ станок: с чего начать',text:'ЧПУ — станок, которым управляет программа (G-код). Перед работой: проверь крепление заготовки, инструмент, нулевые точки и защиту. Сначала сделай "холостой прогон" без реза. Всегда используй очки и не тянись к вращающемуся инструменту.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/CNC_machine.jpg/640px-CNC_machine.jpg',tag:'Мастерство'}
+];
+// Свежие новости из интернета: постятся один раз (слот с датой новости, не с сегодняшней)
+const FRESH_NEWS=[
+  {slot:'net-20261205-1',t:'Самолёты с интернетом: Ту-214, МС-21 и SJ-100',text:'К 2027 году в российские самолёты Ту-214, МС-21 и SJ-100 поставят спутниковый Wi-Fi — пассажиры смогут выйти в сеть прямо на борту. Интернет поставят на новые машины с завода, а не только на старые лайнеры.',img:'https://media.ixbt.com/fit-in/1600x1200/jpeg/ixbt-images/1750705/media-dda343bdd25a7dcc53537be82f2e1c0a19618f7f3988884d0455801f7db9c766.png',tag:'Сети'},
+  {slot:'net-20261205-2',t:'SpaceX готовит 16-й полёт Starship',text:'Испытания двигателя Raptor на корабле Starship идут полным ходом: старт миссии Flight 16 ориентировочно 16 декабря 2026 года. Это очередной шаг к ракете, которую можно использовать повторно.',img:'https://media.ixbt.com/fit-in/1600x1200/jpeg/ixbt-images/1750697/media-324230fbdf00160441172b75f45b72c8678e40f45b44ad5fab0ea36fa536dfde.png',tag:'Космос'},
+  {slot:'net-20261205-3',t:'Jeep Cherokee 1994 учится ездить с помощью ИИ',text:'Старый Jeep Cherokee 1994 года подключили к ChatGPT и Claude: в машину поставили плату ESP32, и теперь ИИ помогает ей управлять. На видео видно, как автомобиль сам держит дорогу.',img:'https://media.ixbt.com/fit-in/1600x1200/jpeg/ixbt-images/1750691/media-e7ae26b5e406a0fc17be8fc53817921c886bc1d7ba804a3f77ef62f6953798c6.png',tag:'ИИ'},
+  {slot:'net-20261205-4',t:'Xiaomi 18: 170 тыс. предзаказов за считанные дни',text:'На новый Xiaomi 18 уже оформили 170 тысяч предзаказов. У него два датчика по 200 Мп и батарея 7200 мА·ч — обещают крутые фото и полный день работы без розетки.',img:'https://media.ixbt.com/fit-in/1600x1200/jpeg/ixbt-images/1750694/media-386b7bfc1c6b6d86ad3a6fb9fc294d78485d7ee892644a0e6c208790c3ed28b0.png',tag:'Смартфоны'}
 ];
 
 function _dailyPick(arr, key){
@@ -3754,12 +3762,26 @@ function checkDailyBots(){
 
   // Профессии и навыки
   const sk=_dailyPick(DAILY_SKILLS,'skill');
+  const skImgHtml=(u,alt)=>!u?'':(u.indexOf('data:')===0
+    ?'<img src="'+escH(u)+'" alt="'+escH(alt)+'" loading="lazy" style="width:100%;max-height:260px;object-fit:contain;background:#0f172a;border-radius:12px;margin-bottom:10px;display:block">'
+    :'<img src="'+escH(u)+'" alt="'+escH(alt)+'" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block" onerror="this.style.display=\'none\'">');
   const skRich='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(249,115,22,.16),rgba(251,191,36,.10));border:1px solid rgba(249,115,22,.22)">'
-    +(sk.img?'<img src="'+escH(sk.img)+'" alt="'+escH(sk.t)+'" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block" onerror="this.style.display=\'none\'">':'')
+    +skImgHtml(sk.img,sk.t)
+    +skImgHtml(sk.img2,sk.t)
     +'<div style="font-size:12px;color:#fdba74;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">🛠️ '+escH(sk.tag||'Навык')+'</div>'
     +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(sk.t)+'</div>'
     +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);white-space:pre-line">'+escH(sk.text)+'</div></div>';
   _pushDailyBot('skill-'+today,{text:'🛠️ '+sk.t+'\n\n'+sk.text,botRichHtml:skRich,author:'🛠️ Профессии и навыки',authorUid:'skillbot',color:'#f97316',skillSlot:'skill-'+today});
+
+  // Свежие новости из интернета — постятся один раз (слот с датой новости)
+  FRESH_NEWS.forEach(nw=>{
+    const nr='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(56,189,248,.10));border:1px solid rgba(34,211,238,.22)">'
+      +(nw.img?'<img src="'+escH(nw.img)+'" alt="'+escH(nw.t)+'" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block" onerror="this.style.display=\'none\'">':'')
+      +'<div style="font-size:12px;color:#67e8f9;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">🌐 '+escH(nw.tag||'Новости')+'</div>'
+      +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(nw.t)+'</div>'
+      +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);white-space:pre-line">'+escH(nw.text)+'</div></div>';
+    _pushDailyBot(nw.slot,{text:'🌐 '+nw.t+'\n\n'+nw.text,botRichHtml:nr,author:'🌐 Сети и технологии',authorUid:'techbot',color:'#22d3ee',techSlot:nw.slot});
+  });
 }
 
 function checkHolidayNews(){
@@ -10138,7 +10160,14 @@ function renderNews(){
       pollBlock+
       (()=>{
         const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot','quotebot','poembot','jokebot','gamebot','pollbot','motivationbot','safetybot','techbot','sciencebot','skillbot'].includes(n.authorUid);
-        if(trustedBot && n.botRichHtml) return '<div class="news-text bot-rich">'+n.botRichHtml+'</div>';
+        if(trustedBot && n.botRichHtml){
+          let rh=n.botRichHtml;
+          // Пост про обжим RJ-45: добавляем схему распиновки T568B, если её ещё нет
+          if(n.authorUid==='skillbot' && /RJ-45|T568/i.test(n.text||'') && rh.indexOf('svg+xml')===-1){
+            rh+='<div style="margin-top:10px"><img src="'+escH(T568B_IMG)+'" alt="Схема распиновки T568B" loading="lazy" style="width:100%;max-height:260px;object-fit:contain;background:#0f172a;border-radius:12px;display:block"></div>';
+          }
+          return '<div class="news-text bot-rich">'+rh+'</div>';
+        }
         if(n.text && botKind==='weather'){
           // Один город — по геолокации зрителя. Без гео (или для старых постов
           // без структуры wn) показываем все города, как раньше.
