@@ -2389,7 +2389,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='12.12.2026 15:42';
+const BUILD='12.12.2026 17:17';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2798,7 +2798,6 @@ function offAll(){[usersLRef,chatLRef,groupsLRef,newsLRef,pendLRef,notifLRef,frL
 const NAV_ROOTS=['mainScreen','newsScreen','friendsScreen','adminScreen'];
 let navStack=[],navLock=false;
 function isDesktop(){return window.innerWidth>=900;}
-function isChatSplitContext(id){return id==='mainScreen'||id==='chatScreen';}
 function updateDesktopSplit(){
   const on=isDesktop() && !!currentUser;
   document.body.classList.toggle('desktop-split', !!on);
@@ -3015,10 +3014,6 @@ function wAnomalies(c,tmr){
     if(isFinite(tw)&&tw>=15) out.push('завтра ветер до '+tw+' м/с');
   }
   return out;
-}
-function wMapAlerts(c){
-  const a=+c.a, g=+c.gust, w=+c.w;
-  return (isFinite(a)&&a<=-12) || (isFinite(a)&&a>=30) || (isFinite(g)&&g>=20) || (isFinite(w)&&w>=15);
 }
 function cleanupOldNews(){const cut=Date.now()-7*86400000;db.ref('news').once('value').then(s=>{const up={};s.forEach(c=>{if((c.val().ts||0)<cut)up[c.key]=null;});if(Object.keys(up).length)db.ref('news').update(up).catch(()=>{});});}
 function _mskTomorrowDateStr(base){
@@ -3303,74 +3298,6 @@ function repairWeatherNews(){
 }
 
 // ===== ЕЖЕДНЕВНЫЕ БОТЫ (слова, факт, рекомендация) =====
-const DAILY_WORDS_EN=[
-  {w:'curious',ipa:'/ˈkjʊəriəs/',ru:'кью́риэс',tr:'любопытный',def:'тот, кто хочет много узнать'},
-  {w:'brave',ipa:'/breɪv/',ru:'брейв',tr:'храбрый',def:'не боящийся трудностей и опасности'},
-  {w:'gentle',ipa:'/ˈdʒentl/',ru:'дже́нтл',tr:'мягкий, нежный',def:'аккуратный и добрый в обращении'},
-  {w:'discover',ipa:'/dɪˈskʌvə(r)/',ru:'диска́вэ',tr:'открывать',def:'находить или узнавать что-то новое'},
-  {w:'journey',ipa:'/ˈdʒɜːni/',ru:'джё́ни',tr:'путешествие',def:'поездка или путь из одного места в другое'},
-  {w:'bright',ipa:'/braɪt/',ru:'брайт',tr:'яркий',def:'дающий много света; также умный'},
-  {w:'kindness',ipa:'/ˈkaɪndnəs/',ru:'ка́йнднэс',tr:'доброта',def:'доброе, заботливое отношение к другим'},
-  {w:'imagine',ipa:'/ɪˈmædʒɪn/',ru:'имэ́джин',tr:'представлять',def:'мысленно создавать образы или идеи'},
-  {w:'explore',ipa:'/ɪkˈsplɔː(r)/',ru:'икспло́',tr:'исследовать',def:'внимательно изучать новое место или тему'},
-  {w:'courage',ipa:'/ˈkʌrɪdʒ/',ru:'ка́ридж',tr:'смелость',def:'способность действовать, несмотря на страх'},
-  {w:'friendship',ipa:'/ˈfrendʃɪp/',ru:'фре́ндшип',tr:'дружба',def:'близкие добрые отношения между людьми'},
-  {w:'create',ipa:'/kriˈeɪt/',ru:'криэ́йт',tr:'создавать',def:'делать что-то новое'},
-  {w:'peaceful',ipa:'/ˈpiːsfəl/',ru:'пи́сфул',tr:'мирный, спокойный',def:'без шума, ссор и тревоги'},
-  {w:'respect',ipa:'/rɪˈspekt/',ru:'риспе́кт',tr:'уважение',def:'вежливое и признательное отношение'},
-  {w:'honest',ipa:'/ˈɒnɪst/',ru:'о́нист',tr:'честный',def:'говорящий правду, поступающий справедливо'}
-];
-const DAILY_WORDS_JP=[
-  {kanji:'ありがとう',hira:'ありがとう',kata:'アリガトウ',romaji:'arigatou',ru:'аригато́',tr:'спасибо',def:'вежливое слово благодарности'},
-  {kanji:'友達',hira:'ともだち',kata:'トモダチ',romaji:'tomodachi',ru:'томода́чи',tr:'друг',def:'человек, с которым дружат'},
-  {kanji:'空',hira:'そら',kata:'ソラ',romaji:'sora',ru:'со́ра',tr:'небо',def:'пространство над землёй'},
-  {kanji:'花',hira:'はな',kata:'ハナ',romaji:'hana',ru:'хана́',tr:'цветок',def:'часть растения, которая цветёт'},
-  {kanji:'夢',hira:'ゆめ',kata:'ユメ',romaji:'yume',ru:'юмэ́',tr:'мечта, сон',def:'то, что видят во сне, или заветное желание'},
-  {kanji:'家族',hira:'かぞく',kata:'カゾク',romaji:'kazoku',ru:'кадзо́ку',tr:'семья',def:'близкие родные люди'},
-  {kanji:'海',hira:'うみ',kata:'ウミ',romaji:'umi',ru:'уми́',tr:'море',def:'большое пространство солёной воды'},
-  {kanji:'元気',hira:'げんき',kata:'ゲンキ',romaji:'genki',ru:'гэ́нки',tr:'бодрый, здоровый',def:'состояние энергии и хорошего самочувствия'},
-  {kanji:'星',hira:'ほし',kata:'ホシ',romaji:'hoshi',ru:'хоси́',tr:'звезда',def:'светящееся небесное тело'},
-  {kanji:'本',hira:'ほん',kata:'ホン',romaji:'hon',ru:'хон',tr:'книга',def:'печатное или письменное издание'},
-  {kanji:'水',hira:'みず',kata:'ミズ',romaji:'mizu',ru:'мидзу́',tr:'вода',def:'прозрачная жидкость, необходимая для жизни'},
-  {kanji:'笑顔',hira:'えがお',kata:'エガオ',romaji:'egao',ru:'эга́о',tr:'улыбка',def:'радостное выражение лица'},
-  {kanji:'勇気',hira:'ゆうき',kata:'ユウキ',romaji:'yuuki',ru:'ю́ки',tr:'смелость',def:'готовность не отступать перед трудностями'},
-  {kanji:'希望',hira:'きぼう',kata:'キボウ',romaji:'kibou',ru:'кибо́',tr:'надежда',def:'ожидание чего-то хорошего'},
-  {kanji:'学校',hira:'がっこう',kata:'ガッコウ',romaji:'gakkou',ru:'гакко́',tr:'школа',def:'место, где учатся дети'}
-];
-const DAILY_WORDS_TT=[
-  {w:'рәхмәт',ru:'рахмэ́т',tr:'спасибо',def:'слово благодарности'},
-  {w:'дус',ru:'дус',tr:'друг',def:'близкий человек, с которым дружат'},
-  {w:'күк',ru:'кук',tr:'небо',def:'пространство над землёй'},
-  {w:'чәчәк',ru:'чәчә́к',tr:'цветок',def:'цветущая часть растения'},
-  {w:'гаилә',ru:'гаилә́',tr:'семья',def:'родные люди, живущие вместе или связанные родством'},
-  {w:'диңгез',ru:'диңге́з',tr:'море',def:'большой водоём с солёной водой'},
-  {w:'йолдыз',ru:'йолды́з',tr:'звезда',def:'светящаяся точка на ночном небе'},
-  {w:'китап',ru:'кита́п',tr:'книга',def:'печатное издание для чтения'},
-  {w:'су',ru:'су',tr:'вода',def:'жидкость, необходимая для жизни'},
-  {w:'мәче',ru:'мәче́',tr:'кошка',def:'домашнее животное'},
-  {w:'эт',ru:'эт',tr:'собака',def:'домашнее животное, друг человека'},
-  {w:'елмаю',ru:'елмаю́',tr:'улыбка',def:'радостное выражение лица'},
-  {w:'өмет',ru:'өме́т',tr:'надежда',def:'ожидание чего-то хорошего'},
-  {w:'тынычлык',ru:'тынычлы́к',tr:'мир, спокойствие',def:'состояние без ссор и тревоги'},
-  {w:'белем',ru:'беле́м',tr:'знание',def:'то, что человек узнал и понял'}
-];
-const DAILY_WORDS_RU=[
-  {w:'любозна́тельность',def:'стремление узнавать новое, интерес к знаниям.'},
-  {w:'взаимовы́ручка',def:'помощь друг другу в трудной ситуации.'},
-  {w:'насто́йчивость',def:'умение не сдаваться и идти к цели.'},
-  {w:'воображе́ние',def:'способность мысленно представлять образы и идеи.'},
-  {w:'доброжела́тельность',def:'дружелюбное, доброе отношение к людям.'},
-  {w:'аккура́тность',def:'умение делать всё тщательно и опрятно.'},
-  {w:'отве́тственность',def:'готовность отвечать за свои поступки и дела.'},
-  {w:'гармо́ния',def:'согласие, стройность и спокойное равновесие.'},
-  {w:'вдохнове́ние',def:'подъём душевных сил, желание творить.'},
-  {w:'откры́тие',def:'то, что было найдено или узнано впервые.'},
-  {w:'сотру́дничество',def:'совместная работа для общей цели.'},
-  {w:'че́стность',def:'умение говорить правду и поступать справедливо.'},
-  {w:'терпе́ние',def:'умение спокойно ждать или переносить трудности.'},
-  {w:'уваже́ние',def:'признание достоинств и чувств другого человека.'},
-  {w:'благода́рность',def:'чувство признательности за добро.'}
-];
 const DAILY_FACTS=[
   'Осьминог имеет три сердца и голубую кровь.',
   'Пчёлы умеют распознавать человеческие лица и сообщают о еде танцем.',
@@ -4617,7 +4544,7 @@ function activeAvatarEffect(uid){
   if(s && s.until && s.until>Date.now()) return s;
   return null;
 }
-function activeSnowball(uid){ return activeAvatarEffect(uid); } // совместимость
+ // совместимость
 function isNewYearPeriod(d){
   d=d||new Date();
   const m=d.getMonth()+1, day=d.getDate();
@@ -5659,11 +5586,6 @@ function whenAgo(ts){
   const m=Math.floor(d/60000);return m<1?'только что':(m<60?m+' мин назад':'час назад');
 }
 // Периодическая проверка: раз в 10 минут плюс при смене списка чатов
-function startStaleWatch(){
-  if(staleTimer)clearInterval(staleTimer);
-  checkStaleChats();
-  staleTimer=setInterval(checkStaleChats,10*60*1000);
-}
 function meBanned(f){const b=currentUser.ban||{};return !!b[f]&&!currentUser.isAdmin;}
 
 // ===== ФОТО-ПЛЕЕР (полароид-лайтбокс с листанием) =====
@@ -6824,12 +6746,6 @@ function rockCountOf(uid){
   scan(lastNews);scan(lastUserPosts);
   return Math.max(typeof rec==='number'?rec:0,uniq.size);
 }
-function rockFaceHtml(uid,cls){
-  const i=ALL_USERS[uid]||{};
-  const n=displayNameOf(i)||nameOf(uid,'?');
-  if(i.avatar)return '<img class="avatar '+(cls||'')+'" src="'+i.avatar+'" style="border-color:'+(i.color||'#555')+'" title="'+escA(n)+'">';
-  return '<span class="avatar '+(cls||'')+' r-face-txt" style="background:'+(i.color||'#555')+';color:#fff;border-color:'+(i.color||'#555')+'" title="'+escA(n)+'">'+esc(n[0].toUpperCase())+'</span>';
-}
 // Бейдж «сколько раз рокнул» — справа от аватарки в профиле
 function rockBadgeHtml(uid){
   const n=rockCountOf(uid);
@@ -6956,7 +6872,6 @@ function fxReactionAt(cx,cy,emoji){
   setTimeout(()=>{if(g.parentNode)g.parentNode.removeChild(g);},700);
 }
 // Вызывается сразу после постановки реакции
-function fxAfterSet(el,emoji){try{fxReaction(el,emoji);}catch(e){}}
 // Пять эмоций здесь ломали вайб и закрывали текст, поэтому вернули одну кнопку:
 // нажал — 🤘, нажал ещё раз — снял.
 function rockButtonHtml(reacts,myReact,basePath,id,context){
@@ -6972,32 +6887,6 @@ function rockButtonHtml(reacts,myReact,basePath,id,context){
 }
 // Панель выбора реакции для новостей/постов/комментариев
 let rockPickerEl=null;
-function openRockPicker(btn,basePath,id,context){
-  closeRockPicker();
-  const p=document.createElement('div');
-  p.className='reaction-train show';
-  // position:fixed, а НЕ absolute. Координаты ниже берутся из getBoundingClientRect,
-  // то есть это координаты ВЬЮПОРТА. С absolute (отсчёт от документа) при прокрутке
-  // страницы панель уезжала в левый верхний угол и там залипала.
-  p.style.position='fixed';p.style.zIndex='360';
-  p.innerHTML=reactionsForMe().map(r=>'<button class="r-btn" onclick="event.stopPropagation();rockPick(\''+basePath+'\',\''+id+'\',\''+context+'\',\''+r+'\');closeRockPicker()">'+r+'</button>').join('');
-  document.body.appendChild(p);
-  const b=btn.getBoundingClientRect();
-  const vw=window.innerWidth||document.documentElement.clientWidth;
-  const vh=window.innerHeight||document.documentElement.clientHeight;
-  const w=p.offsetWidth,h=p.offsetHeight;
-  // Держим панель целиком на экране: раньше при нехватке места сверху
-  // top просто обрезался до 8 и панель прилипала к верхнему краю.
-  let left=Math.max(8,Math.min(b.left-20,vw-w-8));
-  let top=b.top-h-8;
-  if(top<8)top=Math.min(b.bottom+8,vh-h-8);          // сверху нет места — открываем снизу
-  if(top<8)top=8;
-  if(left+w>vw-8)left=Math.max(8,vw-w-8);
-  p.style.left=Math.round(left)+'px';
-  p.style.top=Math.round(top)+'px';
-  rockPickerEl=p;
-  setTimeout(()=>document.addEventListener('click',closeRockPicker,{once:true}),0);
-}
 function closeRockPicker(){if(rockPickerEl&&rockPickerEl.parentNode)rockPickerEl.parentNode.removeChild(rockPickerEl);rockPickerEl=null;}
 function bumpRockCount(){
   // Счётчик храним в записи самого человека: пересчёт по загруженным данным
@@ -7025,21 +6914,6 @@ function rockPick(basePath,id,context,emoji){
   else if(context==='post'&&lastUserPosts&&lastUserPosts[id]&&lastUserPosts[id].authorUid)notifyUser(lastUserPosts[id].authorUid,'react','Реакция на пост',emoji+' '+displayNameOf(currentUser)+' оценил(а) твой пост',{postId:id});}
 function rockRemove(basePath,id){db.ref(basePath+'/'+id+'/reactions/'+currentUser.uid).remove(); db.ref(basePath+'/'+id+'/rockTs/'+currentUser.uid).remove().catch(()=>{});}
 // Кто поставил — для новостей/постов
-function showWhoReactedNews(basePath,id){
-  const src=basePath.indexOf('news')===0?lastNews:(lastUserPosts||{})[id];
-  const reacts=(src&&src.reactions)||{};
-  const rows=Object.keys(reacts).map(u=>({u:u,e:reacts[u],i:ALL_USERS[u]||{}}));
-  if(!rows.length){toast('Реакций нет');return;}
-  const ov=document.getElementById('fwdSrcMenu');
-  ov.innerHTML='<div class="mini-card" style="max-width:300px;text-align:left">'+
-    '<div class="card-title" style="text-align:center">Кто оценил</div>'+
-    rows.map(r=>'<div class="user-item" style="padding:7px 4px;cursor:pointer" onclick="closeFwdSrcMenu();openUserProfile(\''+r.u+'\')">'+
-      avatarHtml(r.i,'sm',r.i.name)+'<div class="user-info"><div class="user-name">'+esc(displayNameOf(r.i)||nameOf(r.u))+
-      (r.u===currentUser.uid?' <span style="color:var(--text3)">(ты)</span>':'')+'</div></div>'+
-      '<span style="font-size:19px">'+esc(r.e)+'</span></div>').join('')+
-    '<button class="btn btn-outline" style="margin-top:6px;width:100%" onclick="closeFwdSrcMenu()">Закрыть</button></div>';
-  ov.classList.add('active');
-}
 // Обновляет только сами кнопки реакций — колонка/лента остаются нетронутыми,
 // поэтому страница не «дёргается» при постановке реакции.
 function patchRockButtons(){
@@ -7141,31 +7015,10 @@ function rockFlash(button){
   button.classList.add('flash');
   setTimeout(()=>{button.classList.remove('flash');},2400);
 }
-function toggleRock(basePath,id,context){
-  const ref=db.ref(basePath+'/'+id+'/reactions/'+currentUser.uid);
-  const tsRef=db.ref(basePath+'/'+id+'/rockTs/'+currentUser.uid);
-  ref.once('value').then(s=>{
-    if(s.val()==='🤘'){ ref.remove(); tsRef.remove().catch(()=>{}); return; }
-    // ловим кнопку до перерисовки — всполох успеет показаться
-    const btn=(typeof event!=='undefined'&&event&&event.target)?event.target.closest('.rock-btn'):null;
-    rockFlash(btn);
-    const had=!!s.val();
-    ref.set('🤘');
-    if(!had) tsRef.set(Date.now()).catch(()=>{});
-    else tsRef.once('value').then(ts=>{ if(!ts.exists()) tsRef.set(Date.now()).catch(()=>{}); }).catch(()=>{});
-  });
-  if(context==='news'&&lastNews&&lastNews[id]&&lastNews[id].authorUid)notifyUser(lastNews[id].authorUid,'react','Реакция на новость','🤘 '+displayNameOf(currentUser)+' рокнул(а) твою новость',{newsId:id});
-  else if(context==='post'&&lastUserPosts&&lastUserPosts[id]&&lastUserPosts[id].authorUid)notifyUser(lastUserPosts[id].authorUid,'react','Реакция на пост','🤘 '+displayNameOf(currentUser)+' рокнул(а) твой пост',{postId:id});
-}
 function reactionBadgesHtml(reacts,myReact,basePath,id,context,showWho){
   // Отдельных бейджей больше нет: реакция показывается НА КНОПКЕ выбора.
   // Здесь остаётся только всплывающая панель (train), которая открывается по клику.
   return '<div class="reaction-train" id="train_'+context+'_'+id+'" data-msg="'+esc(String(id))+'">'+reactionsForMe().map(r=>'<button class="r-btn'+(myReact===r?' active':'')+'" title="'+(myReact===r?'убрать свою реакцию':'поставить реакцию')+'" onclick="event.stopPropagation();setMsgReaction(\''+basePath+'\',\''+id+'\',\''+context+'\',\''+r+'\')">'+r+'</button>').join('')+'</div>';
-}
-function reactFaceHtml(uid){
-  const i=ALL_USERS[uid],n=nameOf(uid),ch=(n||'?')[0].toUpperCase();
-  if(i&&i.avatar)return '<img class="r-face" src="'+i.avatar+'" title="'+escA(n)+'">';
-  return '<span class="r-face r-face-txt" style="background:'+(i&&i.color||'#555')+';color:#fff" title="'+escA(n)+'">'+esc(ch)+'</span>';
 }
 // Анимация реакций, которых человек не видел. Зашёл в чат — а реакции
 // проигрались, как будто он всё это время был в переписке.
@@ -7260,10 +7113,6 @@ function setMsgReaction(basePath,id,context,emoji){
       }catch(e){}
     }
   });
-}
-function msgReactionsHtml(m,key){
-  const reacts=m.reactions||{};
-  return reactionBadgesHtml(reacts,reacts[currentUser.uid],'messages/'+currentChatId,key,'msg',currentIsGroup);
 }
 function highlightMsg(key,ev,opts){
   // Тап по сообщению: показываем действия (ответ/переслать/удалить), но НЕ
@@ -9405,7 +9254,7 @@ function throwHolidayGift(targetUid, ev){
     sendHolidayDM(targetUid, act);
   }catch(e){ console.warn(e); }
 }
-function throwSnowball(targetUid, ev){ return throwHolidayGift(targetUid, ev); } // совместимость
+ // совместимость
 function initNewYearSnow(){
   try{
     if(!isNewYearPeriod()) return;
@@ -11126,19 +10975,6 @@ function petMood(p){
   return {emoji:'😭', text:'Мне очень плохо'};
 }
 
-function petNeedsText(p){
-  if(p.stage==='egg') return p.waitingHatch ? 'Нажми, чтобы питомец скорее появился' : 'Тотем скоро пробудится';
-  if(p.stage==='dead'||p.stage==='runaway') return 'Нажми, чтобы питомец скорее появился';
-  const needs=[];
-  if(p.hunger<PET_LOW) needs.push('покормить');
-  if(p.fun<PET_LOW) needs.push('поиграть');
-  if(p.toilet<PET_LOW) needs.push('в туалет');
-  if(p.affection<PET_LOW) needs.push('погладить');
-  if(p.discipline<PET_LOW) needs.push('воспитать');
-  if(p.health<PET_LOW) needs.push('вылечить');
-  return needs.length?('Просится: '+needs.join(', ')):'';
-}
-
 // Кэш и подписки на состояние питомцев
 const _petStateCache = {};
 const _petRefs = {};
@@ -11404,9 +11240,6 @@ function renderPetTree(targetUid, petEmoji, opts){
     btn('discipline','✨','pos-r3','Научить добру','discipline')+
   '</div>'+
   '<div class="pet-egg-tree-hint">'+hint+'</div>';
-}
-function renderEggButtons(targetUid, petEmoji){
-  return renderPetTree(targetUid, petEmoji, {egg:true});
 }
 function renderPetRow(targetUid, elId){
   const el=document.getElementById(elId); if(!el||!targetUid){ if(el) el.innerHTML=''; return; }
@@ -11879,25 +11712,6 @@ const DIAG_STEPS=[
   {cls:'diag-off-sticky',what:'липкая колонка профиля (position:sticky)'}
 ];
 let diagIdx=-1;
-function toggleProfileDiag(){
-  const b=document.body;
-  if(diagIdx>=0){                     // снимаем последний шаг
-    const s=DIAG_STEPS[diagIdx];
-    b.classList.remove(s.cls);
-    diagIdx--;
-    const on=DIAG_STEPS.slice(0,diagIdx+1).map(x=>x.what);
-    console.log('[diag] выключено:',s.what,'| сейчас выключено:',on.join(', ')||'ничего');
-    toast('Диагностика: вернули «'+s.what+'»'+(on.length?('. Выключено: '+on.join(', ')):'(всё включено)'),false);
-    syncDiagBtn();
-    return;
-  }
-  diagIdx++;
-  const s=DIAG_STEPS[diagIdx];
-  b.classList.add(s.cls);
-  console.log('[diag] выключено:',s.what,'| всего:',DIAG_STEPS.slice(0,diagIdx+1).map(x=>x.what).join(', '));
-  toast('Диагностика: выключено «'+s.what+'». Прокрути профиль — вуаль пропала? Смотри консоль.',false);
-  syncDiagBtn();
-}
 function syncDiagBtn(){
   const el=document.getElementById('diagBtn');
   if(el) el.style.opacity=diagIdx>=0?'0.55':'1';
@@ -12640,25 +12454,6 @@ function blockedUntilText(b){
   return '⛔ Вход заблокирован до '+fmtFull(b.until)+' (осталось ~'+left+' мин)';
 }
 // ===== ЖУРНАЛ ВХОДОВ (админ видит, откуда и кто логинится) =====
-function logLogin(uid,info,method){
-  try{
-    const entry={uid:uid,name:displayNameOf(info),login:(info&&info.login)||'',method:method,ts:Date.now(),
-      geo:(info&&info.geo)||'',place:'',ip:'',device:(navigator.userAgent||'').slice(0,180)};
-    // IP + город + координаты (таймаут 3.5с — вход не задерживаем)
-    geoInfo().then(g=>{if(g.ip)entry.ip=g.ip;if(g.place)entry.place=g.place;if(g.geo)entry.geo=g.geo;}).catch(()=>{})
-      .then(()=>new Promise(res=>setTimeout(res,3500))).then(()=>{
-      const k=db.ref('sessionLogs').push().key;
-      db.ref('sessionLogs/'+k).set(entry).then(()=>{
-        // оставляем только 3 последних входа на пользователя
-        db.ref('sessionLogs').orderByChild('uid').equalTo(uid).once('value').then(s=>{
-          const rows=[];s.forEach(c=>rows.push({key:c.key,ts:(c.val()&&c.val().ts)||0}));
-          if(rows.length>3){rows.sort((a,b)=>b.ts-a.ts);const up={};rows.slice(3).forEach(r=>up[r.key]=null);
-            if(Object.keys(up).length)db.ref('sessionLogs').update(up);}
-        }).catch(()=>{});
-      }).catch(()=>{});
-    });
-  }catch(e){}
-}
 // Запись входа. Раньше «оставляем только 3 входа на пользователя» делалось
 // запросом orderByChild('uid').equalTo(uid) — он молча падал (нужен индекс и
 // права), catch всё глотал, и в списке копились сотни одинаковых строк.
@@ -12958,18 +12753,9 @@ function setAllowFriendReq(on){
   if(!currentUser) return;
   db.ref('users/'+currentUser.uid+'/allowFriendReq').set(on?true:false).then(()=>toast(on?'🤝 Тебя можно добавить в друзья':'🔒 Заявки в друзья выключены',true));
 }
-function toggleHideFromList(hide){ setAllowSearch(!hide); }
 // Тумблер профиля: checked = виден в списке пользователей
 function setVisibility(visible){ setAllowSearch(!!visible); }
 // Одна кнопка «⋯» вместо пяти в шапке на телефоне: остальные выезжают вниз.
-function toggleHeaderMore(id,btn){
-  const box=document.getElementById(id);if(!box)return;
-  const open=!box.classList.contains('open');
-  closeAllHeaderMore();
-  box.classList.toggle('open',open);
-  if(btn)btn.classList.toggle('active',open);
-  if(open){const b=box.querySelector('.header-btn');if(b)setTimeout(()=>b.focus({preventScroll:true}),60);}
-}
 function closeAllHeaderMore(){
   document.querySelectorAll('.header-more.open').forEach(b=>b.classList.remove('open'));
   document.querySelectorAll('.header-more-btn.active').forEach(b=>b.classList.remove('active'));
@@ -13032,10 +12818,6 @@ function paintVisibilitySwitches(){
 }
 // Пользователь скрыт из списка (по умолчанию — да)
 function isHiddenUser(i){return !i||i.hideFromList===true||i.allowSearch===false;}
-function visibleUsers(){
-  return Object.keys(ALL_USERS).filter(uid=>uid!==currentUser.uid&&ALL_USERS[uid]&&!isHiddenUser(ALL_USERS[uid]));
-}
-
 // ===== ONLINE СТАТУС =====
 // Признак «в сети». Раньше считали только по полю users/uid/online, а оно
 // терялось при резком закрытии вкладки; считали по lastSeen — а он мог
