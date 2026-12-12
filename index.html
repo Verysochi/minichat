@@ -2389,7 +2389,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='12.12.2026 17:17';
+const BUILD='12.12.2026 17:23';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3569,6 +3569,12 @@ function autoNewsScan(){
 function checkDailyBots(){
   if(!currentUser||!currentUser.isAdmin) return;
   const today=_todayDateStr();
+  // Дайджесты: вместо 13 отдельных постов в день складываем мелкие боты
+  // в два — утренний (с 8:00) и вечерний (с 18:00).
+  const _hour=mskNow().getHours();
+  const digAm=[],digPm=[];
+  const digPut=(arr,rich,text)=>{ if(rich) arr.push({rich:rich,text:String(text||'')}); };
+  const digDate=(()=>{const d=mskNow();const M=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];return d.getDate()+' '+M[d.getMonth()];})();
   // Слова дня — одно слово на разных языках
   const WORD_CONCEPTS=[
     {concept:'друг',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Two_young_friends.jpg/640px-Two_young_friends.jpg',
@@ -3695,14 +3701,7 @@ function checkDailyBots(){
       {k:'В жизни',v:'<b style="color:#fef3c7">'+escH(wRu.fact)+'</b>'}
     ])
     +'<div style="margin-top:10px;font-size:13px;color:rgba(255,255,255,.65)"><i>Попробуй использовать это слово сегодня в разговоре!</i> ✨</div>';
-  _pushDailyBot('words-'+today,{
-    text:wordsText,
-    botRichHtml:wordsRich,
-    author:'📚 Слова дня',
-    authorUid:'wordbot',
-    color:'#8b5cf6',
-    wordSlot:'words-'+today
-  });
+  digPut(digAm,wordsRich,wordsText);
 
   // Факт дня
   const fact=_dailyPick(DAILY_FACTS,'fact');
@@ -3713,42 +3712,27 @@ function checkDailyBots(){
     +'<div style="font-size:13px;color:rgba(255,255,255,.55);margin-bottom:8px">🧠 Факт дня</div>'
     +'<div style="font-size:20px;font-weight:800;line-height:1.45;color:#fff">'+escH(fact)+'</div>'
     +'<div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,.55)">Знал(а) об этом? Расскажи друзьям!</div></div>';
-  _pushDailyBot('fact-'+today,{
-    text:'🧠 *Факт дня*\n\n**'+fact+'**\n\n*Знал(а) об этом? Расскажи друзьям!*',
-    botRichHtml:factRich,
-    author:'🧠 Факт дня',
-    authorUid:'factbot',
-    color:'#10b981',
-    factSlot:'fact-'+today
-  });
+  digPut(digAm,factRich,'🧠 Факт дня: '+fact);
 
   // Что посмотреть
   const pick=_dailyPick(DAILY_WATCH,'watch');
   const watchText=[
-    '🎬 *Что посмотреть сегодня*',
+    '🎬 Что посмотреть сегодня',
     '',
-    '*'+pick.type+' · возраст: '+pick.age+'*',
-    '**'+pick.title+'**',
+    pick.type+' · возраст: '+pick.age,
+    pick.title,
     '',
     pick.desc,
     '',
-    '*Почему стоит:* '+pick.why,
-    '',
-    '*Смотри на легальных платформах. Хорошего просмотра!* 🍿'
+    'Почему стоит: '+pick.why
   ].join('\n');
-  const watchPayload={
-    text:watchText,
-    author:'🎬 Что посмотреть',
-    authorUid:'watchbot',
-    color:'#f59e0b',
-    watchSlot:'watch-'+today,
-    watchTitle:pick.title,
-    watchType:pick.type,
-    watchAge:pick.age,
-    watchWhy:pick.why
-  };
-  if(pick.img){ watchPayload.url=pick.img; watchPayload.type='image'; }
-  _pushDailyBot('watch-'+today,watchPayload);
+  const watchRich='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(245,158,11,.16),rgba(249,115,22,.10));border:1px solid rgba(245,158,11,.24)">'
+    +(pick.img?'<img src="'+escH(pick.img)+'" alt="'+escH(pick.title)+'" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block" onerror="this.style.display=\'none\'">':'')
+    +'<div style="font-size:12px;color:#fcd34d;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">🎬 Что посмотреть · '+escH(pick.type)+' · '+escH(pick.age)+'</div>'
+    +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(pick.title)+'</div>'
+    +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);margin-bottom:8px">'+escH(pick.desc)+'</div>'
+    +'<div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px;color:#fde68a">🍿 '+escH(pick.why)+'</div></div>';
+  digPut(digPm,watchRich,watchText);
 
   // Цитата дня
   const q=_dailyPick(DAILY_QUOTES,'quote');
@@ -3758,7 +3742,7 @@ function checkDailyBots(){
     +'<div style="font-size:22px;font-weight:800;line-height:1.4;color:#fff">«'+escH(q.q)+'»</div>'
     +'<div style="margin-top:10px;font-size:14px;color:#c4b5fd;font-weight:700">— '+escH(q.a)+'</div>'
     +'<div style="margin-top:4px;font-size:12px;color:rgba(255,255,255,.5)">'+escH(q.ctx)+'</div></div>';
-  _pushDailyBot('quote-'+today,{text:'💬 Цитата дня\n\n«'+q.q+'»\n— '+q.a,botRichHtml:qRich,author:'💬 Цитата дня',authorUid:'quotebot',color:'#a78bfa',quoteSlot:'quote-'+today});
+  digPut(digAm,qRich,'💬 Цитата дня: «'+q.q+'» — '+q.a);
 
   // Стих дня
   const p=_dailyPick(DAILY_POEMS,'poem');
@@ -3772,7 +3756,7 @@ function checkDailyBots(){
     +'<div style="white-space:pre-line;font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);margin:8px 0">'+escH(pPreview)+(pRest?'\n…':'')+'</div>'
     +(pRest?'<details style="margin:4px 0 8px"><summary style="cursor:pointer;color:#fcd34d;font-weight:700;user-select:none">Читать далее</summary><div style="white-space:pre-line;font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);margin-top:8px">'+escH(pRest)+'</div></details>':'')
     +'<div style="font-size:13px;color:#fcd34d;font-weight:700">— '+escH(p.author)+' <span style="color:rgba(255,255,255,.45);font-weight:500">('+escH(p.years)+')</span></div></div></div>';
-  _pushDailyBot('poem-'+today,{text:'📜 '+p.title+'\n\n'+p.text+'\n\n— '+p.author,botRichHtml:pRich,author:'📜 Стих дня',authorUid:'poembot',color:'#fbbf24',poemSlot:'poem-'+today,url:p.img,type:'image'});
+  digPut(digPm,pRich,'📜 Стих дня: '+p.title+' — '+p.author);
 
   // Анекдот + мем
   const j=_dailyPick(DAILY_JOKES,'joke');
@@ -3784,7 +3768,7 @@ function checkDailyBots(){
     +'<div style="font-size:11px;color:rgba(255,255,255,.45);margin-bottom:6px">МЕМ ДНЯ</div>'
     +'<div style="font-size:34px;text-align:center;margin:6px 0">'+j.e+'</div>'
     +'<div style="font-size:15px;font-weight:700;color:#fff;text-align:center;line-height:1.4">'+escH(j.m)+'</div></div></div>';
-  _pushDailyBot('joke-'+today,{text:'😂 Анекдот дня\n\n'+j.j+'\n\nМем: '+j.m,botRichHtml:jRich,author:'😂 Анекдот дня',authorUid:'jokebot',color:'#fb923c',jokeSlot:'joke-'+today});
+  digPut(digPm,jRich,'😂 Анекдот дня: '+j.j.replace(/\n+/g,' '));
 
   // Игры / Roblox
   const g=_dailyPick(DAILY_GAMES,'game');
@@ -3794,7 +3778,7 @@ function checkDailyBots(){
     +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(g.title)+'</div>'
     +'<div style="font-size:14px;line-height:1.6;color:rgba(255,255,255,.88);margin-bottom:10px">'+escH(g.text)+'</div>'
     +'<div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px;color:#a7f3d0">💡 '+escH(g.tip)+'</div></div>';
-  _pushDailyBot('game-'+today,{text:'🎮 '+g.title+'\n\n'+g.text+'\n\n'+g.tip,botRichHtml:gRich,author:'🎮 Игры и Roblox',authorUid:'gamebot',color:'#22c55e',gameSlot:'game-'+today});
+  digPut(digPm,gRich,'🎮 '+g.title+': '+g.text+' '+g.tip);
 
   // Опрос дня
   const dp=_dailyPick(DAILY_POLLS,'poll');
@@ -3810,7 +3794,7 @@ function checkDailyBots(){
     +'<div style="font-size:13px;color:rgba(255,255,255,.55);margin-bottom:8px">💪 Мотивация дня</div>'
     +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(mot.t)+'</div>'
     +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9)">'+escH(mot.text)+'</div></div>';
-  _pushDailyBot('motivation-'+today,{text:'💪 '+mot.t+'\n\n'+mot.text,botRichHtml:motRich,author:'💪 Мотивация дня',authorUid:'motivationbot',color:'#f59e0b',motivationSlot:'motivation-'+today});
+  digPut(digAm,motRich,'💪 Мотивация дня: '+mot.t+'. '+mot.text);
 
   // Безопасность дня (1 раз в день)
   const saf=_dailyPick(DAILY_SAFETY,'safety');
@@ -3819,7 +3803,7 @@ function checkDailyBots(){
     +'<div style="font-size:13px;color:rgba(255,255,255,.55);margin-bottom:8px">🛡️ Безопасность</div>'
     +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(saf.t)+'</div>'
     +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9)">'+escH(saf.text)+'</div></div>';
-  _pushDailyBot('safety-'+today,{text:'🛡️ '+saf.t+'\n\n'+saf.text,botRichHtml:safRich,author:'🛡️ Безопасность',authorUid:'safetybot',color:'#ef4444',safetySlot:'safety-'+today});
+  digPut(digAm,safRich,'🛡️ Безопасность: '+saf.t+'. '+saf.text);
 
   // Технологии / ПК
   const te=_dailyPick(DAILY_TECH,'tech');
@@ -3828,7 +3812,7 @@ function checkDailyBots(){
     +'<div style="font-size:12px;color:#7dd3fc;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">💻 '+escH(te.tag||'Технологии')+'</div>'
     +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(te.t)+'</div>'
     +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9)">'+escH(te.text)+'</div></div>';
-  _pushDailyBot('tech-'+today,{text:'💻 '+te.t+'\n\n'+te.text,botRichHtml:teRich,author:'💻 Технологии',authorUid:'techbot',color:'#38bdf8',techSlot:'tech-'+today});
+  // Тематический блок (технологии / наука / навыки) — по одному в день, чередуем
 
   // Наука и математика
   const sc=_dailyPick(DAILY_SCIENCE,'science');
@@ -3837,7 +3821,7 @@ function checkDailyBots(){
     +'<div style="font-size:12px;color:#c4b5fd;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">🔬 '+escH(sc.tag||'Наука')+'</div>'
     +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(sc.t)+'</div>'
     +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);white-space:pre-line">'+escH(sc.text)+'</div></div>';
-  _pushDailyBot('science-'+today,{text:'🔬 '+sc.t+'\n\n'+sc.text,botRichHtml:scRich,author:'🔬 Наука и математика',authorUid:'sciencebot',color:'#a78bfa',scienceSlot:'science-'+today});
+  // (блок науки уходит в вечерний дайджест ниже)
 
   // Профессии и навыки
   const sk=_dailyPick(DAILY_SKILLS,'skill');
@@ -3850,7 +3834,36 @@ function checkDailyBots(){
     +'<div style="font-size:12px;color:#fdba74;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">🛠️ '+escH(sk.tag||'Навык')+'</div>'
     +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+escH(sk.t)+'</div>'
     +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);white-space:pre-line">'+escH(sk.text)+'</div></div>';
-  _pushDailyBot('skill-'+today,{text:'🛠️ '+sk.t+'\n\n'+sk.text,botRichHtml:skRich,author:'🛠️ Профессии и навыки',authorUid:'skillbot',color:'#f97316',skillSlot:'skill-'+today});
+  const _trio=[
+    {rich:teRich,text:'💻 '+te.t+'. '+te.text},
+    {rich:scRich,text:'🔬 '+sc.t+'. '+sc.text},
+    {rich:skRich,text:'🛠️ '+sk.t+'. '+sk.text}
+  ];
+  let _dh=0; for(let _i=0;_i<today.length;_i++) _dh=(_dh*31+today.charCodeAt(_i))|0;
+  const _trioPick=_trio[Math.abs(_dh)%3];
+  digPut(digPm,_trioPick.rich,_trioPick.text);
+
+  // ===== Публикация дайджестов (2 поста вместо 13) =====
+  const digHtml=(kind,title,sub,parts)=>
+    '<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,'+(kind==='am'?'rgba(245,158,11,.16),rgba(236,72,153,.10)':'rgba(99,102,241,.16),rgba(139,92,246,.10)')+');border:1px solid '+(kind==='am'?'rgba(245,158,11,.26)':'rgba(99,102,241,.26)')+';margin-bottom:12px">'
+    +'<div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:'+(kind==='am'?'#fcd34d':'#c4b5fd')+'">'+title+'</div>'
+    +'<div style="font-size:24px;font-weight:900;color:#fff;margin-top:4px">'+digDate+'</div>'
+    +'<div style="font-size:13px;color:rgba(255,255,255,.6);margin-top:4px">'+sub+'</div></div>'
+    +parts.map(s=>s.rich).join('<div style="height:12px"></div>');
+  if(_hour>=8 && digAm.length){
+    _pushDailyBot('dam-'+today,{
+      text:'☀️ Утренний дайджест · '+digDate+'\n\n'+digAm.map(s=>s.text).filter(Boolean).join('\n\n— — —\n\n'),
+      botRichHtml:digHtml('am','☀️ Утренний дайджест','Слово, факт, цитата и немного вдохновения на день',digAm),
+      author:'☀️ Утренний дайджест',authorUid:'digestbot',color:'#f59e0b',digestSlot:'dam-'+today
+    });
+  }
+  if(_hour>=18 && digPm.length){
+    _pushDailyBot('dpn-'+today,{
+      text:'🌙 Вечерний дайджест · '+digDate+'\n\n'+digPm.map(s=>s.text).filter(Boolean).join('\n\n— — —\n\n'),
+      botRichHtml:digHtml('pm','🌙 Вечерний дайджест','Что посмотреть, стих, анекдот и игры',digPm),
+      author:'🌙 Вечерний дайджест',authorUid:'digestbot',color:'#818cf8',digestSlot:'dpn-'+today
+    });
+  }
 
   // Свежие новости из интернета — постятся один раз (слот с датой новости)
   FRESH_NEWS.forEach(nw=>{
@@ -10163,7 +10176,7 @@ function renderNews(){
       titleHtml+
       pollBlock+
       (()=>{
-        const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot','quotebot','poembot','jokebot','gamebot','pollbot','motivationbot','safetybot','techbot','sciencebot','skillbot'].includes(n.authorUid);
+        const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot','quotebot','poembot','jokebot','gamebot','pollbot','motivationbot','safetybot','techbot','sciencebot','skillbot','digestbot'].includes(n.authorUid);
         if(trustedBot && n.botRichHtml){
           let rh=n.botRichHtml;
           // Пост про обжим RJ-45: добавляем схему распиновки T568B, если её ещё нет
