@@ -2077,6 +2077,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="header-btn" id="callVideoBtn" style="display:none" onclick="startCall(currentOtherUid,'video')"><span class="hicon">📹</span></button>
     <button class="header-btn" id="giBtn" onclick="showScreen('groupInfoScreen')" style="display:none"><span class="hicon">ℹ️</span></button>
     <button class="header-btn" id="delChatBtn" onclick="deleteChat()" style="display:none;background:var(--red)"><span class="hicon">🗑</span></button>
+    <button class="header-btn" onclick="openMsgSearch()" title="Поиск по сообщениям"><span class="hicon">🔍</span></button>
     <button class="header-btn" onclick="openNotifDropdown()"><span class="hicon">🔔</span><span class="mini-badge js-notif-badge"></span></button>
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
     <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
@@ -2263,6 +2264,14 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="btn btn-outline" style="margin-top:6px" onclick="closeLinkAdd()">Отмена</button>
   </div>
 </div>
+<div class="mini-overlay" id="msgSearchOverlay" onclick="if(event.target===this)closeMsgSearch()">
+  <div class="mini-card" style="max-width:560px;text-align:left">
+    <div class="card-title" style="text-align:center">🔍 Поиск по сообщениям</div>
+    <div class="input-group" style="margin:8px 0"><input type="text" id="msgSearchInput" placeholder="Слово или фраза…" autocomplete="off" oninput="runMsgSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();runMsgSearch();}" style="width:100%"></div>
+    <div id="msgSearchResults" style="max-height:52vh;overflow-y:auto"></div>
+    <button class="btn btn-outline" style="margin-top:8px;width:100%" onclick="closeMsgSearch()">Закрыть</button>
+  </div>
+</div>
 <div class="mini-overlay" id="msgEditOverlay" onclick="if(event.target===this)closeMsgEdit()">
   <div class="mini-card" style="max-width:520px;text-align:left">
     <div class="card-title" style="text-align:center">✏️ Изменить сообщение</div>
@@ -2400,7 +2409,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='12.12.2026 17:28';
+const BUILD='12.12.2026 17:35';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2890,6 +2899,8 @@ function mcOverlayOpen(){
     if(va&&va.style.display==='block'){ try{closeVpActions();}catch(e){} return true; }
     const mev=document.getElementById('msgEditOverlay');
     if(mev&&mev.classList.contains('active')){ try{closeMsgEdit();}catch(e){} return true; }
+    const msv=document.getElementById('msgSearchOverlay');
+    if(msv&&msv.classList.contains('active')){ try{closeMsgSearch();}catch(e){} return true; }
     if(document.querySelector('.mini-overlay.active, .ae-overlay.active')) return true;
     const pcm=document.getElementById('pollCreatorModal'); if(pcm&&vis(pcm)) return true;
     if(typeof mentionState!=='undefined'&&mentionState) return true;
@@ -6295,6 +6306,32 @@ function dmGuard(){
   if(meBanned('noChat')){toast('🤐 Писать запрещено');return false;}
   if(currentIsGroup){const g=groupOf(currentChatId);if(g&&g.muted&&g.muted[currentUser.uid]&&!currentUser.isAdmin){toast('🔇 Ты в мьюте');return false;}return true;}
   const c=canDM(currentOtherUid);if(c!==true){toast(c);return false;}return true;}
+// Подписка на сообщения чата. Выделили из openChat, чтобы окно можно было
+// расширить (поиск по истории) и переподписаться без повторного открытия чата.
+let msgLimit=80, _msgCatchup=false;
+function _subMessages(chatId){
+  if(msgRef)msgRef.off();
+  msgRef=db.ref('messages/'+chatId).orderByChild('ts').limitToLast(msgLimit);
+  msgRef.on('child_added',sn=>{const m=sn.val(),k=sn.key;
+    // Догрузка старых сообщений (поиск): только рисуем, без побочных эффектов —
+    // без отметок прочтения, уведомлений и автопрокрутки вниз.
+    if(_msgCatchup){MSGS[k]=m;if(!document.querySelector('.msg[data-key="'+k+'"]'))appendMessage(m,k);maybeLoad(m);return;}
+    MSGS[k]=m;appendMessage(m,k);
+    maybeLoad(m);
+    if(m.sender!==currentUser.uid&&!currentIncognito){
+      const viewing=document.getElementById('chatScreen').classList.contains('active')&&currentChatId===chatId;
+      if(viewing&&!currentIsGroup)db.ref('messages/'+chatId+'/'+k).update({deliv:true,read:true});
+      else if(!currentIsGroup)db.ref('messages/'+chatId+'/'+k).update({deliv:true});
+      if(viewing&&currentIsGroup)db.ref('groups/'+chatId+'/unread/'+currentUser.uid).set(0);
+      if(!viewing&&Date.now()-m.ts<4000)notifyIncoming(m,chatId);}
+    if(m.type==='text'&&m.text&&m.sender!==currentUser.uid)tryTranslate(k,m.text);
+    // подтягиваем ленту вниз только если человек и так смотрит вниз (или это его сообщение) —
+    // иначе чтение истории дёргалось вниз при каждом новом сообщении
+    const c=document.getElementById('messagesContainer');
+    setTimeout(()=>{if(!c)return;if(m.sender===currentUser.uid||nearMessagesBottom(c))c.scrollTop=c.scrollHeight;},30);
+  });
+  msgRef.on('child_changed',sn=>{const key=sn.key;const old=(MSGS[key]&&MSGS[key].reactions)||{};const nv=sn.val()||{};const nre=nv.reactions||{};MSGS[key]=nv;updateMsgEl(key,nv,{oldReactions:old,newReactions:nre});});
+}
 function openChat(chatId,otherUid,spy){
   currentChatId=chatId;currentOtherUid=otherUid;currentIsGroup=isGid(chatId);
   currentIncognito=!!spy||(currentIsGroup&&!isMember(chatId)&&!!currentUser.isAdmin);
@@ -6322,22 +6359,8 @@ function openChat(chatId,otherUid,spy){
     ref.once('value').then(sn=>{const n=nameOf(otherUid);
       if(!sn.val())ref.set({otherUid,otherName:n,lastMsg:'',lastTs:Date.now(),unread:0});else ref.update({otherUid,otherName:n});});
     markRead(chatId);}
-  msgRef=db.ref('messages/'+chatId).orderByChild('ts').limitToLast(80);
-  msgRef.on('child_added',sn=>{const m=sn.val(),k=sn.key;MSGS[k]=m;appendMessage(m,k);
-    maybeLoad(m);
-    if(m.sender!==currentUser.uid&&!currentIncognito){
-      const viewing=document.getElementById('chatScreen').classList.contains('active')&&currentChatId===chatId;
-      if(viewing&&!currentIsGroup)db.ref('messages/'+chatId+'/'+k).update({deliv:true,read:true});
-      else if(!currentIsGroup)db.ref('messages/'+chatId+'/'+k).update({deliv:true});
-      if(viewing&&currentIsGroup)db.ref('groups/'+chatId+'/unread/'+currentUser.uid).set(0);
-      if(!viewing&&Date.now()-m.ts<4000)notifyIncoming(m,chatId);}
-    if(m.type==='text'&&m.text&&m.sender!==currentUser.uid)tryTranslate(k,m.text);
-    // подтягиваем ленту вниз только если человек и так смотрит вниз (или это его сообщение) —
-    // иначе чтение истории дёргалось вниз при каждом новом сообщении
-    const c=document.getElementById('messagesContainer');
-    setTimeout(()=>{if(!c)return;if(m.sender===currentUser.uid||nearMessagesBottom(c))c.scrollTop=c.scrollHeight;},30);
-  });
-  msgRef.on('child_changed',sn=>{const key=sn.key;const old=(MSGS[key]&&MSGS[key].reactions)||{};const nv=sn.val()||{};const nre=nv.reactions||{};MSGS[key]=nv;updateMsgEl(key,nv,{oldReactions:old,newReactions:nre});});
+  msgLimit=80;   // при каждом открытии чата начинаем с обычного окна в 80 сообщений
+  _subMessages(chatId);
   if(!currentIsGroup&&!currentIncognito){typRef=db.ref('typing/'+chatId+'/'+otherUid);typRef.on('value',sn=>{const v=sn.val();document.getElementById('typingIndicator').textContent=(v&&v.ts&&(Date.now()-v.ts<3000))?'печатает...':'';});}
   setTimeout(()=>{const c=document.getElementById('messagesContainer');if(c)c.scrollTop=c.scrollHeight;},120);
   scheduleChatBottom();
@@ -7899,6 +7922,83 @@ function replyQuoteHtml(m){
   if(!txt)return '';
   return '<div class="reply-quote" onclick="event.stopPropagation();jumpToMessage(\''+escA(m.replyTo)+'\')">'+
     '<div class="rq-name">'+esc(s.name||'Сообщение')+'</div><div class="rq-text">'+esc(txt)+'</div></div>';
+}
+// ===== ПОИСК ПО СООБЩЕНИЯМ ЧАТА =====
+// Индекс чата кэшируется: один раз выгрузили всю историю, дальше ищем локально.
+let _msCache={};
+function openMsgSearch(){
+  if(!currentChatId){toast('Сначала открой чат',true);return;}
+  const ov=document.getElementById('msgSearchOverlay');if(!ov)return;
+  ov.classList.add('active');
+  const inp=document.getElementById('msgSearchInput');
+  if(inp){inp.value='';setTimeout(()=>{try{inp.focus();}catch(e){}},60);}
+  const cid=currentChatId;
+  if(_msCache[cid]){_msgSearchPaint('');return;}
+  const box=document.getElementById('msgSearchResults');
+  if(box)box.innerHTML='<div style="color:var(--text3);font-size:13px;padding:6px 0">Загружаю историю чата…</div>';
+  db.ref('messages/'+cid).once('value').then(s=>{
+    const idx={};
+    s.forEach(c=>{const m=c.val();if(m)idx[c.key]=m;});
+    _msCache[cid]=idx;
+    if(currentChatId===cid){
+      const i2=document.getElementById('msgSearchInput');
+      _msgSearchPaint(i2?i2.value:'');
+    }
+  }).catch(()=>{
+    if(currentChatId===cid&&box)box.innerHTML='<div style="color:var(--text3);font-size:13px">Не удалось загрузить историю — попробуй ещё раз</div>';
+  });
+}
+function runMsgSearch(){_msgSearchPaint((document.getElementById('msgSearchInput')||{}).value||'');}
+function _msgSearchPaint(q){
+  const box=document.getElementById('msgSearchResults');if(!box)return;
+  const idx=_msCache[currentChatId];
+  if(!idx){box.innerHTML='<div style="color:var(--text3);font-size:13px">Загружаю историю чата…</div>';return;}
+  q=String(q||'').trim().toLowerCase();
+  if(q.length<2){box.innerHTML='<div style="color:var(--text3);font-size:13px;padding:6px 0">Введи два или больше символа — найду сообщение в этом чате.</div>';return;}
+  const hits=[];
+  for(const k in idx){
+    const m=idx[k];
+    if(!m||m.deleted)continue;
+    const t=String(m.text||'');
+    if(!t)continue;
+    if(t.toLowerCase().indexOf(q)<0)continue;
+    hits.push({k:k,m:m,t:t});
+  }
+  hits.sort((a,b)=>(b.m.ts||0)-(a.m.ts||0));
+  if(!hits.length){box.innerHTML='<div style="color:var(--text3);font-size:13px;padding:6px 0">Ничего не нашёл 😔</div>';return;}
+  const shown=hits.slice(0,60);
+  box.innerHTML=shown.map(h=>{
+    const i=h.t.toLowerCase().indexOf(q);
+    const from=Math.max(0,i-40);
+    const end=Math.min(h.t.length,i+q.length+80);
+    const snip=(from>0?'…':'')+h.t.slice(from,end).replace(/\s+/g,' ')+(end<h.t.length?'…':'');
+    return '<div style="cursor:pointer;padding:8px 6px;border-radius:10px;border-bottom:1px solid var(--surface2)" onclick="msgSearchGo(\''+escA(h.k)+'\')">'+
+      '<div style="font-size:12px;color:var(--text3);margin-bottom:2px">'+esc(nameOf(h.m.sender,'Кто-то'))+' · '+esc(formatTime(h.m.ts))+'</div>'+
+      '<div style="font-size:13px;color:var(--text2);word-break:break-word;line-height:1.45">'+_msHl(snip,q)+'</div></div>';
+  }).join('')+(hits.length>shown.length?'<div style="color:var(--text3);font-size:12px;padding:8px 6px">…и ещё '+(hits.length-shown.length)+'</div>':'');
+}
+function _msHl(text,q){
+  const i=text.toLowerCase().indexOf(q);
+  if(i<0)return esc(text);
+  return esc(text.slice(0,i))+'<b style="color:var(--primary)">'+esc(text.slice(i,i+q.length))+'</b>'+esc(text.slice(i+q.length));
+}
+function msgSearchGo(key){
+  closeMsgSearch();
+  setTimeout(()=>{
+    if(document.querySelector('.msg[data-key="'+key+'"]')){jumpToMessage(key);return;}
+    // Сообщения старше окна подписки (80 шт.) — расширяем окно и перерисовываем ленту.
+    msgLimit=400;
+    _msgCatchup=true;
+    const c=document.getElementById('messagesContainer');if(c)c.innerHTML='';
+    MSGS={};
+    _subMessages(currentChatId);
+    setTimeout(()=>{_msgCatchup=false;},700);
+    setTimeout(()=>jumpToMessage(key),950);
+  },80);
+}
+function closeMsgSearch(){
+  const ov=document.getElementById('msgSearchOverlay');
+  if(ov)ov.classList.remove('active');
 }
 function jumpToMessage(key){
   const el=document.querySelector('.msg[data-key="'+key+'"]');
