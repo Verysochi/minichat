@@ -558,6 +558,14 @@ img,video,canvas{max-width:100%}
 .msg-edit-btn{width:24px;height:24px;border-radius:50%;background:var(--surface3);border:1px solid var(--surface2);color:var(--text2);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .22s cubic-bezier(.34,1.56,.64,1),filter .2s ease}
 .msg-edit-btn:hover{filter:brightness(1.25)}
 .msg-edited{font-size:10px;opacity:.6;margin-left:3px}
+/* Стикеры в чате: панель над полем ввода и сам стикер в пузыре */
+.sticker-panel{display:none;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;padding:8px;max-height:220px;overflow-y:auto;background:var(--surface2);border-top:1px solid var(--surface3)}
+.sticker-panel.open{display:grid}
+.sticker-cell{background:var(--surface3);border:1px solid transparent;border-radius:10px;padding:4px;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.sticker-cell:hover{background:var(--surface);transform:scale(1.08)}
+.sticker-cell img{width:100%;aspect-ratio:1;display:block;pointer-events:none}
+.sticker-msg img{width:132px;height:132px;object-fit:contain;display:block;cursor:pointer;background:transparent;border:none}
+@media(max-width:600px){.sticker-msg img{width:112px;height:112px}}
 .msg-fwd-btn{width:24px;height:24px;border-radius:50%;background:var(--surface2);border:1px solid var(--surface3);color:var(--text);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .18s ease,transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease,border-color .2s ease,color .2s ease}
 /* Шапка пересланного: откуда (группа/ЛС) + автор + кем переслано */
 .fwd-head{display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:1.35;margin-bottom:6px;padding-left:8px;border-left:3px solid var(--primary)}
@@ -2110,9 +2118,11 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
       <button class="row" onclick="closeAttachMenu();openLinkAdd('chat')">🔗 Добавить ссылку с названием</button>
       <button class="row" onclick="closeAttachMenu();openPollCreator()">📊 Опрос</button>
     </div>
+    <div class="sticker-panel" id="stickerPanel"></div>
     <div class="input-bar" id="chatInputBar">
     <button class="attach-btn" id="recBtn" onclick="toggleRecord('audio')" title="Голосовое сообщение">🎤</button>
     <button class="attach-btn" id="recVideoNoteBtn" onclick="toggleRecord('videonote')" title="Видеокружок">⭕</button>
+    <button class="attach-btn" onclick="toggleStickerPanel()" title="Стикеры">😊</button>
     <button class="more-btn" onclick="toggleAttachMenu()" title="Прикрепить фото, видео или файл">＋</button>
     <textarea id="msgInput" placeholder="Сообщение...   (Ctrl+Enter — новая строка)" rows="1" title="Enter — отправить, Ctrl+Enter — новая строка" oninput="autoResize(this);sendTyping();onMentionInput(this)"></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
@@ -2409,7 +2419,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='12.12.2026 17:35';
+const BUILD='12.12.2026 17:40';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2686,7 +2696,7 @@ async function boot(){
   document.addEventListener('click',e=>{
     if(!e.target.closest('.header-more')&&!e.target.closest('.header-more-btn'))closeAllHeaderMore();
     if(!e.target.closest('#chatActions')&&!e.target.closest('#chatMoreBtn'))closeChatActions();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAllHeaderMore();closeChatActions();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAllHeaderMore();closeChatActions();const sp=document.getElementById('stickerPanel');if(sp)sp.classList.remove('open');}});
   // Один обработчик на всю ленту: тап по подписи «От …» в пересланном сообщении
   document.addEventListener('click',e=>{
     // Кнопка «Перейти в чат» внутри пересланного сообщения
@@ -6741,6 +6751,42 @@ function sendMessage(){
   };
   if(!currentIsGroup&&currentOtherUid)checkBlocksAsync(currentOtherUid,r=>{if(r===true)go();else toast(r);});else go();
 }
+// ===== СТИКЕРЫ В ЧАТЕ =====
+// Переиспользуем SVG-набор из редактора аватарки: стикер уходит сообщением
+// типа image с прямым data-URL (без загрузки в хранилище файлов).
+let _stickerPack=null;
+function _getStickerPack(){ if(!_stickerPack)_stickerPack=aeStickerPack(); return _stickerPack; }
+function toggleStickerPanel(){
+  const p=document.getElementById('stickerPanel');if(!p)return;
+  if(p.classList.contains('open')){p.classList.remove('open');return;}
+  if(!p.dataset.ready){
+    p.innerHTML=_getStickerPack().map((it,i)=>
+      '<button class="sticker-cell" title="'+escA(it.name)+'" onclick="event.stopPropagation();sendStickerByIndex('+i+')"><img src="'+it.src+'" alt="'+escA(it.name)+'" loading="lazy"></button>'
+    ).join('');
+    p.dataset.ready='1';
+  }
+  p.classList.add('open');
+}
+function sendStickerByIndex(i){
+  const it=_getStickerPack()[i];if(!it)return;
+  sendSticker(it.src);
+}
+function sendSticker(src){
+  if(!currentChatId)return;
+  if(!dmGuard())return;
+  const p=document.getElementById('stickerPanel');if(p)p.classList.remove('open');
+  const key=db.ref('messages/'+currentChatId).push().key;
+  const msg={sender:currentUser.uid,ts:Date.now(),type:'image',url:src,extUrl:1,sticker:1};
+  if(replyingTo){msg.replyTo=replyingTo.key;msg.replySnap={name:replyingTo.name,text:replyingTo.text,type:replyingTo.type};cancelReply();}
+  commitMessage(currentChatId,key,msg,'😊 Стикер');
+}
+// Клик мимо панели — закрывает её (обработчик всплывает после onclick кнопки)
+document.addEventListener('click',e=>{
+  const p=document.getElementById('stickerPanel');
+  if(!p||!p.classList.contains('open'))return;
+  if(e.target&&e.target.closest&&(e.target.closest('#stickerPanel')||e.target.closest('[title="Стикеры"]')))return;
+  p.classList.remove('open');
+});
 function deleteMessage(key){
   const m=MSGS[key];if(!m)return;
   if(m.sender!==currentUser.uid&&!currentUser.isAdmin){toast('Можно удалять только свои сообщения');return;}
@@ -7313,6 +7359,11 @@ function bubbleInner(m,key,senderInside){
       c+='<div style="font-size:40px;text-align:center;padding:12px">'+fileIconLarge(m.name)+'</div>';
       c+=fileLineHtml(m,loaded?'saveFile':'downloadFile',key);
     }
+  }
+  // Стикер — крупная SVG-картинка без рамки-полароида и кнопок «Открыть»
+  else if(m.sticker&&m.url){
+    c+='<div class="sticker-msg"><img src="'+escA(m.url)+'" alt="Стикер" loading="lazy" onclick="event.stopPropagation();openLightbox(this.src)"></div>';
+    if(m.text)c+='<div style="margin-top:6px">'+mentionHtml(m.text)+'</div>';
   }
   // Внешнее медиа/ссылка (без загрузки в хранилище)
   else if(m.extUrl || (m.url && (m.type==='link'||m.type==='embed'||m.type==='image'||m.type==='video'))){
