@@ -558,6 +558,8 @@ img,video,canvas{max-width:100%}
 .msg-edit-btn{width:24px;height:24px;border-radius:50%;background:var(--surface3);border:1px solid var(--surface2);color:var(--text2);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .22s cubic-bezier(.34,1.56,.64,1),filter .2s ease}
 .msg-edit-btn:hover{filter:brightness(1.25)}
 .msg-edited{font-size:10px;opacity:.6;margin-left:3px}
+.msg-report-btn{width:24px;height:24px;border-radius:50%;background:var(--surface3);border:1px solid var(--surface2);color:#fbbf24;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .22s cubic-bezier(.34,1.56,.64,1),filter .2s ease}
+.msg-report-btn:hover{filter:brightness(1.25)}
 /* Стикеры в чате: панель над полем ввода и сам стикер в пузыре */
 .sticker-panel{display:none;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;padding:8px;max-height:220px;overflow-y:auto;background:var(--surface2);border-top:1px solid var(--surface3)}
 .sticker-panel.open{display:grid}
@@ -1314,7 +1316,7 @@ img,video,canvas{max-width:100%}
 @media (prefers-reduced-motion:reduce){.header-btn,.msg-react-btn,.msg-fwd-btn,.msg-del-btn,.seg-btn,.btn,.comment-btn,.share-goto{transition:none!important}}
 @media (hover:none) and (pointer:coarse){
   .msg-actions{gap:6px;margin-top:5px}
-  .msg-react-btn,.msg-reply-btn,.msg-fwd-btn,.msg-del-btn,.msg-edit-btn{width:34px;height:34px;min-width:34px;font-size:16px;border-radius:50%}
+  .msg-react-btn,.msg-reply-btn,.msg-fwd-btn,.msg-del-btn,.msg-edit-btn,.msg-report-btn{width:34px;height:34px;min-width:34px;font-size:16px;border-radius:50%}
   .msg-react-btn{font-size:18px}
 }
 /* ===== Карточка «поделились» в чате: маленькое превью + переход к источнику ===== */
@@ -2200,6 +2202,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
       <h3>🔑 Запросы сброса пароля</h3><div id="passResetList" class="admin-card"></div>
       <h3>📬 Предложенные новости</h3><div id="proposeList" class="admin-card"></div>
       <h3>🗑 Логи удалений (только админ)</h3><div id="deleteLogList" class="admin-card"></div>
+      <h3>⚠️ Жалобы пользователей</h3><div id="reportList" class="admin-card"></div>
       <h3>📨 Массовая рассылка</h3>
       <div class="admin-card"><div class="input-group" style="margin:0"><textarea id="broadcastInput" rows="3" placeholder="Текст"></textarea></div>
         <button class="btn btn-primary" onclick="sendBroadcast()">📨 Разослать всем</button></div>
@@ -2419,17 +2422,17 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='12.12.2026 17:40';
+const BUILD='12.12.2026 18:04';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
 const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 let currentUser=null,ALL_USERS={},ALL_GROUPS={},lastNews=null,lastPending=null,lastNotifs=null,lastChatData=null,lastGroupJoinReq=null,watchGroupJoinReqs=null;
-let lastFriends=null,lastFriendReq=null,lastGroupInv=null,lastBlocks=null,lastRels=null,lastRelReqs=null,lastUserPosts=null,lastPassResets=null,lastProposals=null,lastDeleteLogs=null,lastSessionLogs=null,lastLoginAttempts=null;
+let lastFriends=null,lastFriendReq=null,lastGroupInv=null,lastBlocks=null,lastRels=null,lastRelReqs=null,lastUserPosts=null,lastPassResets=null,lastProposals=null,lastDeleteLogs=null,lastSessionLogs=null,lastLoginAttempts=null,lastReports=null;
 let sessionsView='admin';   // какая колонка сессий открыта на телефоне
 let currentChatId=null,currentOtherUid=null,currentIsGroup=false,currentIncognito=false,viewProfileUid=null,profileReturn='friendsScreen',miniUid=null,chatTab='dm',newsSortDesc=true;
-let msgRef=null,typRef=null,usersLRef=null,chatLRef=null,groupsLRef=null,newsLRef=null,pendLRef=null,notifLRef=null,frLRef=null,frqLRef=null,ginLRef=null,blkLRef=null,postsLRef=null,incomingRef=null,prLRef=null,propLRef=null,delLogRef=null,sessLogRef=null,attLogRef=null,relLRef=null,relqLRef=null,snowLRef=null;
+let msgRef=null,typRef=null,usersLRef=null,chatLRef=null,groupsLRef=null,newsLRef=null,pendLRef=null,notifLRef=null,frLRef=null,frqLRef=null,ginLRef=null,blkLRef=null,postsLRef=null,incomingRef=null,prLRef=null,propLRef=null,delLogRef=null,sessLogRef=null,attLogRef=null,relLRef=null,relqLRef=null,snowLRef=null,repLRef=null;
 let typingTimeout=null,isTyping=false,hbTimer=null,weatherTimer=null,sessionTimer=null,appUpdateTimer=null;
 let mediaRecorder=null,audioChunks=[],isRecording=false,recPaused=false,recTimer=null,recStart=0,recElapsed=0,recPausedAt=0,recordedDataUrl=null,recordedType=null,recordedSending=false,recAutoSend=false,recStream=null,recMode='audio',recSegs=[],recBadList=null,recLastWant='',recGen=0,recFailStreak=0,currentScreenId=null,recTranscriptText='';
 // Поколение записи. Пока flushRecorder ждёт последний кусок, запись могут
@@ -4560,6 +4563,7 @@ function startListeners(){
     prLRef=db.ref('passResets');prLRef.on('value',s=>{lastPassResets=s.val();renderPassResets();});
     propLRef=db.ref('newsProposals');propLRef.on('value',s=>{lastProposals=s.val();renderProposals();});
     delLogRef=db.ref('deleteLogs');delLogRef.on('value',s=>{lastDeleteLogs=s.val();renderDeleteLogs();});
+    repLRef=db.ref('reports');repLRef.on('value',s=>{lastReports=s.val();renderReports();});
     sessLogRef=db.ref('sessionLogs');sessLogRef.on('value',s=>{lastSessionLogs=s.val();renderSessionLogs();});
     attLogRef=db.ref('loginAttempts');attLogRef.on('value',s=>{lastLoginAttempts=s.val();renderLoginAttempts();});
   }
@@ -6855,6 +6859,67 @@ function renderDeleteLogs(){
       d.querySelector('.dlg-text').textContent=full;more.remove();};
     b.appendChild(d);});
 }
+// ===== ЖАЛОБЫ (МОДЕРАЦИЯ) =====
+// Жалобу создаёт любой одобренный пользователь (создание-only, правила БД),
+// читать их может только админ. Админ получает уведомление в колокольчик
+// и видит раздел «⚠️ Жалобы» в админ-панели со статусом новая/просмотрена.
+function reportBtnHtml(kind,id,cls){
+  return '<button class="'+(cls||'comment-btn')+'" onclick="event.stopPropagation();reportContent(\''+kind+'\',\''+id+'\')"><span>⚠️</span><span>Пожаловаться</span></button>';
+}
+function reportContent(kind,id){
+  if(!currentUser)return;
+  const r=prompt('Причина жалобы (можно оставить пустым):');
+  if(r===null)return;   // отмена
+  const reason=String(r).trim().slice(0,300);
+  const rec={by:currentUser.uid,byName:displayNameOf(currentUser),kind:kind,ts:Date.now(),status:'new',reason:reason};
+  let where='';
+  if(kind==='msg'){
+    const m=MSGS[id];
+    if(!m){toast('Сообщение не найдено',true);return;}
+    if(m.sender===currentUser.uid){toast('На свои сообщения жаловаться не нужно',true);return;}
+    rec.chatId=currentChatId;rec.msgKey=id;rec.targetUid=m.sender;
+    rec.preview=String(m.text||previewFor(m.type,m.name)||'').slice(0,300);
+    where='сообщение в чате';
+  } else {
+    const src=kind==='news'?lastNews:lastUserPosts;
+    const n=src&&src[id];
+    if(!n){toast('Материал не найден',true);return;}
+    if(n.authorUid===currentUser.uid){toast('На свои материалы жаловаться не нужно',true);return;}
+    rec.targetId=id;rec.targetUid=n.authorUid||'';
+    rec.preview=String(n.text||n.title||'').slice(0,300);
+    where=kind==='news'?'новость':'пост';
+  }
+  db.ref('reports').push(rec).then(()=>{
+    toast('⚠️ Жалоба отправлена — админ посмотрит',true);
+    try{
+      Object.entries(ALL_USERS||{}).forEach(([u,i])=>{
+        if(i&&i.isAdmin&&u!==currentUser.uid)
+          notifyUser(u,'report','⚠️ Жалоба',displayNameOf(currentUser)+' пожаловал(а) на '+where,{});
+      });
+    }catch(e){}
+  }).catch(()=>toast('Не удалось отправить жалобу — попробуй позже',true));
+}
+function renderReports(){
+  const b=document.getElementById('reportList');if(!b||!currentUser||!currentUser.isAdmin)return;
+  if(!lastReports||!Object.keys(lastReports).length){b.innerHTML='<div style="color:var(--text3);font-size:13px">Жалоб не было</div>';return;}
+  const kindName={msg:'💬 сообщение',news:'🌐 новость',post:'📝 пост'};
+  b.innerHTML='';
+  Object.entries(lastReports).sort((x,y)=>(y[1].ts||0)-(x[1].ts||0)).slice(0,60).forEach(([id,r])=>{
+    const d=document.createElement('div');d.className='admin-user';
+    d.innerHTML='<div style="min-width:0;font-size:12px;flex:1">'+
+      '<div><b>'+esc(r.byName||'Кто-то')+'</b> → '+(kindName[r.kind]||'материал')+(r.targetUid?' · на <b>'+esc(nameOf(r.targetUid,'автор'))+'</b>':'')+
+      (r.status==='new'?' <span style="color:var(--red);font-weight:700">• новая</span>':' <span style="color:var(--text3)">• просмотрена</span>')+'</div>'+
+      (r.reason?'<div style="color:var(--text2);font-size:12px;margin-top:3px">Причина: '+esc(r.reason)+'</div>':'')+
+      (r.preview?'<div style="color:var(--text3);font-size:11px;margin-top:2px;white-space:pre-wrap;word-break:break-word">«'+esc(String(r.preview).slice(0,160))+'»</div>':'')+
+      '<div style="color:var(--text3);font-size:11px;margin-top:2px">'+fmtFull(r.ts)+'</div></div>'+
+      (r.status==='new'?'<button class="header-btn" style="font-size:12px;flex:none" title="Отметить просмотренной" onclick="markReportSeen(\''+escA(id)+'\')"><span class="hicon">✅</span></button>':'');
+    b.appendChild(d);
+  });
+}
+function markReportSeen(id){
+  if(!currentUser||!currentUser.isAdmin)return;
+  db.ref('reports/'+id).update({status:'seen',seenAt:Date.now()}).then(()=>toast('✅ Отмечено',true)).catch(()=>toast('Не удалось обновить жалобу',true));
+}
 // ===== РЕАКЦИИ =====
 // Сколько раз человек РОКНУЛ (уникальные новости/колонки/комментарии).
 // Считаем на лету из уже загруженных данных — отдельного счётчика в базе нет.
@@ -7461,6 +7526,9 @@ function msgActionsHtml(m,key){
   // Редактирование — только своих текстовых сообщений
   if(m.sender===currentUser.uid&&!m.deleted&&(!m.type||m.type==='text')&&String(m.text||'').trim())
     h+='<button class="msg-edit-btn" title="Изменить" onclick="event.stopPropagation();editMessage(\''+key+'\')">✏️</button>';
+  // Пожаловаться — только на чужие сообщения (свои и так под контролем)
+  if(!m.deleted&&m.sender!==currentUser.uid)
+    h+='<button class="msg-report-btn" title="Пожаловаться" onclick="event.stopPropagation();reportContent(\'msg\',\''+key+'\')">⚠️</button>';
   h+=reactionBadgesHtml(reacts,reacts[currentUser.uid],'messages/'+currentChatId,key,'msg',currentIsGroup);
   h+='</div>';
   out+=h;
@@ -10408,7 +10476,7 @@ function renderNews(){
       })()+
       rockHtml+
       '<div class="news-date">'+(n.authorUid&&ALL_USERS&&ALL_USERS[n.authorUid]?'<span class="clickable" style="cursor:pointer;font-weight:600" onclick="openUserProfile(\''+n.authorUid+'\')">'+esc(n.author||'Админ')+'</span>':esc(n.author||'Админ'))+' • '+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+ctl+'</div>'+
-      '<div class="news-actions">'+shareBtnHtml('news',id)+commentsBlock('news',n,id)+'</div>'+cmtSlot(id)+
+      '<div class="news-actions">'+shareBtnHtml('news',id)+(n.authorUid&&ALL_USERS[n.authorUid]&&n.authorUid!==currentUser.uid?reportBtnHtml('news',id):'')+commentsBlock('news',n,id)+'</div>'+cmtSlot(id)+
       '<div>'+whoListHtml('news',id,n)+'</div>';
     frag.appendChild(div);
   }catch(e){ console.warn('renderNews item',id,e); } });
@@ -10574,6 +10642,7 @@ function postHtml(p,id,canDelete){
     rockHtml+
     '<div class="news-actions" style="margin-top:8px">'+
     (canSharePost(p)?shareBtnHtml('post',id):'')+
+    (p.authorUid&&p.authorUid!==currentUser.uid?reportBtnHtml('post',id):'')+
     commentsBlock(base,p,id)+
     (canDelete?'<button class="c-reply-btn" style="font-size:14px" onclick="deletePost(\''+id+'\')">🗑</button>':'')+'</div>'+
     cmtSlot(id)+

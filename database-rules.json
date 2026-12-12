@@ -225,6 +225,13 @@
       ".read": "auth != null && auth.token.email == 'sochinewlife@gmail.com'",
       ".write": "auth != null && root.child('approvals').child(auth.uid).exists()"
     },
+    "reports": {
+      ".read": "auth != null && auth.token.email == 'sochinewlife@gmail.com'",
+      "$reportId": {
+        ".write": "(auth != null && root.child('approvals').child(auth.uid).exists() && !data.exists()) || auth.token.email == 'sochinewlife@gmail.com'",
+        ".validate": "newData.hasChildren(['by','ts','kind']) && newData.child('ts').isNumber() && newData.child('kind').isString() && newData.child('kind').val().length <= 20 && (newData.child('by').val() === auth.uid || auth.token.email == 'sochinewlife@gmail.com') && (!newData.hasChild('reason') || (newData.child('reason').isString() && newData.child('reason').val().length <= 300))"
+      }
+    },
     "snowballs": {
       ".read": "auth != null && root.child('approvals').child(auth.uid).exists()",
       "$targetUid": {
