@@ -2389,7 +2389,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='10.12.2026 21:40';
+const BUILD='12.12.2026 15:42';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3553,6 +3553,92 @@ function _pushDailyBot(slotKey, payload){
     db.ref('news').push(Object.assign({ts:Date.now(),botSlot:slotKey},payload)).catch(()=>{});
   }).catch(()=>{});
 }
+// ===== Автоновости: сами читаем RSS-ленты и постим свежее =====
+// Прокси rss2json нужен, потому что у RSS нет CORS — браузер напрямую не откроет.
+const AUTO_NEWS_SOURCES=[
+  {id:'ixbt',url:'https://www.ixbt.com/export/news.rss',tag:'Технологии'},
+  {id:'habr',url:'https://habr.com/ru/rss/hubs/all/?fl=fl',tag:'Технологии'},
+  {id:'nplus1',url:'https://nplus1.ru/rss',tag:'Наука'}
+];
+const AUTO_NEWS_BAD=['порно','эротик','наркот','проститу','изнасилов','суицид','теракт','расист','педофил','детская порнография'];
+function _anHtml(x){return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function _anText(h){const d=document.createElement('div');d.innerHTML=String(h||'');d.querySelectorAll('script,style').forEach(x=>x.remove());return (d.textContent||'').replace(/\s+/g,' ').trim();}
+function _anCut(s,n){s=String(s||'');if(s.length<=n)return s;const t=s.slice(0,n);const i=t.lastIndexOf(' ');return t.slice(0,i>40?i:n)+'…';}
+function _anHash(s){s=String(s||'');let h=0;for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i)|0;}return Math.abs(h).toString(36);}
+function _anFirstImg(html){
+  const m=/<img[^>]+src=["']?([^"'>\s]+)/i.exec(String(html||''));
+  return (m&&m[1].indexOf('http')===0)?m[1]:'';
+}
+function _anFetch(url){
+  // 1) rss2json (JSON + CORS), 2) запасной — сырой XML через allorigins
+  return fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url),{cache:'no-store'})
+    .then(r=>r.json()).then(j=>{
+      if(j&&j.status==='ok'&&Array.isArray(j.items)) return j.items.map(it=>({
+        title:it.title,link:it.link,pubDate:it.pubDate,
+        description:it.description,thumbnail:it.thumbnail||''
+      }));
+      throw new Error('rss2json');
+    }).catch(()=>fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url),{cache:'no-store'})
+      .then(r=>r.text()).then(t=>{
+        const d=new DOMParser().parseFromString(t,'text/xml');
+        return Array.from(d.querySelectorAll('item')).slice(0,12).map(el=>{
+          const g=nm=>{const e=el.querySelector(nm);return e?e.textContent:'';};
+          const mt=el.getElementsByTagName('media:thumbnail')[0];
+          return {title:g('title'),link:g('link'),pubDate:g('pubDate'),
+            description:g('description'),thumbnail:mt?mt.getAttribute('url'):''};
+        });
+      }).catch(()=>[]));
+}
+function autoNewsScan(){
+  if(!currentUser||!currentUser.isAdmin) return;
+  const now=Date.now(), dayAgo=now-86400000;
+  // дневной лимит авто-новостей (не заливаем ленту)
+  let used=0;
+  if(lastNews) Object.values(lastNews).forEach(n=>{
+    if(n&&String(n.botSlot||'').indexOf('auto-')===0&&(n.ts||0)>dayAgo) used++;
+  });
+  if(used>=4) return;
+  const budget=Math.min(2,4-used);
+  Promise.all(AUTO_NEWS_SOURCES.map(s=>_anFetch(s.url))).then(res=>{
+    const cand=[];
+    res.forEach((items,i)=>{
+      if(!Array.isArray(items)||!items.length) return;
+      const src=AUTO_NEWS_SOURCES[i];
+      items.forEach(it=>{
+        const link=String(it.link||'').split('?')[0];
+        const title=_anText(it.title);
+        if(!link||!title||title.length<15) return;
+        const pub=Date.parse(it.pubDate||'');
+        if(!isFinite(pub)||now-pub>36*3600000||pub>now+6*3600000) return;
+        const desc=_anText(it.description);
+        const low=(title+' '+desc).toLowerCase();
+        if(AUTO_NEWS_BAD.some(w=>low.indexOf(w)>=0)) return;
+        let img=String(it.thumbnail||'');
+        if(img.indexOf('http')!==0) img=_anFirstImg(it.description);
+        cand.push({link,title,desc,pub,tag:src.tag,img:img.indexOf('http')===0?img:''});
+      });
+    });
+    if(!cand.length) return;
+    cand.sort((a,b)=>b.pub-a.pub);
+    const seen={}; let posted=0;
+    for(const c of cand){
+      if(posted>=budget) break;
+      const slot='auto-'+_anHash(c.link);
+      if(seen[slot]) continue;
+      seen[slot]=1;
+      const short=_anCut(c.desc,420);
+      const rich='<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(56,189,248,.16),rgba(99,102,241,.10));border:1px solid rgba(56,189,248,.22)">'
+        +(c.img?'<img src="'+_anHtml(c.img)+'" alt="'+_anHtml(c.title)+'" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block" onerror="this.style.display=\'none\'">':'')
+        +'<div style="font-size:12px;color:#7dd3fc;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">📡 '+_anHtml(c.tag)+'</div>'
+        +'<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">'+_anHtml(c.title)+'</div>'
+        +(short?'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9)">'+_anHtml(short)+'</div>':'')
+        +'<div style="font-size:13px;margin-top:10px"><a href="'+_anHtml(c.link)+'" target="_blank" rel="noopener nofollow" style="color:#7dd3fc;font-weight:700">Читать источник →</a></div></div>';
+      posted++;
+      _pushDailyBot(slot,{text:'📡 '+c.title+(short?'\n\n'+short:'')+'\n\n'+c.link,
+        botRichHtml:rich,author:'📡 Автоновости',authorUid:'techbot',color:'#38bdf8',techSlot:slot});
+    }
+  }).catch(()=>{});
+}
 function checkDailyBots(){
   if(!currentUser||!currentUser.isAdmin) return;
   const today=_todayDateStr();
@@ -3848,6 +3934,9 @@ function checkDailyBots(){
       +'<div style="font-size:15px;line-height:1.7;color:rgba(255,255,255,.9);white-space:pre-line">'+escH(nw.text)+'</div></div>';
     _pushDailyBot(nw.slot,{text:'🌐 '+nw.t+'\n\n'+nw.text,botRichHtml:nr,author:'🌐 Сети и технологии',authorUid:'techbot',color:'#22d3ee',techSlot:nw.slot});
   });
+
+  // Автоновости — сами читаем RSS и постим свежее (с лимитом и дедупом)
+  autoNewsScan();
 }
 
 function checkHolidayNews(){
