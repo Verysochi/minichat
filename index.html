@@ -555,6 +555,9 @@ img,video,canvas{max-width:100%}
   background:var(--primary);color:var(--primary-text);font-size:10px;font-weight:700;line-height:15px;
   text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .msg-del-btn{width:24px;height:24px;border-radius:50%;background:var(--red);border:none;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease,filter .2s ease}
+.msg-edit-btn{width:24px;height:24px;border-radius:50%;background:var(--surface3);border:1px solid var(--surface2);color:var(--text2);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .22s cubic-bezier(.34,1.56,.64,1),filter .2s ease}
+.msg-edit-btn:hover{filter:brightness(1.25)}
+.msg-edited{font-size:10px;opacity:.6;margin-left:3px}
 .msg-fwd-btn{width:24px;height:24px;border-radius:50%;background:var(--surface2);border:1px solid var(--surface3);color:var(--text);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .18s ease,transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease,border-color .2s ease,color .2s ease}
 /* Шапка пересланного: откуда (группа/ЛС) + автор + кем переслано */
 .fwd-head{display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:1.35;margin-bottom:6px;padding-left:8px;border-left:3px solid var(--primary)}
@@ -1303,7 +1306,7 @@ img,video,canvas{max-width:100%}
 @media (prefers-reduced-motion:reduce){.header-btn,.msg-react-btn,.msg-fwd-btn,.msg-del-btn,.seg-btn,.btn,.comment-btn,.share-goto{transition:none!important}}
 @media (hover:none) and (pointer:coarse){
   .msg-actions{gap:6px;margin-top:5px}
-  .msg-react-btn,.msg-reply-btn,.msg-fwd-btn,.msg-del-btn{width:34px;height:34px;min-width:34px;font-size:16px;border-radius:50%}
+  .msg-react-btn,.msg-reply-btn,.msg-fwd-btn,.msg-del-btn,.msg-edit-btn{width:34px;height:34px;min-width:34px;font-size:16px;border-radius:50%}
   .msg-react-btn{font-size:18px}
 }
 /* ===== Карточка «поделились» в чате: маленькое превью + переход к источнику ===== */
@@ -2260,6 +2263,14 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="btn btn-outline" style="margin-top:6px" onclick="closeLinkAdd()">Отмена</button>
   </div>
 </div>
+<div class="mini-overlay" id="msgEditOverlay" onclick="if(event.target===this)closeMsgEdit()">
+  <div class="mini-card" style="max-width:520px;text-align:left">
+    <div class="card-title" style="text-align:center">✏️ Изменить сообщение</div>
+    <div class="input-group" style="margin:8px 0"><textarea id="msgEditText" rows="5" maxlength="4000" style="width:100%;resize:vertical;min-height:110px" placeholder="Текст сообщения"></textarea></div>
+    <button class="btn btn-primary" onclick="submitMsgEdit()">Сохранить</button>
+    <button class="btn btn-outline" style="margin-top:6px" onclick="closeMsgEdit()">Отмена</button>
+  </div>
+</div>
 <div class="mini-overlay" id="mediaChooser" onclick="if(event.target===this)closeChooser()">
   <div class="mini-card">
     <div class="card-title" style="text-align:center">Откуда берём?</div>
@@ -2389,7 +2400,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='12.12.2026 17:23';
+const BUILD='12.12.2026 17:28';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2877,6 +2888,8 @@ function mcOverlayOpen(){
     if(vis(document.getElementById('notifDropdown'))){ try{closeNotifDropdown();}catch(e){} return true; }
     const va=document.getElementById('vpActionsDropdown');
     if(va&&va.style.display==='block'){ try{closeVpActions();}catch(e){} return true; }
+    const mev=document.getElementById('msgEditOverlay');
+    if(mev&&mev.classList.contains('active')){ try{closeMsgEdit();}catch(e){} return true; }
     if(document.querySelector('.mini-overlay.active, .ae-overlay.active')) return true;
     const pcm=document.getElementById('pollCreatorModal'); if(pcm&&vis(pcm)) return true;
     if(typeof mentionState!=='undefined'&&mentionState) return true;
@@ -6713,6 +6726,37 @@ function deleteMessage(key){
   db.ref('deleteLogs').push({deletedBy:currentUser.uid,deletedByName:displayNameOf(currentUser),originalSender:m.sender,originalSenderName:nameOf(m.sender),chatId:currentChatId,msgKey:key,chatName:(((document.getElementById('chatTitle')||{}).textContent)||'').trim(),type:m.type||'text',text:(m.text||previewFor(m.type,m.name)||'').slice(0,600),preview:previewFor(m.type,m.name)||'',ts:Date.now()});
   db.ref('messages/'+currentChatId+'/'+key).update({deleted:true,deletedAt:Date.now()}).then(()=>toast('🗑 Удалено'));
 }
+// ===== РЕДАКТИРОВАНИЕ СВОИХ СООБЩЕНИЙ =====
+let _msgEditKey=null;
+function editMessage(key){
+  const m=MSGS[key];if(!m||!currentUser)return;
+  if(m.sender!==currentUser.uid){toast('Можно изменять только свои сообщения',true);return;}
+  if(m.deleted){toast('Сообщение удалено',true);return;}
+  if(m.type&&m.type!=='text'){toast('Изменять можно только текстовые сообщения',true);return;}
+  if(!String(m.text||'').trim()){toast('Пустое сообщение изменить нечего',true);return;}
+  _msgEditKey=key;
+  const ta=document.getElementById('msgEditText');
+  if(!ta)return;
+  ta.value=String(m.text||'');
+  const ov=document.getElementById('msgEditOverlay');
+  if(ov)ov.classList.add('active');
+  setTimeout(()=>{try{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}catch(e){}},60);
+}
+function closeMsgEdit(){
+  _msgEditKey=null;
+  const ov=document.getElementById('msgEditOverlay');
+  if(ov)ov.classList.remove('active');
+}
+function submitMsgEdit(){
+  const key=_msgEditKey;if(!key||!currentChatId)return;
+  const ta=document.getElementById('msgEditText');if(!ta)return;
+  const v=String(ta.value||'').replace(/\r\n/g,'\n').trim();
+  if(!v){toast('Пустой текст — чтобы убрать сообщение, используй 🗑',true);return;}
+  closeMsgEdit();
+  db.ref('messages/'+currentChatId+'/'+key).update({text:v,edAt:Date.now()})
+    .then(()=>toast('✏️ Изменено',true))
+    .catch(()=>toast('Не удалось изменить — попробуй позже',true));
+}
 function restoreMsg(logId){
   const l=lastDeleteLogs&&lastDeleteLogs[logId];
   if(!l||!l.msgKey||!l.chatId){toast('Старое удаление — текст не сохранился');return;}
@@ -7340,6 +7384,9 @@ function msgActionsHtml(m,key){
       h+='<button class="who-btn" title="Кто оценил" onclick="event.stopPropagation();showWhoReacted(\''+key+'\')">👤 '+Object.keys(reacts).length+'</button>';
   }
   if(m.sender===currentUser.uid||currentUser.isAdmin)h+='<button class="msg-del-btn" title="Удалить" onclick="event.stopPropagation();deleteMessage(\''+key+'\')">🗑</button>';
+  // Редактирование — только своих текстовых сообщений
+  if(m.sender===currentUser.uid&&!m.deleted&&(!m.type||m.type==='text')&&String(m.text||'').trim())
+    h+='<button class="msg-edit-btn" title="Изменить" onclick="event.stopPropagation();editMessage(\''+key+'\')">✏️</button>';
   h+=reactionBadgesHtml(reacts,reacts[currentUser.uid],'messages/'+currentChatId,key,'msg',currentIsGroup);
   h+='</div>';
   out+=h;
@@ -7839,7 +7886,7 @@ function msgInnerHtml(m,key){
   // Для медиа имя отправителя уходит ВНУРЬ пузыря — под фото/файл, а не над ним
   const media=isMediaMsg(m);
   const sl=senderLine(m,media);
-  const foot='<div class="msg-foot">'+msgActionsHtml(m,key)+'<div class="msg-time">'+formatTime(m.ts)+ticksHtml(m)+groupTicksHtml(m)+'</div></div>';
+  const foot='<div class="msg-foot">'+msgActionsHtml(m,key)+'<div class="msg-time">'+formatTime(m.ts)+(m.edAt?'<span class="msg-edited" title="Сообщение отредактировано">✏</span>':'')+ticksHtml(m)+groupTicksHtml(m)+'</div></div>';
   // Цитата ответа: снимок исходного текста ВЫШЕ пузыря. Тап открывает оригинал.
   const quote=(m.replyTo&&m.replySnap)?replyQuoteHtml(m):'';
   markSeen(key,m);
