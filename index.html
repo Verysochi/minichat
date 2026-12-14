@@ -1544,10 +1544,52 @@ img,video,canvas{max-width:100%}
   .pet-care-btn.walk .pet-care-ico{filter:drop-shadow(0 0 6px rgba(162,155,254,.35))}
   .pet-care-btn.discipline .pet-care-ico{filter:drop-shadow(0 0 6px rgba(85,239,196,.35))}
   .pet-tree-center{width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.14), transparent 35%), linear-gradient(180deg,var(--surface2),var(--surface));border:2px solid rgba(255,255,255,.10);box-shadow:0 12px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;margin-top:10px;pointer-events:auto}
-  .pet-tree-emoji{font-size:46px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
-  .pet-tree-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover}
-  .pet-avatar-btn{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:50%;border:2px solid var(--surface);background:var(--surface2);color:var(--text);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.35);z-index:5}
-  .pet-avatar-btn:active{transform:scale(.94)}
+  /* ——— 3D-питомец: SVG-персонаж в слоях с реальной глубиной ——— */
+  .pet3d{position:absolute;inset:0;perspective:430px;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;user-select:none}
+  .pet3d-tilt{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s ease-out}
+  .pet3d-scale{position:absolute;inset:0;transform-style:preserve-3d;transform:scale(var(--pet-k,1))}
+  .pet3d-bob{position:absolute;inset:0;transform-style:preserve-3d;animation:p3bob 3.2s ease-in-out infinite}
+  .pet3d-l{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+  .pet3d-l svg{display:block;width:100%;height:100%;overflow:visible}
+  .l-glow{inset:-14%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--pet-a,#a8d8ff) 45%,transparent) 0%,transparent 65%);opacity:.5;animation:p3glow 3.2s ease-in-out infinite}
+  .l-shadow{transform:translateZ(-20px)}
+  .l-tail{transform:translateZ(-14px)}
+  .l-tail svg{animation:p3tail 2.6s ease-in-out infinite}
+  .l-body{transform:translateZ(2px)}
+  .l-body svg{transform-origin:50% 72%;animation:p3breathe 3.2s ease-in-out infinite}
+  .l-head{transform:translateZ(17px)}
+  .l-head svg{animation:p3head 3.2s ease-in-out infinite}
+  .l-fx{transform:translateZ(26px)}
+  .l-fx i{position:absolute;font-style:normal;font-size:11px;line-height:1;color:var(--pet-a,#a8d8ff);opacity:0;animation:p3spark 3s ease-out infinite}
+  .l-fx i:nth-child(1){left:6%;top:32%}
+  .l-fx i:nth-child(2){right:8%;top:14%;animation-delay:1s}
+  .l-fx i:nth-child(3){left:20%;top:68%;animation-delay:2s}
+  .p3-eyes-shut{opacity:0}
+  .pet3d .p3-eyes-open{animation:p3blinkO 4.6s infinite}
+  .pet3d .p3-eyes-shut{animation:p3blinkS 4.6s infinite}
+  .p3-mouth-s{opacity:0}
+  /* Настроение: счастливый — живой подпрыгивает, грустный — вялый и хмурый */
+  .mood-happy .pet3d-bob{animation:p3bobH 2s ease-in-out infinite}
+  .mood-happy .l-tail svg{animation-duration:1.5s}
+  .mood-sad .pet3d-bob{animation:p3bobS 4.6s ease-in-out infinite}
+  .mood-sad .l-tail svg{animation-duration:4.4s}
+  .mood-sad .pet3d-l svg{filter:saturate(.72) brightness(.94)}
+  .mood-sad .p3-mouth-h{opacity:0}
+  .mood-sad .p3-mouth-s{opacity:1}
+  /* Прыжок по тапу на питомца */
+  .pet3d.p3-jump .pet3d-bob{animation:p3jump .8s cubic-bezier(.3,.9,.4,1)}
+  .pet3d.p3-jump .l-fx i{animation:p3spark .8s ease-out}
+  @keyframes p3bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes p3bobH{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-2deg)}75%{transform:translateY(-2px) rotate(2deg)}}
+  @keyframes p3bobS{0%,100%{transform:translateY(1px)}50%{transform:translateY(-1px)}}
+  @keyframes p3jump{0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(3px) scale(1.08,.9)}45%{transform:translateY(-15px) scale(.95,1.07)}75%{transform:translateY(0) scale(1.05,.94)}100%{transform:translateY(0) scale(1,1)}}
+  @keyframes p3tail{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(11deg)}}
+  @keyframes p3breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025,.985)}}
+  @keyframes p3head{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  @keyframes p3glow{0%,100%{opacity:.38;transform:scale(1)}50%{opacity:.65;transform:scale(1.06)}}
+  @keyframes p3spark{0%{opacity:0;transform:translateY(8px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-16px) scale(1.15)}}
+  @keyframes p3blinkO{0%,91%,100%{opacity:1}93%,97%{opacity:0}}
+  @keyframes p3blinkS{0%,91%,100%{opacity:0}93%,97%{opacity:1}}
   .pet-float-hint{position:absolute;left:50%;top:calc(100% + 4px);bottom:auto;transform:translateX(-50%);background:var(--surface);color:var(--text);border:1px solid rgba(255,255,255,.10);padding:6px 10px;border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.35);z-index:6;display:flex;align-items:center;gap:6px;animation:petHintFloat 2.2s ease-in-out infinite}
   .pet-float-hint::after{content:'';position:absolute;left:50%;bottom:100%;top:auto;width:10px;height:10px;background:var(--surface);border-left:1px solid rgba(255,255,255,.10);border-top:1px solid rgba(255,255,255,.10);transform:translateX(-50%) rotate(45deg);margin-bottom:-5px}
   .pet-float-hint-ico{font-size:14px}
@@ -2422,7 +2464,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='14.12.2026 22:02';
+const BUILD='14.12.2026 22:28';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -11443,28 +11485,128 @@ async function petAction(ownerUid, action, ev){
   }catch(e){ _pt('Не удалось (проверь права/сеть)', false); }
 }
 
-function setPetAvatar(ownerUid){
-  if(!currentUser||currentUser.uid!==ownerUid){ toast('Только владелец может менять аву питомца'); return; }
-  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
-  inp.onchange=()=>{
-    const f=inp.files&&inp.files[0]; if(!f) return;
-    const done=(dataUrl)=>{
-      db.ref('pets/'+ownerUid).once('value').then(snap=>{
-        const cur=petCompute(snap.val()||petDefaultState());
-        cur.avatar=dataUrl; cur.lastUpdated=Date.now();
-        return db.ref('pets/'+ownerUid).set(cur);
-      }).then(()=>toast('🐾 Ава питомца обновлена',true)).catch(()=>toast('Не удалось сохранить аву'));
-    };
-    if(typeof compressImage==='function'){
-      compressImage(f,128,0.8).then(done).catch(()=>{
-        const r=new FileReader(); r.onload=e=>done(e.target.result); r.readAsDataURL(f);
-      });
-    } else {
-      const r=new FileReader(); r.onload=e=>done(e.target.result); r.readAsDataURL(f);
+// ——— 3D-питомец: SVG-персонаж в CSS-3D слоях — параллакс при наведении,
+// дыхание, моргание, хвост, настроение и рост по стадиям. Фото-аватарки убраны. ———
+const PET3D_STAGE={baby:{k:.70,hr:31,hcy:53,brx:24,bry:20,bcy:82},child:{k:.82,hr:28,hcy:51,brx:27,bry:22,bcy:80},teen:{k:.91,hr:25,hcy:49,brx:30,bry:24,bcy:79},adult:{k:1,hr:23,hcy:47,brx:32,bry:26,bcy:78}};
+// Внешний вид по тотему: уши, хвост, морда, пятна, крылья
+const PET3D_FEAT={cat:{ears:'pointy',tail:'long',snout:'cat'},dog:{ears:'floppy',tail:'up',snout:'dog'},frog:{ears:'none',tail:'none',snout:'frog'},panda:{ears:'round',tail:'stub',snout:'bear',mark:'panda'},sapsan:{ears:'crest',tail:'fan',snout:'beak',wing:1},fox:{ears:'pointy',tail:'bushy',snout:'cat'},monkey:{ears:'side',tail:'curl',snout:'monkey'},tiger:{ears:'pointy',tail:'long',snout:'cat',mark:'stripes'},elephant:{ears:'big',tail:'stub',snout:'trunk'},parrot:{ears:'crest',tail:'long',snout:'beak',wing:1}};
+function _p3Shade(hex,amt){ const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||'')); if(!m) return amt>0?'rgba(255,255,255,.6)':'rgba(0,0,0,.4)'; const n=parseInt(m[1],16),f=v=>Math.round(amt>0?v+(255-v)*amt:v*(1+amt)); return 'rgb('+f(n>>16)+','+f((n>>8)&255)+','+f(n&255)+')'; }
+function pet3dHtml(o){
+  o=o||{};
+  const S=PET3D_STAGE[o.stage]||PET3D_STAGE.adult;
+  const F=Object.assign({ears:'round',tail:'stub',snout:'cat'},PET3D_FEAT[o.totemId]||{});
+  const mood=(o.mood==='happy'||o.mood==='sad')?o.mood:'ok';
+  const c=/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#ffb347';
+  const elDef=(o.element&&typeof ELEMENTS!=='undefined'&&ELEMENTS[o.element])?ELEMENTS[o.element]:null;
+  const ac=elDef?elDef.color:'#a8d8ff';
+  const cD=_p3Shade(c,-.3), cL=_p3Shade(c,.5);
+  const gid='p3'+Math.random().toString(36).slice(2,8);
+  const hr=S.hr,hcy=S.hcy,brx=S.brx,bry=S.bry,bcy=S.bcy;
+  const frog=F.snout==='frog';
+  const eyeR=frog?hr*0.17:hr*0.22, ex=frog?hr*0.52:hr*0.40, ey=frog?hcy-hr*0.82:hcy-hr*0.06;
+  const noseY=hcy+hr*0.30, pawY=bcy+bry*0.72;
+  const N=v=>(+v).toFixed(1);
+  // Уши/грива — рисуются за головой
+  function ears(){ const t=F.ears; let s=''; const y=hcy-hr*0.74,dx=hr*0.58;
+    if(t==='pointy'){ [-1,1].forEach(m=>{ const x=60+m*dx;
+      s+='<path d="M'+N(x-9)+' '+N(y+13)+' L'+N(x-2*m)+' '+N(y-14)+' L'+N(x+8)+' '+N(y+11)+' Z" fill="'+c+'"/>';
+      s+='<path d="M'+N(x-4)+' '+N(y+8)+' L'+N(x-1.5*m)+' '+N(y-4)+' L'+N(x+3.5)+' '+N(y+7)+' Z" fill="rgba(255,255,255,.35)"/>'; });
+    } else if(t==='round'){ [-1,1].forEach(m=>{ const x=60+m*dx,r=hr*0.34;
+      s+='<circle cx="'+N(x)+'" cy="'+N(y)+'" r="'+N(r)+'" fill="'+(F.mark==='panda'?cD:c)+'"/>';
+      s+='<circle cx="'+N(x)+'" cy="'+N(y+1)+'" r="'+N(r*.55)+'" fill="'+(F.mark==='panda'?'rgba(255,255,255,.3)':cL)+'"/>'; });
+    } else if(t==='floppy'){ [-1,1].forEach(m=>{ const x=60+m*hr*0.92,yy=hcy-hr*0.12;
+      s+='<ellipse cx="'+N(x)+'" cy="'+N(yy)+'" rx="'+N(hr*0.26)+'" ry="'+N(hr*0.52)+'" fill="'+cD+'" transform="rotate('+(m*14)+' '+N(x)+' '+N(yy)+')"/>'; });
+    } else if(t==='big'){ [-1,1].forEach(m=>{ const x=60+m*hr*0.9,yy=hcy-hr*0.06;
+      s+='<ellipse cx="'+N(x)+'" cy="'+N(yy)+'" rx="'+N(hr*0.55)+'" ry="'+N(hr*0.74)+'" fill="'+cD+'"/>';
+      s+='<ellipse cx="'+N(x)+'" cy="'+N(yy+hr*0.06)+'" rx="'+N(hr*0.3)+'" ry="'+N(hr*0.48)+'" fill="'+cL+'" opacity=".45"/>'; });
+    } else if(t==='side'){ [-1,1].forEach(m=>{ const x=60+m*hr,r=hr*0.3,yy=hcy-hr*0.05;
+      s+='<circle cx="'+N(x)+'" cy="'+N(yy)+'" r="'+N(r)+'" fill="'+c+'"/>';
+      s+='<circle cx="'+N(x)+'" cy="'+N(yy)+'" r="'+N(r*.55)+'" fill="'+cL+'"/>'; });
+    } else if(t==='crest'){ const ty=hcy-hr;
+      s+='<path d="M60 '+N(ty+4)+' q -3 -13 -14 -18 q 10 3 15 15 Z" fill="'+cD+'"/>';
+      s+='<path d="M60 '+N(ty+4)+' q 3 -15 13 -20 q -8 5 -12 18 Z" fill="'+c+'"/>';
+      s+='<path d="M60 '+N(ty+4)+' q 0 -16 -5 -23 q 7 7 7 22 Z" fill="'+cL+'"/>'; }
+    return s; }
+  // Хвост — позади тела
+  function tail(){ const t=F.tail,bx=60+brx*0.84,by=bcy-bry*0.15;
+    if(t==='long') return '<path d="M'+N(bx)+' '+N(by)+' q 16 4 18 -13 q 1 -9 -8 -12" fill="none" stroke="'+c+'" stroke-width="7" stroke-linecap="round"/>';
+    if(t==='bushy') return '<path d="M'+N(bx)+' '+N(by)+' q 19 5 21 -14 q 1 -11 -9 -15" fill="none" stroke="'+c+'" stroke-width="14" stroke-linecap="round"/>';
+    if(t==='up') return '<path d="M'+N(bx)+' '+N(by-bry*0.35)+' q 10 -5 9 -18" fill="none" stroke="'+c+'" stroke-width="7" stroke-linecap="round"/>';
+    if(t==='curl') return '<path d="M'+N(bx)+' '+N(by)+' q 16 3 15 -12 q -1 -8 -9 -7 q -6 1 -5 7" fill="none" stroke="'+c+'" stroke-width="5" stroke-linecap="round"/>';
+    if(t==='fan'){ let s=''; [[18,-7],[19,2],[16,-15]].forEach((v,i)=>{ s+='<path d="M'+N(bx)+' '+N(by)+' l '+v[0]+' '+v[1]+'" stroke="'+(i===1?cL:c)+'" stroke-width="5.5" stroke-linecap="round" fill="none"/>'; }); return s; }
+    if(t==='stub') return '<circle cx="'+N(bx)+'" cy="'+N(by)+'" r="6" fill="'+c+'"/>';
+    return ''; }
+  // Тело: объём через радиальный градиент, пятна, крылья, лапы
+  function body(){ let s='';
+    s+='<ellipse cx="60" cy="'+N(bcy)+'" rx="'+N(brx)+'" ry="'+N(bry)+'" fill="'+c+'"/>';
+    s+='<ellipse cx="60" cy="'+N(bcy)+'" rx="'+N(brx)+'" ry="'+N(bry)+'" fill="url(#'+gid+'b)"/>';
+    s+='<ellipse cx="'+N(60-brx*0.34)+'" cy="'+N(bcy-bry*0.46)+'" rx="'+N(brx*0.34)+'" ry="'+N(bry*0.22)+'" fill="#fff" opacity=".3"/>';
+    s+='<ellipse cx="60" cy="'+N(bcy+bry*0.22)+'" rx="'+N(brx*0.52)+'" ry="'+N(bry*0.52)+'" fill="rgba(255,255,255,.2)"/>';
+    if(F.mark==='stripes'){ [-1,1].forEach(m=>{ for(let i=0;i<2;i++){ const x=60+m*brx*(0.32+i*0.3);
+      s+='<path d="M'+N(x)+' '+N(bcy-bry*0.72+i*5)+' q '+N(m*5)+' '+N(bry*0.35)+' 0 '+N(bry*0.55)+'" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="4" stroke-linecap="round"/>'; }}); }
+    if(F.mark==='panda'){ [-1,1].forEach(m=>{ s+='<ellipse cx="'+N(60+m*brx*0.66)+'" cy="'+N(bcy+bry*0.3)+'" rx="'+N(brx*0.26)+'" ry="'+N(bry*0.4)+'" fill="'+cD+'" opacity=".9"/>'; }); }
+    if(F.wing){ [-1,1].forEach(m=>{ const x=60+m*brx*0.62;
+      s+='<ellipse cx="'+N(x)+'" cy="'+N(bcy)+'" rx="'+N(brx*0.26)+'" ry="'+N(bry*0.58)+'" fill="'+cD+'" opacity=".85" transform="rotate('+(m*20)+' '+N(x)+' '+N(bcy)+')"/>'; }); }
+    [-1,1].forEach(m=>{ s+='<ellipse cx="'+N(60+m*brx*0.52)+'" cy="'+N(pawY)+'" rx="'+N(brx*0.28)+'" ry="'+N(bry*0.19)+'" fill="'+cD+'"/>'; });
+    return s; }
+  // Голова: уши, объём, морда, глаза (моргают), рот по настроению
+  function head(){ let s=ears();
+    s+='<circle cx="60" cy="'+N(hcy)+'" r="'+N(hr)+'" fill="'+c+'"/>';
+    s+='<circle cx="60" cy="'+N(hcy)+'" r="'+N(hr)+'" fill="url(#'+gid+'h)"/>';
+    s+='<ellipse cx="'+N(60-hr*0.36)+'" cy="'+N(hcy-hr*0.44)+'" rx="'+N(hr*0.36)+'" ry="'+N(hr*0.22)+'" fill="#fff" opacity=".32"/>';
+    if(frog){ [-1,1].forEach(m=>{ s+='<circle cx="'+N(60+m*hr*0.52)+'" cy="'+N(hcy-hr*0.82)+'" r="'+N(hr*0.34)+'" fill="'+c+'"/>'; }); }
+    if(F.mark==='panda'){ [-1,1].forEach(m=>{ const x=60+m*ex;
+      s+='<ellipse cx="'+N(x)+'" cy="'+N(ey)+'" rx="'+N(hr*0.34)+'" ry="'+N(hr*0.26)+'" fill="'+cD+'" transform="rotate('+(m*24)+' '+N(x)+' '+N(ey)+')"/>'; }); }
+    if(F.snout==='monkey'){ s+='<ellipse cx="60" cy="'+N(hcy+hr*0.24)+'" rx="'+N(hr*0.6)+'" ry="'+N(hr*0.44)+'" fill="'+cL+'"/>'; }
+    if(F.snout==='dog'||F.snout==='bear'){ s+='<ellipse cx="60" cy="'+N(noseY+hr*0.1)+'" rx="'+N(hr*0.46)+'" ry="'+N(hr*0.3)+'" fill="'+cL+'"/>'; }
+    // Глаcа: открытые и «щур» переключаются по прозрачности (моргание)
+    let open='',shut='';
+    [60-ex,60+ex].forEach(x=>{
+      open+='<ellipse cx="'+N(x)+'" cy="'+N(ey)+'" rx="'+N(eyeR)+'" ry="'+N(eyeR*1.12)+'" fill="#20202a"/><circle cx="'+N(x-eyeR*0.34)+'" cy="'+N(ey-eyeR*0.45)+'" r="'+N(eyeR*0.36)+'" fill="#fff" opacity=".95"/>';
+      shut+='<path d="M'+N(x-eyeR)+' '+N(ey)+' q '+N(eyeR)+' '+N(eyeR*1.05)+' '+N(eyeR*2)+' 0" fill="none" stroke="#20202a" stroke-width="2.6" stroke-linecap="round"/>'; });
+    s+='<g class="p3-eyes-open">'+open+'</g><g class="p3-eyes-shut">'+shut+'</g>';
+    // Нос, клюв, хобот
+    if(F.snout==='cat'||F.snout==='fox'){
+      s+='<path d="M'+N(60-4.5)+' '+N(noseY-3.5)+' L'+N(60+4.5)+' '+N(noseY-3.5)+' L60 '+N(noseY+2.5)+' Z" fill="#2b2b33"/>';
+      [-1,1].forEach(m=>{ [-1,1].forEach(k=>{ s+='<path d="M'+N(60+m*10)+' '+N(noseY+2+k*3)+' l '+N(m*13)+' '+N(k*4)+'" stroke="rgba(255,255,255,.6)" stroke-width="1.5" stroke-linecap="round" fill="none"/>'; }); });
+    } else if(F.snout==='dog'||F.snout==='bear'){
+      s+='<ellipse cx="60" cy="'+N(noseY)+'" rx="5" ry="4" fill="#2b2b33"/>';
+    } else if(F.snout==='monkey'){
+      [-1,1].forEach(m=>{ s+='<ellipse cx="'+N(60+m*4)+'" cy="'+N(noseY-2)+'" rx="2" ry="2.6" fill="#2b2b33"/>'; });
+    } else if(F.snout==='beak'){
+      s+='<path d="M'+N(60-7.5)+' '+N(noseY-4)+' L'+N(60+7.5)+' '+N(noseY-4)+' L60 '+N(noseY+7)+' Z" fill="#f7b731"/>';
+      s+='<path d="M'+N(60-7.5)+' '+N(noseY-4)+' L'+N(60+7.5)+' '+N(noseY-4)+' L60 '+N(noseY+1)+' Z" fill="#ffd166"/>';
+    } else if(F.snout==='trunk'){
+      s+='<path d="M60 '+N(noseY-3)+' q 4 13 -1 21 q -4 7 1 12" fill="none" stroke="'+cD+'" stroke-width="9" stroke-linecap="round"/>';
+      s+='<path d="M60 '+N(noseY-3)+' q 4 13 -1 21 q -4 7 1 12" fill="none" stroke="'+c+'" stroke-width="5" stroke-linecap="round" opacity=".8"/>';
     }
-  };
-  inp.click();
+    // Рот: улыбка или хмурка по настроению
+    if(frog){ const my=hcy+hr*0.45,w=hr*0.55;
+      s+='<path class="p3-mouth-h" d="M'+N(60-w)+' '+N(my)+' q '+N(w)+' '+N(hr*0.42)+' '+N(w*2)+' 0" fill="none" stroke="#2b2b33" stroke-width="3" stroke-linecap="round"/>';
+      s+='<path class="p3-mouth-s" d="M'+N(60-w)+' '+N(my)+' q '+N(w)+' '+N(-hr*0.42)+' '+N(w*2)+' 0" fill="none" stroke="#2b2b33" stroke-width="3" stroke-linecap="round"/>';
+    } else if(F.snout==='cat'||F.snout==='fox'||F.snout==='dog'||F.snout==='bear'||F.snout==='monkey'){
+      const my=noseY+7;
+      s+='<path class="p3-mouth-h" d="M'+N(60-9)+' '+N(my)+' q4.5 6 9 0 q4.5 6 9 0" fill="none" stroke="#2b2b33" stroke-width="2.4" stroke-linecap="round"/>';
+      s+='<path class="p3-mouth-s" d="M'+N(60-9)+' '+N(my)+' q4.5 -6 9 0 q4.5 -6 9 0" fill="none" stroke="#2b2b33" stroke-width="2.4" stroke-linecap="round"/>';
+    }
+    return s; }
+  const defsB='<defs><radialGradient id="'+gid+'b" cx="34%" cy="28%" r="85%"><stop offset="0%" stop-color="#fff" stop-opacity=".5"/><stop offset="42%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".4"/></radialGradient></defs>';
+  const defsH='<defs><radialGradient id="'+gid+'h" cx="34%" cy="26%" r="85%"><stop offset="0%" stop-color="#fff" stop-opacity=".55"/><stop offset="45%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".38"/></radialGradient></defs>';
+  const origin=N((60+brx*0.84)/120*100)+'% '+N(bcy/120*100)+'%';
+  const name=esc(o.name||'Питомец');
+  return '<div class="pet3d mood-'+mood+'" style="--pet-a:'+ac+'" title="'+name+'" aria-label="Питомец: '+name+'" onclick="pet3dJump(this,event)" onpointermove="pet3dTilt(event,this)" onpointerleave="pet3dTiltOff(this)">'+
+    '<div class="pet3d-tilt"><div class="pet3d-scale" style="--pet-k:'+S.k+'"><div class="pet3d-bob">'+
+    '<div class="pet3d-l l-glow" aria-hidden="true"></div>'+
+    '<div class="pet3d-l l-shadow" aria-hidden="true"><svg viewBox="0 0 120 120"><ellipse cx="60" cy="'+N(bcy+bry+3)+'" rx="'+N(brx*1.1)+'" ry="'+N(brx*0.27)+'" fill="rgba(0,0,0,.32)"/></svg></div>'+
+    '<div class="pet3d-l l-tail" aria-hidden="true"><svg viewBox="0 0 120 120" style="transform-origin:'+origin+'">'+tail()+'</svg></div>'+
+    '<div class="pet3d-l l-body" aria-hidden="true"><svg viewBox="0 0 120 120">'+defsB+body()+'</svg></div>'+
+    '<div class="pet3d-l l-head" aria-hidden="true"><svg viewBox="0 0 120 120">'+defsH+head()+'</svg></div>'+
+    '<div class="pet3d-l l-fx" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></div>'+
+    '</div></div></div></div>';
 }
+function pet3dJump(root,ev){ try{ if(ev&&ev.stopPropagation)ev.stopPropagation(); }catch(e){} if(!root)return; root.classList.remove('p3-jump'); void root.offsetWidth; root.classList.add('p3-jump'); clearTimeout(root._p3j); root._p3j=setTimeout(()=>root.classList.remove('p3-jump'),800); }
+function pet3dTilt(ev,root){ if(!root||!ev||ev.pointerType==='touch')return; const t=root.querySelector('.pet3d-tilt'); if(!t)return; const r=root.getBoundingClientRect(); if(!r.width)return; t.style.setProperty('--ry',(((ev.clientX-r.left)/r.width-.5)*24).toFixed(1)+'deg'); t.style.setProperty('--rx',(-((ev.clientY-r.top)/r.height-.5)*18).toFixed(1)+'deg'); }
+function pet3dTiltOff(root){ const t=root&&root.querySelector('.pet3d-tilt'); if(t){ t.style.setProperty('--ry','0deg'); t.style.setProperty('--rx','0deg'); } }
 
 // Дерево ухода: яйцо или питомец в центре, 6 кнопок на ветвях (3 слева, 3 справа)
 function renderPetTree(targetUid, petEmoji, opts){
@@ -11499,9 +11641,8 @@ function renderPetTree(targetUid, petEmoji, opts){
         '</div>'+
       '</div>'
     : '<div style="position:relative">'+bubbleHint+
-        '<div class="pet-tree-center" style="position:relative" title="'+esc(opts.name||'Питомец')+'">'+
-          (opts.avatar ? '<img src="'+esc(opts.avatar)+'" class="pet-tree-avatar" alt="">' : '<span class="pet-tree-emoji">'+pe+'</span>')+
-          (opts.isOwner ? '<button type="button" class="pet-avatar-btn" onclick="event.stopPropagation();setPetAvatar(\''+uid+'\')" title="Сменить аватар питомца">📷</button>' : '')+
+        '<div class="pet-tree-center" style="position:relative">'+
+          pet3dHtml({totemId:opts.totemId, stage:opts.stage, mood:opts.mood, color:eggColor, element:elKey, name:opts.name})+
         '</div>'+
       '</div>';
   const btn = (k,e,pos,label,statKey)=>{
@@ -11535,6 +11676,7 @@ function renderPetRow(targetUid, elId){
   const petName=esc(petNameRaw);
   const st = petCompute(_petStateCache[targetUid] || petDefaultState());
   const mood = petMood(st);
+  const moodKey=(mood.emoji==='😄'||mood.emoji==='🙂')?'happy':(mood.emoji==='😐'?'ok':'sad'); // настроение для 3D-питомца
   const att = petAttentionCheck(st);
   const isOwner = currentUser && currentUser.uid===targetUid;
   const isFriend = !!(currentUser && lastFriends && lastFriends[targetUid]);
@@ -11552,7 +11694,7 @@ function renderPetRow(targetUid, elId){
   if(st.stage==='egg' && st.waitingHatch){
     actionsHtml = renderPetTree(targetUid, petEmoji, {egg:true, stats:petStats, hint:att, eggColor:(petObj.color||'#f5f7fa'), totemEmoji:petObj.emoji||petEmoji, decor:petObj.decor||[], element:(petObj.el||'')});
   } else if(canCare && st.stage!=='dead' && st.stage!=='runaway' && st.stage!=='egg'){
-    actionsHtml = renderPetTree(targetUid, petEmoji, {egg:false, name:petNameRaw, avatar:st.avatar||'', stats:petStats, isOwner:isOwner, hint:att, eggColor:(petObj.color||'#f5f7fa'), totemEmoji:petObj.emoji||petEmoji, decor:petObj.decor||[]});
+    actionsHtml = renderPetTree(targetUid, petEmoji, {egg:false, name:petNameRaw, stats:petStats, isOwner:isOwner, hint:att, eggColor:(petObj.color||'#f5f7fa'), totemEmoji:petObj.emoji||petEmoji, decor:petObj.decor||[], element:(petObj.el||''), totemId:(a.totem||''), stage:st.stage, mood:moodKey});
   }
 
   const petFace = '';
@@ -11562,7 +11704,7 @@ function renderPetRow(targetUid, elId){
   const ageText = st.stage!=='egg'?(' Возраст: ~'+Math.floor(st.age/60)+' игров.ч.'+genText) : (' Поколение: '+(+(st.generation||1)));
   el.innerHTML = '<div class="pet-panel">' + attHtml +
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
-      '<div style="font-size:14px;font-weight:700;color:'+_themeColorOf(i)+';display:flex;align-items:center;gap:6px">'+petFace+' <span style="font-size:12px;opacity:.8">'+stageEmoji+' '+stageLabel+'</span><span>'+petName+'</span>'+(isOwner?'<button class="btn btn-sm btn-outline" style="width:auto;padding:2px 8px;font-size:11px" onclick="setPetAvatar('+escA(targetUid)+')" title="Аватар питомца">📷</button>':'')+'</div>' +
+      '<div style="font-size:14px;font-weight:700;color:'+_themeColorOf(i)+';display:flex;align-items:center;gap:6px">'+petFace+' <span style="font-size:12px;opacity:.8">'+stageEmoji+' '+stageLabel+'</span><span>'+petName+'</span></div>' +
       '<div class="pet-mood-cloud"><span style="font-size:16px">'+mood.emoji+'</span><span>'+esc(mood.text)+esc(ageText)+'</span></div>' +
     '</div>' +
     (actionsHtml?actionsHtml:'') +
