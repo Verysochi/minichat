@@ -2422,7 +2422,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='14.12.2026 21:52';
+const BUILD='14.12.2026 22:02';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -4707,12 +4707,16 @@ function coverPosStyle(info){
   const p=info&&info.coverPos;
   return p ? (' style="object-position:'+escA(String(p))+'"') : '';
 }
-function coverHtmlFor(info,cls){
+function coverHtmlFor(info,cls,ownerUid){
   if(!info)return '<div class="'+cls+'"></div>';
-  const ps=coverPosStyle(info);
-  if(info.cover)return '<img class="'+cls+'"'+ps+' src="'+info.cover+'" onclick="openLightbox(this.src)">';
+  // Обложку в лайтбоксе открывает только владелец и админ; остальным — просто картинка.
+  const canZoom=!!currentUser&&(currentUser.isAdmin||ownerUid===currentUser.uid);
+  let ps=coverPosStyle(info);
+  if(!canZoom)ps=ps?ps.replace(/"$/,';cursor:default"'):' style="cursor:default"';
+  const z=canZoom?' onclick="openLightbox(this.src)"':'';
+  if(info.cover)return '<img class="'+cls+'"'+ps+' src="'+info.cover+'"'+z+'>';
   if(info.coverKey){const k=info.coverKey;
-    if(mediaCache[k])return '<img class="'+cls+'"'+ps+' src="'+mediaCache[k]+'" onclick="openLightbox(this.src)">';
+    if(mediaCache[k])return '<img class="'+cls+'"'+ps+' src="'+mediaCache[k]+'"'+z+'>';
     loadMediaSilent(k);
     return '<div class="'+cls+'" style="display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:12px">⏳</div>';}
   return '<div class="'+cls+'"></div>';}
@@ -4725,8 +4729,8 @@ function groupCoverHtmlFor(g,cls){
     return '<div class="'+cls+'" style="display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:12px">⏳</div>';}
   return '<div class="'+cls+'"></div>';}
 function renderCovers(){
-  if(currentUser){const b=document.getElementById('profileCoverBand');if(b)b.innerHTML=coverHtmlFor(ALL_USERS[currentUser.uid],'cover-band');}
-  if(viewProfileUid){const b2=document.getElementById('vpCoverBand');if(b2)b2.innerHTML=coverHtmlFor(ALL_USERS[viewProfileUid],'cover-band');}
+  if(currentUser){const b=document.getElementById('profileCoverBand');if(b)b.innerHTML=coverHtmlFor(ALL_USERS[currentUser.uid],'cover-band',currentUser.uid);}
+  if(viewProfileUid){const b2=document.getElementById('vpCoverBand');if(b2)b2.innerHTML=coverHtmlFor(ALL_USERS[viewProfileUid],'cover-band',viewProfileUid);}
   if(currentIsGroup)renderGroupInfo();
 }
 function groupAvatarHtml(g,cls){return (g&&g.avatar)?'<img class="avatar '+(cls||'')+'" src="'+g.avatar+'">':'<div class="avatar '+(cls||'')+'" style="background:var(--green)">👥</div>';}
@@ -9432,7 +9436,7 @@ async function openUserProfile(uid){
   const fr=currentUser.isAdmin||canSeeFull(uid);
   document.getElementById('vpTitle').textContent=displayNameOf(i);
   try{ const sb=document.getElementById('vpStickyBar'); const sa=document.getElementById('vpStickyAvatar'); const sn=document.getElementById('vpStickyName'); if(sb&&sa&&sn){ sa.innerHTML=avatarHtml(i,'sm',i.name); sn.innerHTML='<span style="color:'+colorOf(i)+'">'+esc(displayNameOf(i))+'</span>'; sb.style.display=window.innerWidth<900?'flex':'none'; } }catch(e){}
-  document.getElementById('vpCoverBand').innerHTML=coverHtmlFor(fr?i:null,'cover-band');
+  document.getElementById('vpCoverBand').innerHTML=coverHtmlFor(fr?i:null,'cover-band',uid);
   document.getElementById('vpAvatarWrap').innerHTML=profilePhotoHtml(i,i.name);
   document.getElementById('vpAvatarTs').textContent=(fr&&i.avatarTs)?('Обновлено: '+fmtFull(i.avatarTs)):'';
   document.getElementById('vpName').innerHTML='<span style="color:'+colorOf(i)+'">'+esc(displayNameOf(i))+'</span>'+totemChip(i)+rockBadgeHtml(uid);
@@ -11759,7 +11763,7 @@ function renderProfile(){
   if(!currentUser)return;
   paintVisibilitySwitches();
   const i=ALL_USERS[currentUser.uid]||currentUser;
-  document.getElementById('profileCoverBand').innerHTML=coverHtmlFor(i,'cover-band');
+  document.getElementById('profileCoverBand').innerHTML=coverHtmlFor(i,'cover-band',currentUser.uid);
   document.getElementById('profileAvatarWrap').innerHTML=profilePhotoHtml(i,i.name);
   // клик по своей аватарке — редактировать стикеры/текст (убирать/добавлять) всегда
   try{
@@ -13066,7 +13070,7 @@ function visPreviewHtml(friendView){
         '<div style="font-size:11px;color:var(--text3);margin:8px 0 2px">Анкета</div>'+
         (fr?anketaHtml(i):'<div class="status-line muted" style="padding:2px 0">🔒 Скрыто</div>')+
         '<div style="font-size:11px;color:var(--text3);margin:8px 0 2px">Обложка</div>'+
-        '<div style="border-radius:8px;overflow:hidden;border:1px solid var(--surface2)">'+coverHtmlFor(fr?i:null,'cover-band')+'</div>'+
+        '<div style="border-radius:8px;overflow:hidden;border:1px solid var(--surface2)">'+coverHtmlFor(fr?i:null,'cover-band',currentUser.uid)+'</div>'+
       '</div>'+
       '<div style="border-top:1px solid var(--surface2);margin-top:10px;padding-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+
         (fr?'<div style="flex:1;min-width:120px"><button class="btn btn-primary" style="width:100%">💬 Написать</button></div>'
