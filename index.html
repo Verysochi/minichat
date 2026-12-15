@@ -725,6 +725,10 @@ img,video,canvas{max-width:100%}
    на узких экранах они свёрнуты в ОДНУ кнопку, список выезжает вверх. */
 .attach-btn{width:34px;height:34px;border-radius:50%;border:none;color:var(--text);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface2)}
 .attach-btn.recording{background:var(--red);animation:pulse 1s infinite}
+/* Кнопка видеокружка: иконка в цвете темы (эмодзи ⭕ был красным всегда),
+   во время записи — белая на красном фоне. */
+#recVideoNoteBtn{color:var(--primary)}
+#recVideoNoteBtn.recording{color:#fff}
 .send-btn{width:42px;height:42px;border-radius:50%;border:none;color:var(--primary-text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--primary)}
 /* Кнопка «ещё» открывает меню вложений вместо четырёх кнопок подряд */
 .more-btn{width:42px;height:42px;border-radius:50%;border:none;color:var(--text);font-size:19px;cursor:pointer;
@@ -1258,17 +1262,22 @@ img,video,canvas{max-width:100%}
 .notif-dropdown .notif-item div div{font-size:13px;line-height:1.3}
 .notif-dropdown .notif-item div div+div{color:var(--text3);font-size:11px;margin-top:2px}
 .notif-dropdown .unread{background:rgba(124,134,255,.06)}
+}
+/* ВАЖНО: здесь закрываем @media (min-width:900px), открытый на строке 991.
+   Раньше он закрывался только на строке 1291 — из-за этого все блоки ниже
+   (включая скрытие кнопок на узких экранах) оказывались ВЛОЖЕННЫМИ в
+   «min-width:900px», и правило вида «min-width:900 И max-width:899» никогда
+   не срабатывало: кнопка «Увед.» оставалась в нижней панели телефона. */
 @media (min-width:900px){
   /* На ПК отдельная страница уведомлений не открывается — только выдвижной список */
   body.desktop-split #notifScreen{display:none !important}
   body.desktop-split .screen.active#notifScreen{display:none !important}
   body.desktop-split .bottom-nav .nav-btn[data-screen="notifScreen"]{display:none !important}
+  /* «Профиль» в нижней панели — только на телефоне: на ПК профиль живёт
+     в левой колонке (.rail-extra), второй экземпляр в панели не нужен. */
+  .bottom-nav .nav-btn[data-screen="profileScreen"]:not(.rail-btn){display:none !important}
 }
-@media (max-width:899px){
-  /* Уведомления в мобиле — колокольчик в шапке (открывает страницу уведомлений).
-     Кнопка «Увед.» в нижней навигации была дубликатом — убрана по просьбе. */
-  .bottom-nav .nav-btn[data-screen="notifScreen"]{display:none !important}
-}
+@media (min-width:900px){
   /* Выдвижной список уведомлений (ПК) */
 .notif-dropdown{position:fixed;top:64px;right:10px;width:min(420px,calc(100vw - 20px));max-height:72vh;background:var(--surface);border:1px solid var(--surface3);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.55);z-index:950;display:flex;flex-direction:column;overflow:hidden}
 .notif-dropdown-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--surface2)}
@@ -2204,7 +2213,9 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <div class="sticker-panel" id="stickerPanel"></div>
     <div class="input-bar" id="chatInputBar">
     <button class="attach-btn" id="recBtn" onclick="toggleRecord('audio')" title="Голосовое сообщение">🎤</button>
-    <button class="attach-btn" id="recVideoNoteBtn" onclick="toggleRecord('videonote')" title="Видеокружок">⭕</button>
+    <!-- Кружок: эмодзи ⭕ рисуется красным на любой теме — рисуем иконку
+         в цвете темы (акцентный), при записи кнопка становится красной (.recording). -->
+    <button class="attach-btn" id="recVideoNoteBtn" onclick="toggleRecord('videonote')" title="Видеокружок"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="8.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg></button>
     <button class="attach-btn" onclick="toggleStickerPanel()" title="Стикеры">😊</button>
     <button class="more-btn" onclick="toggleAttachMenu()" title="Прикрепить фото, видео или файл">＋</button>
     <textarea id="msgInput" placeholder="Сообщение...   (Ctrl+Enter — новая строка)" rows="1" title="Enter — отправить, Ctrl+Enter — новая строка" oninput="autoResize(this);sendTyping();onMentionInput(this)"></textarea>
@@ -2488,7 +2499,12 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
   <button class="nav-btn" data-screen="newsScreen" onclick="showScreen('newsScreen')"><span class="nav-icon">📰</span><span>Новости</span><span class="mini-badge" id="newsBadge"></span></button>
   <button class="nav-btn active" data-screen="mainScreen" onclick="showScreen('mainScreen')"><span class="nav-icon">💬</span><span>Чаты</span><span class="mini-badge" id="chatBadge"></span></button>
   <button class="nav-btn" data-screen="friendsScreen" onclick="showScreen('friendsScreen')"><span class="nav-icon">🤝</span><span>Друзья</span><span class="mini-badge" id="peopleBadge"></span><span class="nav-friends-count" id="friendsCountNav"></span></button>
-  <button class="nav-btn" data-screen="notifScreen" id="mobileNotifNavBtn" onclick="showScreen('notifScreen')"><span class="nav-icon">🔔</span><span>Увед.</span><span class="mini-badge js-notif-badge" id="notifBadgeNav"></span></button>
+  <!-- Колокольчик в нижней панели убран по просьбе: он дублировал 🔔 в шапке
+       (верхний колокольчик остался). На его месте — «Профиль», чтобы профиль
+       был доступен снизу на телефоне. data-nav-id уникален: у кнопки
+       «Профиль» в .rail-extra уже навигационный id profileScreen, и
+       совпадение сломало бы перестановку кнопок мышкой. -->
+  <button class="nav-btn" data-screen="profileScreen" data-nav-id="profileBottom" id="mobileProfileNavBtn" onclick="showScreen('profileScreen')"><span class="nav-icon">👤</span><span>Профиль</span></button>
   <button class="nav-btn" data-screen="adminScreen" id="adminNavBtn" style="display:none" onclick="showScreen('adminScreen')"><span class="nav-icon">⚙️</span><span>Админ</span><span class="mini-badge" id="reqBadge"></span></button>
 
   <!-- Desktop left rail: extra actions under the main nav -->
@@ -2503,7 +2519,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='14.12.2026 23:05';
+const BUILD='16.12.2026 00:00';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3482,16 +3498,23 @@ const DAILY_POEMS=[
   {title:'Что такое хорошо',author:'Владимир Маяковский',years:'1893–1930',text:'Крошка сын к отцу пришёл,\nи спросила кроха:\n— Что такое хорошо\nи что такое плохо?\n\nУ меня секретов нет, —\nслушайте, детишки, —\nпапы этого ответ\nпомещаю в книжке.',img:'https://upload.wikimedia.org/wikipedia/commons/5/50/Majakovszkij.jpg'}
 ];
 const DAILY_JOKES=[
-  {j:'— Алло, это прачечная?\n— Да.\n— У вас штаны стирают?\n— Да.\n— А я их и не снимал!',m:'Когда позвонил не туда и уже пожалел',e:'📞',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Cat_looking_surprised.jpg/960px-Cat_looking_surprised.jpg'},
-  {j:'Заяц бежит по лесу, спотыкается: «Ой!»\nВолк за ним: «Ой — это мне!»\nЗаяц: «Ничего, я ещё раз крикну.»',m:'Когда наступил кому-то на ногу в автобусе и сделал вид, что это не я',e:'🐇',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Tigger_Seyranian_the_Muffin_Cat%2C_Kitten_sitting_funny.jpg/960px-Tigger_Seyranian_the_Muffin_Cat%2C_Kitten_sitting_funny.jpg'},
-  {j:'— Что такое любовь с первого взгляда?\n— Это когда забыл надеть очки.',m:'Когда увидел пиццу в холодильнике',e:'😍',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Cat-with-Paw-Stretching-Out.jpg/960px-Cat-with-Paw-Stretching-Out.jpg'},
-  {j:'— Как называется маленький самолёт?\n— Самолётик.\n— Маленький пароход?\n— Пароходик.\n— Маленький верблюд?\n— Вертолёт!',m:'Когда учитель вызвал к доске, а я уже дома',e:'🐫',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/A_Beagle_making_a_funny_face.jpg/960px-A_Beagle_making_a_funny_face.jpg'},
-  {j:'— Почему книга пошла к психологу?\n— Потому что у неё были проблемы с корешком.',m:'Когда встал не с той стороны кровати',e:'📚',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Cat_Sleeping_on_Keyboard.jpg/960px-Cat_Sleeping_on_Keyboard.jpg'},
-  {j:'— Что любит больше всего попугай?\n— Повторять!',m:'Мой брат, когда услышал мою тайну',e:'🦜',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Cat_inside_a_wong_container_funny_2025_sns_s_%281%29.jpg/960px-Cat_inside_a_wong_container_funny_2025_sns_s_%281%29.jpg'},
-  {j:'— Что любит больше всего зонт?\n— Дождь!\n— Почему?\n— Без дождя он никому не нужен.',m:'Когда обещал прийти вовремя',e:'☔',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/That_is_a_wide_yawn_%285062963659%29.jpg/960px-That_is_a_wide_yawn_%285062963659%29.jpg'},
-  {j:'— Что любит больше всего медведь?\n— Мёд!',m:'Когда открыл холодильник в три часа ночи',e:'🍯',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Tigger_Seyranian_the_Muffin_Cat%2C_Kitten_sitting_funny.jpg/960px-Tigger_Seyranian_the_Muffin_Cat%2C_Kitten_sitting_funny.jpg'},
-  {j:'— Что любит больше всего мышь?\n— Сыр!',m:'Когда нашёл монетку на улице — целое состояние',e:'🧀',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Cat_looking_surprised.jpg/960px-Cat_looking_surprised.jpg'},
-  {j:'— Что любит больше всего будильник?\n— Звонить!',m:'Когда думал, что ещё пять минут',e:'⏰',img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Cat_Sleeping_on_Keyboard.jpg/960px-Cat_Sleeping_on_Keyboard.jpg'}
+  // Настоящая классика: короткие анекдоты, которые точно знают, + настоящие
+  // узнаваемые интернет-мемы. Картинки — с CDN Tenor (media.tenor.com):
+  // он открывается и в браузере, и с телефона; imgflip с части сетей
+  // не грузится (соединение обрывается), поэтому от него отказались.
+  // Каждый мем подобран вручную и проверен: приличный, без сигарет и матов.
+  {j:'— Алло, это прачечная?\n— Да.\n— У вас штаны стирают?\n— Да.\n— А я их и не снимал!',m:'Когда друг говорит «я не троллю», а сам улыбается',e:'😈',img:'https://media.tenor.com/zGc2D7s3MAMAAAAe/troll-face-classic-meme.png'},
+  {j:'— Как называется маленький самолёт?\n— Самолётик.\n— Маленький пароход?\n— Пароходик.\n— Маленький верблюд?\n— Вертолёт!',m:'Мой вид, когда учитель сказал «домашки не будет»',e:'🤣',img:'https://media.tenor.com/oULcJgC46QwAAAAe/lmao-crying-laughing.png'},
+  {j:'— Как дела?\n— Как в сказке: то плюнь, то промахнешься.',m:'Открыл ссылку от друга, а там Рик Эстли',e:'🎤',img:'https://media.tenor.com/DilEy4yzBSwAAAAe/rick-roll-rolled.png'},
+  {j:'— Доктор, у меня болит то, когда я грущу.\n— Тогда не грустите.',m:'Когда всё по плану — большой палец вверх',e:'👍',img:'https://media.tenor.com/w1ps4KuoragAAAAe/yes-computer.png'},
+  {j:'— Девушка, этот трамвай доедет до конца?\n— До последней остановки.\n— А потом?\n— А потом в депо.',m:'Мама: «Я не злая, я просто разочарована». Я, глядя на двойку:',e:'😤',img:'https://media.tenor.com/9X8aQduqUnYAAAAe/passive-aggressive-not-mad-just-disappointed.png'},
+  {j:'Маленький мальчик пришёл к бабушке:\n— Бабушка, дай печеньки!\n— Какие печеньки? Ты что, думаешь, у меня тут пекарня?\nНа другой день:\n— Бабушка, а пекарня открылась?',m:'Написал другу целый абзац, а в ответ три слова',e:'📄',img:'https://media.tenor.com/IP8r0Xh10lUAAAAe/i-ain%27t-reading-all-that-i%27m-happy-for-u-tho.png'},
+  {j:'— Василий Иванович, а правда, что вы в молодости были поэтом?\n— Правда.\n— А что вы писали?\n— Я не писал — я воровал.',m:'Пятница вечером — и я готов танцевать',e:'🍌',img:'https://media.tenor.com/9JkCaNpgcjcAAAAe/transparent-peanut-butter-jelly-time.png'},
+  {j:'Встречаются два арбуза.\n— Ты чего такой грустный?\n— А что, мне радоваться — меня на сок пустят?',m:'Мой вид, когда на контрольной задача не из учебника',e:'😱',img:'https://media.tenor.com/470zCr_BNoUAAAAe/reaction-wtf-meme.png'},
+  {j:'Маленький мальчик просит:\n— Мам, можно мне велосипед?\n— Нет.\nЧерез неделю мать просыпается ночью: сын стоит во дворе и крутит педали.\n— Сынок, что ты делаешь?\n— Я представляю, что у меня есть велосипед.',m:'Вернулся в прошлое — а там та же двойка',e:'⏳',img:'https://media.tenor.com/Bah_vr3zY98AAAAe/back-to-the-future-marty-mcfly.png'},
+  {j:'Дежурный по станции:\n— Почему поезд опоздал?\n— Медведи на рельсах.\n— И что же?\n— Их так много, что поезд не проходит.\n— Вы погнали медведей?\n— Погнали. Только опоздание стало ещё больше: медведи ехали впереди.',m:'Смотрю на свой прошлогодний аватар: классика',e:'📸',img:'https://media.tenor.com/bLMAjcaHxRQAAAAe/classic-ricky-berwick.png'},
+  {j:'— Что такое любовь с первого взгляда?\n— Это когда забыл надеть очки.',m:'Включил камеру на уроке — и забыл, что я в пижаме',e:'🎥',img:'https://media.tenor.com/rN1PyqTPU7QAAAAe/21-21-kid-meme.png'},
+  {j:'— Привет, я Pentium.\n— А я AMD.\n— Познакомимся? А у тебя есть сестра?\n— Есть, видеокарта.',m:'Друг: «Посмотри, что прислал». Я после:',e:'👀',img:'https://media.tenor.com/efmOEdbkdycAAAAe/akakichi-no-eleven-bro.png'}
 ];
 const DAILY_GAMES=[
   {title:'Roblox: создавай своё',text:'В Roblox можно не только играть, но и создавать собственные миры в Roblox Studio. Многие популярные игры сделали сами игроки!',tip:'Совет: начни с простых obby-карт и изучай основы.',tag:'Roblox',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Roblox_2022_logo.svg/640px-Roblox_2022_logo.svg.png'},
@@ -3739,6 +3762,12 @@ function checkDailyBots(){
      ru:{w:'улы́бка',fact:'Улыбка помогает людям чувствовать себя дружелюбнее. Даже простая улыбка при встрече может сделать разговор теплее.'}}
   ];
   const wc=_dailyPick(WORD_CONCEPTS,'wconcept');
+  // Флаг Татарстана вместо эмодзи🇹🇷 (это флаг Турции, а татарский — язык
+  // Республики Татарстан). Своего эмодзи-флага у республик нет, поэтому
+  // берём настоящий флаг с Викисклада: в HTML — обычным <img>, в тексте
+  // поста — markdown-картинкой (её понимает fmtBotText).
+  const TT_FLAG_URL='https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Flag_of_Tatarstan.svg/120px-Flag_of_Tatarstan.svg.png';
+  const ttFlagImg='<img src="'+TT_FLAG_URL+'" alt="Флаг Татарстана" style="width:20px;height:14px;object-fit:cover;vertical-align:-2px;border-radius:3px">';
   const wEn=wc.en, wJp=wc.jp, wTt=wc.tt, wDe=wc.de, wFr=wc.fr, wZh=wc.zh, wRu=wc.ru;
   const wordsText=[
     '📚 *Слово дня на разных языках: '+wc.concept+'*',
@@ -3748,7 +3777,7 @@ function checkDailyBots(){
     '🇫🇷 Французский: **'+wFr.w+'** ['+wFr.ru+'] — '+wFr.tr,
     '🇨🇳 Китайский: **'+wZh.han+'** ('+wZh.pinyin+', ['+wZh.ru+']) — '+wZh.tr,
     '🇯🇵 Японский: **'+wJp.kanji+'** ('+wJp.hira+', '+wJp.romaji+') — '+wJp.tr,
-    '🇹🇷 Татарский: **'+wTt.w+'** ['+wTt.ru+'] — '+wTt.tr,
+    '![флаг Татарстана]('+TT_FLAG_URL+') Татарский: **'+wTt.w+'** ['+wTt.ru+'] — '+wTt.tr,
     '🇷🇺 Русский: **'+wRu.w+'** — '+wRu.fact,
     '',
     '*Одно слово — семь языков!* ✨'
@@ -3770,7 +3799,7 @@ function checkDailyBots(){
     +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(251,191,36,.08)"><b style="color:#fde68a">🇩🇪 Немецкий</b><br>Латиница + умлауты Ä Ö Ü и ß. Пример: Straße [штра́сэ] — улица.</div>'
     +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(168,85,247,.08)"><b style="color:#d8b4fe">🇫🇷 Французский</b><br>Латиница с акцентами: é è ê ç. Многие буквы на конце не читаются.</div>'
     +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(244,63,94,.08)"><b style="color:#fda4af">🇨🇳 Китайский</b><br>Иероглифы + пиньинь (латинская запись произношения с тонами): 朋友 péngyǒu.</div>'
-    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(34,197,94,.08)"><b style="color:#86efac">🇹🇷 Татарский</b><br>Кириллица с особыми буквами: Ә ә, Ө ө, Ү ү, Җ җ, Ң ң, Һ һ.</div>'
+    +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(34,197,94,.08)"><b style="color:#86efac">'+ttFlagImg+'Татарский</b><br>Кириллица с особыми буквами: Ә ә, Ө ө, Ү ү, Җ җ, Ң ң, Һ һ.</div>'
     +'<div style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(245,158,11,.08)"><b style="color:#fcd34d">🇷🇺 Русский</b><br>Кириллица, 33 буквы. Важно ударение.</div>'
     +'</div></details>';
   const heroBlock = wc.img ? '<div style="margin:0 0 12px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)"><img src="'+escH(wc.img)+'" alt="'+escH(wc.concept)+'" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:contain;background:#0f172a;display:block" onerror="this.parentNode.style.display=\'none\'"><div style="padding:10px 12px;font-size:13px;color:rgba(255,255,255,.78)">🖼️ Слово дня: <b style="color:#fff">'+escH(wc.concept)+'</b> — одно понятие на разных языках. Попробуй сказать его вслух на каждом языке!</div></div>' : '';
@@ -3812,7 +3841,7 @@ function checkDailyBots(){
       {k:'Перевод',v:'<b style="color:#fecdd3">'+escH(wJp.tr)+'</b>'},
       {k:'Значение',v:escH(wJp.def)}
     ])
-    +wordCard('Татарский','#4ade80','🇹🇷','<span style="color:#86efac">'+escH(wTt.w)+'</span>',[
+    +wordCard('Татарский','#4ade80',ttFlagImg,'<span style="color:#86efac">'+escH(wTt.w)+'</span>',[
       {k:'Транскрипция (рус.)',v:'<i style="color:rgba(255,255,255,.7)">['+escH(wTt.ru)+']</i>'},
       {k:'Перевод',v:'<b style="color:#bbf7d0">'+escH(wTt.tr)+'</b>'},
       {k:'Значение',v:escH(wTt.def)}
@@ -9096,25 +9125,28 @@ function chatActionsHtml(cid, profileJs, opts){
   const showProfile=!!(opts&&opts.profile!==false && profileJs);
   return '<div style="display:flex;gap:3px;flex:none;align-items:center;margin-left:4px">'+
     (showProfile?'<button class="btn btn-ghost btn-sm" style="width:28px;height:28px;min-height:28px;padding:0;border-radius:9px;font-size:13px" title="Профиль" onclick="event.stopPropagation();'+profileJs+'">👤</button>':'')+
-    '<button class="btn btn-ghost btn-sm" style="width:28px;height:28px;min-height:28px;padding:0;border-radius:9px;font-size:13px;'+(pinned?'color:var(--primary);':'opacity:.75;')+'" title="'+(pinned?'Открепить чат':'Закрепить чат')+'" onclick="event.stopPropagation();toggleChatPin(\''+escA(cid)+'\',event)">'+(pinned?'📌':'📍')+'</button>'+
+    /* Иконка закрепления: раньше здесь был красный эмодзи 📍/📌 — он красный
+       на любой теме. Рисуем булавку в цвете темы: закреплённая — акцентный
+       цвет (--primary), обычная — цвет вторичного текста. */
+    '<button class="btn btn-ghost btn-sm" style="width:28px;height:28px;min-height:28px;padding:0;border-radius:9px;font-size:13px;line-height:0;'+(pinned?'color:var(--primary);':'color:var(--text2);opacity:.85;')+'" title="'+(pinned?'Открепить чат':'Закрепить чат')+'" onclick="event.stopPropagation();toggleChatPin(\''+escA(cid)+'\',event)"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></button>'+
     '<button class="btn btn-ghost btn-sm" style="width:28px;height:28px;min-height:28px;padding:0;border-radius:9px;font-size:13px;'+(muted?'color:var(--red);':'opacity:.75;')+'" title="'+(muted?'Включить уведомления':'Отключить уведомления')+'" onclick="event.stopPropagation();toggleChatMute(\''+escA(cid)+'\',event)">'+(muted?'🔕':'🔔')+'</button>'+
   '</div>';
 }
 function dmItem(cid,i){const ou=i.otherUid,info=ALL_USERS[ou],n=nameOf(ou,i.otherName);
   const pinned=isChatPinned(cid);
   const d=document.createElement('div');d.className='chat-item'+(pinned?' pinned-chat':'');d.onclick=()=>openChat(cid,ou);
-  d.innerHTML=avatarHtml(info,'',n)+'<div class="chat-info"><div class="chat-name"><span class="clickable" style="color:'+colorOf(info)+';cursor:pointer" onclick="event.stopPropagation();openUserProfile(\''+escA(ou)+'\')">'+esc(n)+'</span>'+(pinned?' <span title="Закреплён" style="font-size:11px">📌</span>':'')+(isOnline(info)?' <span title="онлайн '+esc(deviceLabelOf(info)||'')+'" style="font-size:11px;opacity:.9">'+esc(deviceIconOf(info)||'🟢')+'</span>':'')+totemChip(info)+'</div><div class="chat-last">'+esc(i.lastMsg||'')+'</div></div><div style="text-align:right"><div class="chat-time">'+formatTime(i.lastTs)+'</div>'+((i.unread>0)?'<div class="chat-badge" style="margin-top:3px">'+i.unread+'</div>':'')+'</div>'+chatActionsHtml(cid,"openUserProfile('"+escA(ou)+"')");
+  d.innerHTML=avatarHtml(info,'',n)+'<div class="chat-info"><div class="chat-name"><span class="clickable" style="color:'+colorOf(info)+';cursor:pointer" onclick="event.stopPropagation();openUserProfile(\''+escA(ou)+'\')">'+esc(n)+'</span>'+(pinned?' <span title="Закреплён" style="display:inline-flex;vertical-align:-1px;color:var(--primary)"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></span>':'')+(isOnline(info)?' <span title="онлайн '+esc(deviceLabelOf(info)||'')+'" style="font-size:11px;opacity:.9">'+esc(deviceIconOf(info)||'🟢')+'</span>':'')+totemChip(info)+'</div><div class="chat-last">'+esc(i.lastMsg||'')+'</div></div><div style="text-align:right"><div class="chat-time">'+formatTime(i.lastTs)+'</div>'+((i.unread>0)?'<div class="chat-badge" style="margin-top:3px">'+i.unread+'</div>':'')+'</div>'+chatActionsHtml(cid,"openUserProfile('"+escA(ou)+"')");
   return d;}
 // Пустой чат: друг есть, сообщений ещё не было — пишем первым
 function dmEmptyItem(cid,ou){
   const info=ALL_USERS[ou],n=nameOf(ou);
   const pinned=isChatPinned(cid);
   const d=document.createElement('div');d.className='chat-item'+(pinned?' pinned-chat':'');d.onclick=()=>openChat(cid,ou);
-  d.innerHTML=avatarHtml(info,'',n)+'<div class="chat-info"><div class="chat-name"><span class="clickable" style="color:'+colorOf(info)+';cursor:pointer" onclick="event.stopPropagation();openUserProfile(\''+escA(ou)+'\')">'+esc(n)+'</span>'+(pinned?' <span title="Закреплён" style="font-size:11px">📌</span>':'')+(isOnline(info)?' <span title="онлайн '+esc(deviceLabelOf(info)||'')+'" style="font-size:11px;opacity:.9">'+esc(deviceIconOf(info)||'🟢')+'</span>':'')+totemChip(info)+'</div><div class="chat-last" style="opacity:.7">💬 Чат пуст — напиши первым</div></div><div style="text-align:right"><div class="chat-time" style="opacity:.5">новый</div></div>'+chatActionsHtml(cid,"openUserProfile('"+escA(ou)+"')");
+  d.innerHTML=avatarHtml(info,'',n)+'<div class="chat-info"><div class="chat-name"><span class="clickable" style="color:'+colorOf(info)+';cursor:pointer" onclick="event.stopPropagation();openUserProfile(\''+escA(ou)+'\')">'+esc(n)+'</span>'+(pinned?' <span title="Закреплён" style="display:inline-flex;vertical-align:-1px;color:var(--primary)"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></span>':'')+(isOnline(info)?' <span title="онлайн '+esc(deviceLabelOf(info)||'')+'" style="font-size:11px;opacity:.9">'+esc(deviceIconOf(info)||'🟢')+'</span>':'')+totemChip(info)+'</div><div class="chat-last" style="opacity:.7">💬 Чат пуст — напиши первым</div></div><div style="text-align:right"><div class="chat-time" style="opacity:.5">новый</div></div>'+chatActionsHtml(cid,"openUserProfile('"+escA(ou)+"')");
   return d;}
 function groupItem(gid,g,un){const pinned=isChatPinned(gid);
   const d=document.createElement('div');d.className='chat-item'+(pinned?' pinned-chat':'');d.onclick=()=>openChat(gid,null);
-  d.innerHTML=groupAvatarHtml(g)+'<div class="chat-info"><div class="chat-name">'+esc(g.name||'Группа')+(pinned?' <span title="Закреплён" style="font-size:11px">📌</span>':'')+'</div><div class="chat-last">'+esc(g.lastMsg||'')+'</div></div><div style="text-align:right"><div class="chat-time">'+formatTime(g.lastTs)+'</div>'+((un>0)?'<div class="chat-badge" style="margin-top:3px">'+un+'</div>':'')+'</div>'+chatActionsHtml(gid,"openChat('"+escA(gid)+"',null);setTimeout(function(){showScreen('groupInfoScreen')},200)");
+  d.innerHTML=groupAvatarHtml(g)+'<div class="chat-info"><div class="chat-name">'+esc(g.name||'Группа')+(pinned?' <span title="Закреплён" style="display:inline-flex;vertical-align:-1px;color:var(--primary)"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></span>':'')+'</div><div class="chat-last">'+esc(g.lastMsg||'')+'</div></div><div style="text-align:right"><div class="chat-time">'+formatTime(g.lastTs)+'</div>'+((un>0)?'<div class="chat-badge" style="margin-top:3px">'+un+'</div>':'')+'</div>'+chatActionsHtml(gid,"openChat('"+escA(gid)+"',null);setTimeout(function(){showScreen('groupInfoScreen')},200)");
   return d;}
 
 // ===== ДРУЗЬЯ/ПРОФИЛИ =====
@@ -10441,6 +10473,9 @@ function fmtBotText(s){
   h=h.replace(/\*\*(.+?)\*\*/g,'<b style="font-size:1.08em;letter-spacing:.2px">$1</b>');
   h=h.replace(/\*(.+?)\*/g,'<i>$1</i>');
   h=h.replace(/`(.+?)`/g,'<code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:6px">$1</code>');
+  // Markdown-картинка ![подпись](https://…) — например, флаг Татарстана в посте
+  // «Слово дня»: у татарского языка нет своего эмодзи-флага (🇹🇷 — это Турция).
+  h=h.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g,'<img src="$2" alt="$1" style="height:1.1em;max-width:100%;vertical-align:-.22em;border-radius:3px">');
   return h;
 }
 function renderNews(){
@@ -11226,7 +11261,12 @@ const PET_STAGES = ['egg','baby','child','teen','adult'];
 const PET_STAGE_LABEL = { egg:'Тотем', baby:'Младенец', child:'Ребёнок', teen:'Подросток', adult:'Взрослый', dead:'Ушёл', runaway:'Сбежал' };
 const PET_STAGE_EMOJI = { egg:'🗿', baby:'🐣', child:'🐥', teen:'🦮', adult:'🐕', dead:'💀', runaway:'👋' };
 // Сколько игровых минут длится каждая стадия (до эволюции)
-const PET_STAGE_DURATION = { egg:60, baby:480, child:720, teen:960, adult:0 }; // игровых минут на стадию: baby ~48 мин реального времени
+// Игровых минут на стадию. Масштаб: PET_TIME_SCALE=6000 → 1 реальная минута
+// = 10 игровых, то есть baby длился ~48 минут «с приложением в руках» —
+// питомец взрослел за 3–4 часа, что оказалось слишком быстро.
+// Теперь: baby ~6 ч, child ~9 ч, teen ~12 ч открытого приложения (≈7,5×
+// медленнее). Офлайн рост ограничен кэпом 60 игровых часов за раз в petCompute.
+const PET_STAGE_DURATION = { egg:60, baby:3600, child:5400, teen:7200, adult:0 };
 // Ускорение времени: реальных миллисекунд на 1 игровую минуту
 const PET_TIME_SCALE = 6000; // 6 сек реально = 1 игровая минута
 // Пороги шкал (из 100)
