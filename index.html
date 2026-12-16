@@ -170,6 +170,10 @@ body.booting #bootLoader{position:fixed;inset:0;z-index:900;display:flex;flex-di
 .seg-read{flex:0 0 auto;width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:9px;font-weight:600;padding:4px}
 .seg-read .ri{font-size:15px;line-height:1;color:var(--primary)}
 .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* Нативный scroll anchoring Chrome дергал ленту при пересборке карточек
+   (голос в опросе, реакция): позиция восстанавливалась вручную, а браузер
+   тут же корректировал её сам. Отключаем для ленты — позицию держит renderNews. */
+#newsScroll{overflow-anchor:none}
 .mc-rubber{transition:transform .28s cubic-bezier(.22,1,.36,1);will-change:transform}
 .mc-rubber.mc-rubber-drag{transition:none}
 .chat-item,.user-item{display:flex;align-items:center;padding:11px 14px;gap:10px;cursor:pointer;border-bottom:1px solid var(--surface);-webkit-tap-highlight-color:transparent}
@@ -2204,7 +2208,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <div class="attach-menu" id="attachMenu">
       <button class="row" onclick="closeAttachMenu();addMediaToContainer('chat')">🖼 Фото или видео</button>
       <button class="row" onclick="closeAttachMenu();toggleRecord('audio')">🎤 Голосовое сообщение</button>
-      <button class="row" onclick="closeAttachMenu();toggleRecord('videonote')">⭕ Видеокружок</button>
+      <button class="row" onclick="closeAttachMenu();toggleRecord('videonote')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--primary)" stroke-width="2.2" aria-hidden="true" style="flex:0 0 auto"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="3.4" fill="var(--primary)" stroke="none"/></svg> Видеокружок</button>
       <button class="row" onclick="closeAttachMenu();addFileToContainer()">📎 Любой файл</button>
       <button class="row" onclick="closeAttachMenu();addMediaUrl('chat')">▶ Медиа по ссылке (YouTube/фото/видео)</button>
       <button class="row" onclick="closeAttachMenu();openLinkAdd('chat')">🔗 Добавить ссылку с названием</button>
@@ -2519,7 +2523,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='16.12.2026 00:00';
+const BUILD='16.12.2026 18:58';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -4592,9 +4596,11 @@ function startListeners(){
     // комментария, а просто обновляем саму ветку.
     const openC=!!(CP&&CP.base==='news'&&CP.id);
     const sig=stableSig(s.val(),openC?CP.id:null);
+    const prevNews=lastNews;
     lastNews=s.val();
     if(sig===lastNewsSig){patchRockButtons();if(CP)renderCommentsPanel();return;}
     lastNewsSig=sig;
+    if(patchNewsPolls(prevNews,lastNews)===true){ if(CP)renderCommentsPanel(); return; }
     renderNews();
     if(openC)renderCommentsPanel();
   });
@@ -6660,7 +6666,7 @@ function notifyIncoming(m, chatId){
   notifyBrowser('💬 '+n,prev,link,'chat-'+cid);
 }
 function ticksHtml(m){if(currentIsGroup||m.sender!==currentUser.uid)return '';if(m.read)return '<span class="ticks ticks-read">✓✓</span>';if(m.deliv)return '<span class="ticks">✓✓</span>';return '<span class="ticks">✓</span>';}
-function previewFor(t,n){return t==='image'?'🖼 Фото':t==='audio'?'🎤 Голос':t==='videonote'?'⭕ Видеокружок':t==='video'?'🎥 Видео':t==='embed'?'▶ Видео/ссылка':t==='call'?'📞 Звонок':(isSongFile(n)?'🎵 ':'📎 ')+(n||'Файл');}
+function previewFor(t,n){return t==='image'?'🖼 Фото':t==='audio'?'🎤 Голос':t==='videonote'?'○ Видеокружок':t==='video'?'🎥 Видео':t==='embed'?'▶ Видео/ссылка':t==='call'?'📞 Звонок':(isSongFile(n)?'🎵 ':'📎 ')+(n||'Файл');}
 function commitMessage(chatId,key,payload,preview){
   db.ref('messages/'+chatId+'/'+key).set(payload);
   clearStaleNotif(chatId);   // ответил — напоминание больше не нужно
@@ -8523,7 +8529,7 @@ function toastRecProblem(why){
   let msg;
   if(/микрофон|звук/i.test(w)) msg='🎤 Микрофон не пишет звук ('+w+'). Проверь разрешение микрофона и запиши ещё раз.';
   else if(/камер|изображен/i.test(w)) msg='📷 Камера не даёт картинку ('+w+'). Проверь разрешение камеры и запиши ещё раз.';
-  else if(isVid) msg='⭕ Видео не записалось ('+(w||'формат не отдал данные')+'). Запиши ещё раз — формат подберётся сам.';
+  else if(isVid) msg='○ Видео не записалось ('+(w||'формат не отдал данные')+'). Запиши ещё раз — формат подберётся сам.';
   else msg='🎤 Голос не записался ('+(w||'формат не отдал данные')+'). Запиши ещё раз — формат подберётся сам.';
   toast(msg,true);
 }
@@ -9135,7 +9141,7 @@ function chatActionsHtml(cid, profileJs, opts){
 function dmItem(cid,i){const ou=i.otherUid,info=ALL_USERS[ou],n=nameOf(ou,i.otherName);
   const pinned=isChatPinned(cid);
   const d=document.createElement('div');d.className='chat-item'+(pinned?' pinned-chat':'');d.onclick=()=>openChat(cid,ou);
-  d.innerHTML=avatarHtml(info,'',n)+'<div class="chat-info"><div class="chat-name"><span class="clickable" style="color:'+colorOf(info)+';cursor:pointer" onclick="event.stopPropagation();openUserProfile(\''+escA(ou)+'\')">'+esc(n)+'</span>'+(pinned?' <span title="Закреплён" style="display:inline-flex;vertical-align:-1px;color:var(--primary)"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></span>':'')+(isOnline(info)?' <span title="онлайн '+esc(deviceLabelOf(info)||'')+'" style="font-size:11px;opacity:.9">'+esc(deviceIconOf(info)||'🟢')+'</span>':'')+totemChip(info)+'</div><div class="chat-last">'+esc(i.lastMsg||'')+'</div></div><div style="text-align:right"><div class="chat-time">'+formatTime(i.lastTs)+'</div>'+((i.unread>0)?'<div class="chat-badge" style="margin-top:3px">'+i.unread+'</div>':'')+'</div>'+chatActionsHtml(cid,"openUserProfile('"+escA(ou)+"')");
+  d.innerHTML=avatarHtml(info,'',n)+'<div class="chat-info"><div class="chat-name"><span class="clickable" style="color:'+colorOf(info)+';cursor:pointer" onclick="event.stopPropagation();openUserProfile(\''+escA(ou)+'\')">'+esc(n)+'</span>'+(pinned?' <span title="Закреплён" style="display:inline-flex;vertical-align:-1px;color:var(--primary)"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></span>':'')+(isOnline(info)?' <span title="онлайн '+esc(deviceLabelOf(info)||'')+'" style="font-size:11px;opacity:.9">'+esc(deviceIconOf(info)||'🟢')+'</span>':'')+totemChip(info)+'</div><div class="chat-last">'+esc(i.lastMsg||'').replace(/⭕/g,'○')+'</div></div><div style="text-align:right"><div class="chat-time">'+formatTime(i.lastTs)+'</div>'+((i.unread>0)?'<div class="chat-badge" style="margin-top:3px">'+i.unread+'</div>':'')+'</div>'+chatActionsHtml(cid,"openUserProfile('"+escA(ou)+"')");
   return d;}
 // Пустой чат: друг есть, сообщений ещё не было — пишем первым
 function dmEmptyItem(cid,ou){
@@ -9146,7 +9152,7 @@ function dmEmptyItem(cid,ou){
   return d;}
 function groupItem(gid,g,un){const pinned=isChatPinned(gid);
   const d=document.createElement('div');d.className='chat-item'+(pinned?' pinned-chat':'');d.onclick=()=>openChat(gid,null);
-  d.innerHTML=groupAvatarHtml(g)+'<div class="chat-info"><div class="chat-name">'+esc(g.name||'Группа')+(pinned?' <span title="Закреплён" style="display:inline-flex;vertical-align:-1px;color:var(--primary)"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></span>':'')+'</div><div class="chat-last">'+esc(g.lastMsg||'')+'</div></div><div style="text-align:right"><div class="chat-time">'+formatTime(g.lastTs)+'</div>'+((un>0)?'<div class="chat-badge" style="margin-top:3px">'+un+'</div>':'')+'</div>'+chatActionsHtml(gid,"openChat('"+escA(gid)+"',null);setTimeout(function(){showScreen('groupInfoScreen')},200)");
+  d.innerHTML=groupAvatarHtml(g)+'<div class="chat-info"><div class="chat-name">'+esc(g.name||'Группа')+(pinned?' <span title="Закреплён" style="display:inline-flex;vertical-align:-1px;color:var(--primary)"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></span>':'')+'</div><div class="chat-last">'+esc(g.lastMsg||'').replace(/⭕/g,'○')+'</div></div><div style="text-align:right"><div class="chat-time">'+formatTime(g.lastTs)+'</div>'+((un>0)?'<div class="chat-badge" style="margin-top:3px">'+un+'</div>':'')+'</div>'+chatActionsHtml(gid,"openChat('"+escA(gid)+"',null);setTimeout(function(){showScreen('groupInfoScreen')},200)");
   return d;}
 
 // ===== ДРУЗЬЯ/ПРОФИЛИ =====
@@ -9853,7 +9859,7 @@ function renderSpy(){
     const es=Object.entries(seen).sort((x,y)=>(y[1].lastTs||0)-(x[1].lastTs||0));b.innerHTML='';
     if(!es.length){b.innerHTML='<div style="color:var(--text3);font-size:13px">Личных чатов нет</div>';return;}
     es.forEach(([cid,i])=>{const p=cid.split('_');const d=document.createElement('div');d.className='admin-user';
-      d.innerHTML='<div style="min-width:0"><div style="font-weight:600">'+esc(nameOf(p[0]))+' ↔ '+esc(nameOf(p[1]))+'</div><div style="color:var(--text2);font-size:12px">'+esc(i.lastMsg||'')+'</div></div><button class="btn btn-outline btn-sm" style="width:auto" onclick="openChat(\''+cid+'\',\''+p[0]+'\',true)">👁</button>';
+      d.innerHTML='<div style="min-width:0"><div style="font-weight:600">'+esc(nameOf(p[0]))+' ↔ '+esc(nameOf(p[1]))+'</div><div style="color:var(--text2);font-size:12px">'+esc(i.lastMsg||'').replace(/⭕/g,'○')+'</div></div><button class="btn btn-outline btn-sm" style="width:auto" onclick="openChat(\''+cid+'\',\''+p[0]+'\',true)">👁</button>';
       b.appendChild(d);});});
 }
 // ===== НОВОСТИ =====
@@ -10477,6 +10483,42 @@ function fmtBotText(s){
   // «Слово дня»: у татарского языка нет своего эмодзи-флага (🇹🇷 — это Турция).
   h=h.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g,'<img src="$2" alt="$1" style="height:1.1em;max-width:100%;vertical-align:-.22em;border-radius:3px">');
   return h;
+}
+// Голос в опросе меняет подпись ленты (stableSig), и лента пересобиралась
+// целиком: карточки создавались заново, страница подпрыгивала прямо под
+// пальцем в момент нажатия на ответ. Если изменились ТОЛЬКО голоса опросов —
+// обновляем сами блоки опросов на месте, ничего не пересоздавая:
+// позиция прокрутки, высота карточек и фокус не меняются вообще.
+// Возвращает true, если опросы обновлены на месте; null — нужна полная перерисовка.
+function patchNewsPolls(oldVal,newVal){
+  try{
+    oldVal=oldVal||{}; newVal=newVal||{};
+    const ids=new Set([...Object.keys(oldVal),...Object.keys(newVal)]);
+    const changed=[];
+    for(const id of ids){
+      const o=oldVal[id], n=newVal[id];
+      if(o===n) continue;
+      if(!o||!n) return null;                                  // новость добавилась/удалилась
+      const op=o.poll, np=n.poll;
+      const oRest=Object.assign({},o); delete oRest.poll;
+      const nRest=Object.assign({},n); delete nRest.poll;
+      if(JSON.stringify(oRest)!==JSON.stringify(nRest)) return null;  // изменилось что-то кроме опроса
+      if(JSON.stringify(op||null)===JSON.stringify(np||null)) continue;
+      if(!np) return null;                                     // опроса больше нет — надо пересобрать
+      changed.push(id);
+    }
+    if(!changed.length) return null;
+    for(const id of changed){
+      const box=document.querySelector('.poll-box[data-poll-msg="'+id+'"]');
+      if(!box) return null;                                    // блока нет в DOM (экран не открыт) — как раньше
+      const tmp=document.createElement('div');
+      tmp.innerHTML=pollHtml(newVal[id],id,'news');
+      const fresh=tmp.firstElementChild;
+      if(!fresh) return null;
+      box.replaceWith(fresh);
+    }
+    return true;
+  }catch(e){ return null; }
 }
 function renderNews(){
   const list=document.getElementById('newsList');if(!list||!currentUser)return;
