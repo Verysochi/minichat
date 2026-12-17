@@ -161,6 +161,8 @@ body.booting #bootLoader{position:fixed;inset:0;z-index:900;display:flex;flex-di
     .desk-nav-btn{display:inline-flex}
     .desktop-root-back{display:none !important}
   }
+  /* На телефоне профиль доступен только снизу — верхние 👤 убраны (просьба). */
+  @media (max-width:899px){ .prof-btn{display:none!important} }
 .mini-badge{position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 4px;animation:badgePop .3s ease}
 .mini-badge.active{display:flex}
 @keyframes badgePop{0%{transform:scale(0)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
@@ -448,6 +450,40 @@ div.profile-photo{display:flex;align-items:center;justify-content:center;font-si
 .fx-tiger{font-size:20px;animation:fxPop 1.3s cubic-bezier(.25,.9,.35,1) forwards}
 .fx-elephant{font-size:20px;animation:fxStomp 1.6s ease-in forwards}
 .fx-parrot{font-size:20px;animation:fxFlit 1.4s cubic-bezier(.3,.8,.4,1) forwards}
+/* Новогодние реакции: у каждой своя «тема» движения, а не общий взрыв */
+.fx-tree,.fx-snow,.fx-gift,.fx-star{position:fixed;z-index:900;pointer-events:none;line-height:1;transform:translate(-50%,-50%)}
+.fx-tree{font-size:24px;animation:fxGrow 1.55s cubic-bezier(.3,.9,.4,1) forwards}
+.fx-snow{font-size:20px;animation:fxSnowfall 1.6s ease-in forwards}
+.fx-gift{font-size:21px;animation:fxUnwrap 1.45s cubic-bezier(.25,.9,.35,1) forwards}
+.fx-star{font-size:21px;animation:fxTwinkle 1.55s ease-in-out forwards}
+/* 🎄 — ёлки вырастают из точки, качаются и улетают вверх */
+@keyframes fxGrow{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.1) rotate(-14deg)}
+  40%{opacity:1;transform:translate(calc(-50% + var(--dx)*.6),calc(-50% + var(--dy)*.6)) scale(1.5) rotate(6deg)}
+  65%{opacity:.95;transform:translate(calc(-50% + var(--dx)*.75),calc(-50% + var(--dy)*.75)) scale(1.15) rotate(-5deg)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.7) rotate(10deg)}
+}
+/* ☃️ — снежный вихрь: взлетает в стороны и оседает вниз */
+@keyframes fxSnowfall{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0)}
+  25%{opacity:1;transform:translate(calc(-50% + var(--dx)*.7),calc(-50% + var(--dy)*.5)) scale(1.15) rotate(60deg)}
+  60%{opacity:.95;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)*.8)) scale(1) rotate(160deg)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)*.8),calc(-50% + var(--dy) + 46px)) scale(.75) rotate(280deg)}
+}
+/* 🎁 — подскок-распаковка: выпрыгивает и разлетается ленточками */
+@keyframes fxUnwrap{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-20deg)}
+  35%{opacity:1;transform:translate(calc(-50% + var(--dx)*.5),calc(-50% + var(--dy)*.9 - 26px)) scale(1.4) rotate(12deg)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.65) rotate(var(--rot))}
+}
+/* ⭐ — искры по кругу с мерцанием */
+@keyframes fxTwinkle{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}
+  30%{opacity:1;transform:translate(calc(-50% + var(--dx)*.55),calc(-50% + var(--dy)*.55)) scale(1.35) rotate(90deg)}
+  55%{opacity:.55;transform:translate(calc(-50% + var(--dx)*.8),calc(-50% + var(--dy)*.8)) scale(1.05) rotate(200deg)}
+  80%{opacity:1;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(320deg)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.7) rotate(430deg)}
+}
 @keyframes fxBounce{
   0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
   40%{opacity:1;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2)}
@@ -1832,7 +1868,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="header-btn desk-nav-btn" onclick="showScreen('profileScreen')" title="Профиль"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="openNotifDropdown()"><span class="hicon">🔔</span><span class="mini-badge js-notif-badge" id="notifBadgeMain"></span></button>
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
-    <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
+    <button class="header-btn prof-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()"><span class="hicon">🚪</span></button>
   </div>
   <div class="seg">
@@ -1849,7 +1885,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="header-btn desk-nav-btn" onclick="showScreen('mainScreen')" title="Чаты"><span class="hicon">💬</span></button>
     <button class="header-btn" onclick="openNotifDropdown()"><span class="hicon">🔔</span><span class="mini-badge js-notif-badge"></span></button>
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
-    <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
+    <button class="header-btn prof-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()"><span class="hicon">🚪</span></button>
   </div>
   <div class="news-ctlbar">
@@ -1900,7 +1936,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="header-btn desk-nav-btn" onclick="showScreen('friendsScreen')" title="Друзья"><span class="hicon">🤝</span></button>
     <button class="header-btn" onclick="openNotifDropdown()"><span class="hicon">🔔</span><span class="mini-badge js-notif-badge"></span></button>
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
-    <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
+    <button class="header-btn prof-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()"><span class="hicon">🚪</span></button>
   </div>
   <div class="seg">
@@ -1930,7 +1966,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <div class="header-col"><h2>🤝 Друзья</h2></div>
     <button class="header-btn" onclick="openNotifDropdown()"><span class="hicon">🔔</span><span class="mini-badge js-notif-badge"></span></button>
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
-    <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
+    <button class="header-btn prof-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()"><span class="hicon">🚪</span></button>
   </div>
   <div class="scroll">
@@ -1982,7 +2018,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <div class="header-col"><h2>🔔 Уведомления</h2></div>
     <button class="btn btn-outline btn-sm" style="width:auto;flex:none" onclick="markAllNotifsRead()" title="Отметить все уведомления прочитанными">✓ Прочитать все</button>
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
-    <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
+    <button class="header-btn prof-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()"><span class="hicon">🚪</span></button>
   </div>
   <div class="scroll" id="notifList"></div>
@@ -2098,7 +2134,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <div class="header-col"><h2>✏️ Редактор профиля</h2></div>
     <button class="header-btn" onclick="openNotifDropdown()"><span class="hicon">🔔</span><span class="mini-badge js-notif-badge"></span></button>
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
-    <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
+    <button class="header-btn prof-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()"><span class="hicon">🚪</span></button>
   </div>
   <div class="profile-wrap">
@@ -2185,7 +2221,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <h2 id="vpTitle">Профиль</h2>
     <button class="header-btn" onclick="openNotifDropdown()"><span class="hicon">🔔</span><span class="mini-badge js-notif-badge"></span></button>
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
-    <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
+    <button class="header-btn prof-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()"><span class="hicon">🚪</span></button>
   </div>
 <button type="button" class="xmas-tab" onclick="openXmasTree()" aria-label="Ёлочка"><span class="xmas-tab-st">🎄</span><span class="xmas-tab-txt"><i>Ё</i><i>л</i><i>о</i><i>ч</i><i>к</i><i>а</i></span></button>
@@ -2265,7 +2301,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="header-btn" onclick="openMsgSearch()" title="Поиск по сообщениям"><span class="hicon">🔍</span></button>
     <button class="header-btn" onclick="openNotifDropdown()"><span class="hicon">🔔</span><span class="mini-badge js-notif-badge"></span></button>
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
-    <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
+    <button class="header-btn prof-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()"><span class="hicon">🚪</span></button>
     </div>
     <button class="header-btn chat-more-btn" id="chatMoreBtn" onclick="toggleChatActions()" title="Ещё">⋯</button>
@@ -2315,7 +2351,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <h2 id="giTitle">Группа</h2>
     <button class="header-btn" onclick="openNotifDropdown()"><span class="hicon">🔔</span><span class="mini-badge js-notif-badge"></span></button>
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
-    <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
+    <button class="header-btn prof-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()"><span class="hicon">🚪</span></button>
   </div>
   <div class="scroll">
@@ -2369,7 +2405,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <div class="header-col"><h2>⚙️ Админ-панель</h2></div>
     <button class="header-btn" onclick="openNotifDropdown()"><span class="hicon">🔔</span><span class="mini-badge js-notif-badge"></span></button>
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
-    <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
+    <button class="header-btn prof-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()"><span class="hicon">🚪</span></button>
   </div>
   <div class="scroll">
@@ -2415,7 +2451,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="header-btn back-btn" onclick="showScreen('adminScreen')"><span class="hicon">←</span></button>
     <button class="header-btn" onclick="openNotifDropdown()"><span class="hicon">🔔</span><span class="mini-badge js-notif-badge"></span></button>
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
-    <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
+    <button class="header-btn prof-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()"><span class="hicon">🚪</span></button>
   </div>
   <div class="seg sessions-tabs">
@@ -2605,7 +2641,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='17.12.2026 21:08';
+const BUILD='17.12.2026 22:56';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -7211,7 +7247,12 @@ const FX_THEME={
   '❤️':{cls:'fx-heart',glyph:'❤️',n:12,mode:'up',life:1500},
   '🔥':{cls:'fx-ember',glyph:'🔥',n:12,mode:'pop',life:1350},
   '😂':{cls:'fx-tear',glyph:'😂',n:10,mode:'side',life:1100},
-  '😢':{cls:'fx-drop',glyph:'😢',n:12,mode:'down',life:1400}
+  '😢':{cls:'fx-drop',glyph:'😢',n:12,mode:'down',life:1400},
+  /* Новогодние */
+  '🎄':{cls:'fx-tree',glyph:'🎄',n:9,mode:'grow',life:1550},
+  '☃️':{cls:'fx-snow',glyph:'☃️',n:12,mode:'snow',life:1600},
+  '🎁':{cls:'fx-gift',glyph:'🎁',n:10,mode:'unwrap',life:1450},
+  '⭐':{cls:'fx-star',glyph:'⭐',n:14,mode:'twinkle',life:1550}
 };
 // Забираем описания животных из TOTEM_RX, чтобы анимация и тотем не разъехались
 Object.keys(TOTEM_RX).forEach(function(id){
@@ -7267,6 +7308,26 @@ function fxReactionAt(cx,cy,emoji){
         dx=(Math.random()*100-50);
         dy=60+Math.random()*80;
         rot=(Math.random()*50-25)+'deg';
+      }else if(th.mode==='grow'){           // 🎄 — ёлки растут вверх веером
+        const ang=-Math.PI/2+(Math.random()*2.4-1.2);
+        const dist=44+Math.random()*54;
+        dx=Math.cos(ang)*dist; dy=Math.sin(ang)*dist-18;
+        rot=(Math.random()*60-30)+'deg';
+      }else if(th.mode==='snow'){           // ☃️ — снежный вихрь по кругу
+        const ang=(Math.PI*2*i)/th.n+Math.random()*0.5;
+        const dist=46+Math.random()*50;
+        dx=Math.cos(ang)*dist; dy=-(40+Math.random()*60);
+        rot=(Math.random()*180-90)+'deg';
+      }else if(th.mode==='unwrap'){         // 🎁 — ленточки разлетаются веером
+        const ang=(Math.PI*2*i)/th.n+Math.random()*0.4;
+        const dist=54+Math.random()*56;
+        dx=Math.cos(ang)*dist; dy=Math.sin(ang)*dist-40;
+        rot=(Math.random()*220-110)+'deg';
+      }else if(th.mode==='twinkle'){        // ⭐ — искры по кругу с вращением
+        const ang=(Math.PI*2*i)/th.n+Math.random()*0.35;
+        const dist=48+Math.random()*52;
+        dx=Math.cos(ang)*dist; dy=Math.sin(ang)*dist*0.85;
+        rot=(i%2?180:-180)+'deg';
       }else if(th.mode==='zig'){               // 🦊 — бежит зигзагом
         dx=(i%2?1:-1)*(50+Math.random()*70);
         dy=(Math.random()*60-20);
