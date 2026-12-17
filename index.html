@@ -1698,11 +1698,7 @@ img,video,canvas{max-width:100%}
   .vp-action-sep{height:1px;background:var(--surface3);margin:4px 0;opacity:.6}
 
 
-/* ===== Новогоднее оформление: шапочка Деда Мороза, гирлянда, ёлочка ===== */
-.ava-decor.santahat{top:-6px;right:-4px;bottom:auto;line-height:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
-.ava-decor.santahat svg{width:1.7em;height:1.7em;display:block;transform:rotate(8deg)}
-.avatar.sm ~ .ava-decor.santahat,.ava-wrap:has(.avatar.sm) .ava-decor.santahat{font-size:12px;top:-5px;right:-3px;bottom:auto}
-.ava-wrap:has(.profile-photo) .ava-decor.santahat{font-size:30px;top:-12px;right:-6px;bottom:auto}
+/* ===== Новогоднее оформление: гирлянда, ёлочка ===== */
 /* гирлянда сверху (тап — вкл/выкл, без надписей) */
 .xmas-garland{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:30px;z-index:870;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .xmas-garland[hidden]{display:none}
@@ -2582,7 +2578,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='17.12.2026 11:55';
+const BUILD='17.12.2026 20:26';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -4819,9 +4815,6 @@ function isNewYearPeriod(d){
 }
 
 function isXmasPeriod(d){ d=d||new Date(); const m=d.getMonth()+1, day=d.getDate(); return (m===12&&day>=1)||(m===1&&day<=12); }
-function xmasHatHtml(){
-  return '<span class="ava-decor santahat" title="С Новым годом!"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M9 33C9 19 21 7 37 6c6-.4 9 4.4 5 8-6 5-11 11-12 19Z" fill="#e2372f"/><path d="M9 33c0-9 6-18 16-23-6 7-10 14-10 23Z" fill="#ff6b6b" opacity=".45"/><rect x="4" y="31" width="29" height="10" rx="5" fill="#fff"/><circle cx="41.5" cy="9.5" r="6.5" fill="#fff"/></svg></span>';
-}
 function isBirthdayToday(i,d){
   try{
     const b=i&&i.anketa&&i.anketa.birth; if(!b) return false;
@@ -4869,7 +4862,6 @@ function userDecorHtml(i,uid){
     return '<span class="ava-decor snow" title="'+esc(title)+'">'+esc(icon)+'</span>';
   }
   if(isBirthdayToday(i)) return '<span class="ava-decor bday top" title="День рождения!">🎂</span>';
-  if(isXmasPeriod()) return xmasHatHtml();
   const h=holidayDecor(i);
   if(h) return '<span class="ava-decor '+h.cls+'" title="'+esc(h.t)+'">'+h.e+'</span>';
   return '';
