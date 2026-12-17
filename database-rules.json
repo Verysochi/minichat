@@ -267,6 +267,13 @@
         }
       }
     },
+    "xmasGreetings": {
+      ".read": "auth != null && (root.child('approvals').child(auth.uid).exists() || auth.token.email == 'sochinewlife@gmail.com')",
+      "$uid": {
+        ".write": "auth != null && ((auth.uid === $uid && !data.exists() && root.child('approvals').child(auth.uid).exists()) || auth.token.email == 'sochinewlife@gmail.com')",
+        ".validate": "newData.val() === null || (newData.hasChildren(['text','ts']) && newData.child('text').isString() && newData.child('text').val().length >= 2 && newData.child('text').val().length <= 300 && newData.child('ts').isNumber())"
+      }
+    },
     "pets": {
       ".read": "auth != null",
       "$ownerUid": {

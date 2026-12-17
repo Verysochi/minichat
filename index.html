@@ -1697,6 +1697,63 @@ img,video,canvas{max-width:100%}
   .vp-action-item.vp-action-danger{color:var(--red)}
   .vp-action-sep{height:1px;background:var(--surface3);margin:4px 0;opacity:.6}
 
+
+/* ===== Новогоднее оформление: шапочка Деда Мороза, гирлянда, ёлочка ===== */
+.ava-decor.santahat{top:-6px;right:-4px;bottom:auto;line-height:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.ava-decor.santahat svg{width:1.7em;height:1.7em;display:block;transform:rotate(8deg)}
+.avatar.sm ~ .ava-decor.santahat,.ava-wrap:has(.avatar.sm) .ava-decor.santahat{font-size:12px;top:-5px;right:-3px;bottom:auto}
+.ava-wrap:has(.profile-photo) .ava-decor.santahat{font-size:30px;top:-12px;right:-6px;bottom:auto}
+/* гирлянда сверху (тап — вкл/выкл, без надписей) */
+.xmas-garland{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:30px;z-index:870;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xmas-garland[hidden]{display:none}
+.xmas-garland svg{display:block;width:100%;height:30px}
+.xg-bulb{animation:xgTw 2.6s ease-in-out infinite}
+@keyframes xgTw{0%,100%{opacity:1}50%{opacity:.45}}
+.xmas-garland.off .xg-bulb{animation:none!important;opacity:.3;filter:grayscale(1) brightness(.55)}
+.xmas-garland.off .xg-wire{stroke:#575e66}
+body.xmas-on .header{padding-top:calc(34px + env(safe-area-inset-top,0px))}
+/* вертикальная вкладка «Ёлочка» в профиле */
+.xmas-tab{display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:60;flex-direction:column;align-items:center;gap:7px;padding:13px 7px 15px;border:none;border-radius:16px 0 0 16px;cursor:pointer;background:linear-gradient(180deg,#2fb068,#0e7a41);box-shadow:-5px 0 14px rgba(0,0,0,.32),inset 0 0 0 1.5px rgba(255,255,255,.4);-webkit-tap-highlight-color:transparent;font-family:inherit}
+body.xmas-period .xmas-tab{display:flex}
+.xmas-tab-st{font-size:20px;line-height:1;animation:xmasSway 3.4s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+@keyframes xmasSway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.xmas-tab-txt{writing-mode:vertical-rl;text-orientation:mixed;font-size:15px;font-weight:800;letter-spacing:3px;color:#ffe08a;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.xmas-tab-txt i{display:inline-block;font-style:normal;animation:xmasHop 1.9s ease-in-out infinite}
+.xmas-tab-txt i:nth-child(2n){color:#ffd3d3;animation-delay:.18s}
+.xmas-tab-txt i:nth-child(3n){color:#c9f6d8;animation-delay:.36s}
+.xmas-tab-txt i:nth-child(5n){animation-delay:.54s}
+@keyframes xmasHop{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-7deg)}}
+/* мини-страница ёлочки (выезжает справа налево) */
+.xmas-overlay{position:fixed;inset:0;z-index:9200;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.xmas-overlay.open{opacity:1;pointer-events:auto}
+.xmas-panel{position:absolute;top:0;right:0;bottom:0;width:min(430px,100%);background:linear-gradient(180deg,#0c2c1c,#0a1f14);box-shadow:-8px 0 30px rgba(0,0,0,.5);transform:translateX(100%);transition:transform .38s cubic-bezier(.22,.9,.3,1);display:flex;flex-direction:column;border-left:2px solid rgba(255,224,138,.35)}
+.xmas-overlay.open .xmas-panel{transform:translateX(0)}
+.xmas-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.12);flex-shrink:0}
+.xmas-ph b{font-size:16px;color:#ffe08a;letter-spacing:.5px}
+.xmas-ph button{border:none;background:rgba(255,255,255,.14);color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer}
+.xmas-pb{flex:1;overflow-y:auto;padding:14px 12px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:14px}
+.xmas-form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px}
+.xmas-form textarea{width:100%;min-height:70px;resize:vertical;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#f2f6f3;padding:8px 10px;font-size:14px;font-family:inherit;outline:none}
+.xmas-form textarea:focus{border-color:#4ecb71}
+.xmas-note{font-size:12px;color:#b9e8c9;text-align:center}
+/* ёлка с шариками-очередью */
+.xtree{position:relative;width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;padding-top:6px}
+.xt-star{font-size:30px;line-height:1;position:relative;z-index:2;filter:drop-shadow(0 0 8px rgba(255,215,0,.85));animation:xgTw 2.8s ease-in-out infinite}
+.xt-bg{position:absolute;top:36px;left:50%;transform:translateX(-50%);width:96%;bottom:34px;background:linear-gradient(180deg,#2fa15e 0%,#127442 55%,#0b5732 100%);clip-path:polygon(50% 0,100% 100%,0 100%);z-index:0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.xt-trunk{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:26px;height:34px;background:linear-gradient(90deg,#7a4a24,#a5673a,#6d401f);border-radius:0 0 6px 6px;z-index:0}
+.xt-rows{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:15px;width:100%;padding-bottom:36px}
+.xt-row{display:flex;flex-direction:column;align-items:center;width:100%}
+.xt-bough{height:9px;border-radius:999px;background:linear-gradient(180deg,#37b56c,#0e6b3a);box-shadow:0 3px 6px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35);width:var(--w,120px);max-width:96%}
+.xt-balls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:-6px}
+.xt-ball{display:flex;flex-direction:column;align-items:center;width:74px;position:relative}
+.xt-sphere{position:relative;width:52px;height:52px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 4%,rgba(255,255,255,.35) 9%,rgba(255,255,255,0) 26%),radial-gradient(circle at 50% 62%,var(--c1,#ff6b6b),var(--c2,#c92a2a));box-shadow:0 6px 12px rgba(0,0,0,.45),inset -6px -8px 14px rgba(0,0,0,.35),inset 5px 6px 10px rgba(255,255,255,.25),0 0 0 2px rgba(255,255,255,.35);animation:xtSwing 4.5s ease-in-out infinite;transform-origin:50% -10px;animation-delay:var(--d,0s)}
+@keyframes xtSwing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.xt-sphere img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
+.xt-sphere .xt-letter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.xt-sphere::after{content:"";position:absolute;top:5px;left:8px;width:22px;height:13px;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));transform:rotate(-18deg);z-index:2;pointer-events:none}
+.xt-num{position:absolute;top:-5px;left:1px;z-index:3;min-width:19px;height:19px;padding:0 4px;border-radius:999px;background:linear-gradient(180deg,#ffe9a8,#f0b429);border:1.5px solid #fff;color:#5a3a00;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.45)}
+.xt-text{margin-top:5px;font-size:9.5px;line-height:1.25;color:#eafff3;text-align:center;width:74px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.xt-empty{font-size:13px;color:#a9d9bd;text-align:center}
 </style>
 </head>
 <body class="login-active booting">
@@ -1931,7 +1988,8 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="header-btn js-admin-only" style="display:none" title="Сессии: последние входы" onclick="showScreen('sessionsScreen')"><span class="hicon">🔐</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()" title="Выйти"><span class="hicon">🚪</span></button>
   </div>
-  <div class="profile-wrap">
+<button type="button" class="xmas-tab" onclick="openXmasTree()" aria-label="Ёлочка"><span class="xmas-tab-st">🎄</span><span class="xmas-tab-txt"><i>Ё</i><i>л</i><i>о</i><i>ч</i><i>к</i><i>а</i></span></button>
+    <div class="profile-wrap">
     <div class="profile-identity-col">
     <div class="profile-identity-card">
     <div class="cover-slot">
@@ -2108,7 +2166,8 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="header-btn" onclick="showScreen('profileScreen')"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="doLogoutConfirm()"><span class="hicon">🚪</span></button>
   </div>
-  <div class="profile-wrap">
+<button type="button" class="xmas-tab" onclick="openXmasTree()" aria-label="Ёлочка"><span class="xmas-tab-st">🎄</span><span class="xmas-tab-txt"><i>Ё</i><i>л</i><i>о</i><i>ч</i><i>к</i><i>а</i></span></button>
+    <div class="profile-wrap">
     <div id="vpStickyBar" class="vp-sticky-bar" style="display:none"><div id="vpStickyAvatar" class="vp-sticky-av"></div><div id="vpStickyName" class="vp-sticky-name"></div></div>
     <div class="profile-identity-col">
       <div class="profile-identity-card">
@@ -2523,7 +2582,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='17.12.2026 09:07';
+const BUILD='17.12.2026 11:55';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2864,6 +2923,7 @@ function enterApp(uid,info){
   currentUser.isAdmin=adminHere;                 // источник правды — почта, не запись в базе
   pullNativeToken();                             // токен Push мог прийти, пока страница не слушала
   try{ initNewYearSnow(); }catch(e){}
+  try{ initGarland(); }catch(e){}
   // Одобрение админа чинится само: запись могла не появиться (старые uid, база чистилась),
   // а без неё правила базы не пустят даже сообщения. Ключ — uid Firebase.
   if(adminHere){const fu=(firebase.auth&&firebase.auth().currentUser||{}).uid||uid;
@@ -4609,7 +4669,7 @@ function navPreviewHide(){
 
 function startListeners(){
   offAll();const me=currentUser.uid;
-  usersLRef=db.ref('users');usersLRef.on('value',s=>{ALL_USERS=s.val()||{};refreshDynamic();
+  usersLRef=db.ref('users');usersLRef.on('value',s=>{ALL_USERS=s.val()||{};refreshDynamic();try{applyGarlandState();}catch(e){}try{renderXmasTreeIfOpen();}catch(e){}
     // Число «в сети» в нижней навигации пересчитываем и тут: раньше оно
     // обновлялось только при изменении списка друзей, поэтому зашедший
     // в сети человек учитывался не сразу.
@@ -4757,6 +4817,11 @@ function isNewYearPeriod(d){
   const m=d.getMonth()+1, day=d.getDate();
   return (m===12 && day>=20) || (m===1 && day<=10);
 }
+
+function isXmasPeriod(d){ d=d||new Date(); const m=d.getMonth()+1, day=d.getDate(); return (m===12&&day>=1)||(m===1&&day<=12); }
+function xmasHatHtml(){
+  return '<span class="ava-decor santahat" title="С Новым годом!"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M9 33C9 19 21 7 37 6c6-.4 9 4.4 5 8-6 5-11 11-12 19Z" fill="#e2372f"/><path d="M9 33c0-9 6-18 16-23-6 7-10 14-10 23Z" fill="#ff6b6b" opacity=".45"/><rect x="4" y="31" width="29" height="10" rx="5" fill="#fff"/><circle cx="41.5" cy="9.5" r="6.5" fill="#fff"/></svg></span>';
+}
 function isBirthdayToday(i,d){
   try{
     const b=i&&i.anketa&&i.anketa.birth; if(!b) return false;
@@ -4804,6 +4869,7 @@ function userDecorHtml(i,uid){
     return '<span class="ava-decor snow" title="'+esc(title)+'">'+esc(icon)+'</span>';
   }
   if(isBirthdayToday(i)) return '<span class="ava-decor bday top" title="День рождения!">🎂</span>';
+  if(isXmasPeriod()) return xmasHatHtml();
   const h=holidayDecor(i);
   if(h) return '<span class="ava-decor '+h.cls+'" title="'+esc(h.t)+'">'+h.e+'</span>';
   return '';
@@ -13471,6 +13537,128 @@ function cleanupOfflineUsers(){
 }
 
 function clearAppCache(){if(!confirm('Очистить весь кэш приложения?\n\nБудут удалены:\n- Сессия входа\n- Настройки темы\n- Кэш медиа\n- Все локальные данные\n\nСтраница перезагрузится.'))return;localStorage.clear();sessionStorage.clear();if('caches' in window){caches.keys().then(names=>names.forEach(n=>caches.delete(n)))}toast('🧹 Кэш очищен! Перезагрузка...');setTimeout(()=>location.reload(),1500);}
+
+/* ===== Новогоднее: гирлянда сверху + ёлочка с поздравлениями ===== */
+const XMAS_BULBS=['#ff5f5f','#ffd93d','#5ad469','#4da6ff','#ff8ac4','#b28dff','#ff9f43'];
+let XMAS_GREETINGS={},_xmasWatchOn=false,_xgRt=0;
+function xmasGarlandSvg(w){
+  const step=110,hg=30; let d='M0 5',bulbs='';
+  const n=Math.ceil(w/step);
+  for(let i=0;i<n;i++){
+    const x0=i*step,x1=Math.min(x0+step,w),xm=(x0+x1)/2;
+    d+=' Q'+xm.toFixed(1)+' 22 '+x1.toFixed(1)+' 5';
+    if(x1-x0>40){
+      const c=XMAS_BULBS[i%XMAS_BULBS.length],dl=(i*0.22).toFixed(2);
+      bulbs+='<line x1="'+xm.toFixed(1)+'" y1="14" x2="'+xm.toFixed(1)+'" y2="19" stroke="#8a9199" stroke-width="1.4"/>'+
+        '<circle class="xg-bulb" cx="'+xm.toFixed(1)+'" cy="23" r="4.6" fill="'+c+'" style="animation-delay:'+dl+'s" filter="drop-shadow(0 0 4px '+c+')"/>';
+    }
+  }
+  return '<svg viewBox="0 0 '+w+' '+hg+'" width="'+w+'" height="'+hg+'"><path class="xg-wire" d="'+d+'" fill="none" stroke="#3d4a3f" stroke-width="2" stroke-linecap="round"/>'+bulbs+'</svg>';
+}
+function buildGarland(){
+  const g=document.getElementById('xmasGarland'); if(!g) return;
+  g.innerHTML=xmasGarlandSvg(Math.max(320,window.innerWidth||1200));
+}
+function initGarland(){
+  let g=document.getElementById('xmasGarland');
+  if(!g){ g=document.createElement('div'); g.id='xmasGarland'; g.className='xmas-garland'; g.setAttribute('onclick','toggleGarland(event)'); document.body.appendChild(g); }
+  const show=isXmasPeriod();
+  g.hidden=!show;
+  document.body.classList.toggle('xmas-on',show);
+  document.body.classList.toggle('xmas-period',show);
+  if(!show) return;
+  buildGarland();
+  applyGarlandState();
+}
+function applyGarlandState(){
+  const g=document.getElementById('xmasGarland'); if(!g||g.hidden) return;
+  let on=true;
+  try{ const u=currentUser&&ALL_USERS[currentUser.uid]; if(u&&typeof u.garlandOn==='boolean') on=u.garlandOn; }catch(e){}
+  g.classList.toggle('off',!on);
+}
+function toggleGarland(ev){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  const g=document.getElementById('xmasGarland'); if(!g||g.hidden) return;
+  const off=!g.classList.contains('off');
+  g.classList.toggle('off',off);
+  if(currentUser&&currentUser.uid){
+    try{ if(ALL_USERS[currentUser.uid]) ALL_USERS[currentUser.uid].garlandOn=!off; }catch(e){}
+    db.ref('users/'+currentUser.uid+'/garlandOn').set(!off).catch(()=>{});
+  }
+}
+window.addEventListener('resize',()=>{ clearTimeout(_xgRt); _xgRt=setTimeout(()=>{ try{ const g=document.getElementById('xmasGarland'); if(g&&!g.hidden) buildGarland(); }catch(e){} },200); });
+function openXmasTree(){
+  const o=document.getElementById('xmasTreeOverlay'); if(!o) return;
+  o.classList.add('open');
+  renderXmasTree();
+  initXmasTreeWatch();
+}
+function closeXmasTree(){ const o=document.getElementById('xmasTreeOverlay'); if(o) o.classList.remove('open'); }
+function renderXmasTreeIfOpen(){ const o=document.getElementById('xmasTreeOverlay'); if(o&&o.classList.contains('open')) renderXmasTree(); }
+function initXmasTreeWatch(){
+  if(_xmasWatchOn) return; _xmasWatchOn=true;
+  try{ db.ref('xmasGreetings').on('value',s=>{ XMAS_GREETINGS=s.val()||{}; renderXmasTreeIfOpen(); },()=>{ _xmasWatchOn=false; }); }catch(e){ _xmasWatchOn=false; }
+}
+function xmasSortedList(){
+  const arr=[];
+  Object.keys(XMAS_GREETINGS||{}).forEach(uid=>{ const v=XMAS_GREETINGS[uid]; if(v&&v.text) arr.push({uid:uid,text:v.text,ts:v.ts||0}); });
+  arr.sort((a,b)=>(a.ts||0)-(b.ts||0));
+  return arr;
+}
+function xmasBallHtml(g,num){
+  const u=ALL_USERS[g.uid]||{};
+  const nm=u.name||u.login||'?';
+  const ava=u.avatar?'<img src="'+esc(u.avatar)+'" alt="">':'<span class="xt-letter">'+esc(String(nm)[0].toUpperCase())+'</span>';
+  const cols=[['#ff8787','#c92a2a'],['#ffd43d','#e8a800'],['#69db7c','#2b8a3e'],['#74c0fc','#1971c2'],['#faa2c1','#d6336c'],['#b197fc','#6741d9']];
+  const c=cols[(num-1)%cols.length];
+  return '<div class="xt-ball">'+
+    '<div class="xt-num">'+num+'</div>'+
+    '<div class="xt-sphere" style="--c1:'+c[0]+';--c2:'+c[1]+';--d:'+((num%5)*0.4).toFixed(1)+'s">'+ava+'</div>'+
+    '<div class="xt-text" title="'+esc(g.text)+'">'+esc(g.text)+'</div>'+
+  '</div>';
+}
+function renderXmasTree(){
+  const box=document.getElementById('xmasTreeBody'); if(!box) return;
+  const list=xmasSortedList();
+  const mine=currentUser?XMAS_GREETINGS[currentUser.uid]:null;
+  let head='';
+  if(currentUser&&!mine){
+    head='<div class="xmas-form"><div style="font-size:13px;font-weight:700;color:#ffe08a">🎄 Повесь своё поздравление</div>'+
+      '<textarea id="xmasGreetText" maxlength="240" placeholder="Напиши поздравление… (один раз, навсегда)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&!event.ctrlKey&&!event.metaKey){event.preventDefault();sendXmasGreeting();}"></textarea>'+
+      '<button class="btn btn-primary" style="width:100%" onclick="sendXmasGreeting()">Повесить на ёлку 🎄</button>'+
+      '<div class="xmas-note">Только один раз — потом текст не изменить</div></div>';
+  }else if(mine){
+    head='<div class="xmas-note">✨ Твоё поздравление уже висит на ёлке</div>';
+  }
+  if(!list.length){ box.innerHTML=head+'<div class="xt-empty">Ёлочка пока пуста — повесь первым поздравление!</div>'; return; }
+  const caps=[1,2,3,4,5,5,5];
+  const rows=[]; let idx=0,r=0;
+  while(idx<list.length&&r<caps.length){ rows.push(list.slice(idx,idx+caps[r])); idx+=caps[r]; r++; }
+  if(idx<list.length) rows.push(list.slice(idx));
+  let tree='<div class="xtree"><div class="xt-star">⭐</div><div class="xt-bg"></div><div class="xt-trunk"></div><div class="xt-rows">';
+  let num=0;
+  rows.forEach((row,ri)=>{
+    const w=Math.min(300,90+ri*58);
+    tree+='<div class="xt-row"><div class="xt-bough" style="--w:'+w+'px"></div><div class="xt-balls">';
+    row.forEach(g=>{ num++; tree+=xmasBallHtml(g,num); });
+    tree+='</div></div>';
+  });
+  tree+='</div></div>';
+  box.innerHTML=head+tree;
+}
+function sendXmasGreeting(){
+  if(!currentUser) return;
+  const ta=document.getElementById('xmasGreetText'); if(!ta) return;
+  const v=(ta.value||'').trim();
+  if(v.length<2){ toast('Напиши поздравление'); return; }
+  if(XMAS_GREETINGS[currentUser.uid]){ toast('Твоё поздравление уже на ёлке'); return; }
+  ta.disabled=true;
+  db.ref('xmasGreetings/'+currentUser.uid).set({text:v,ts:firebase.database.ServerValue.TIMESTAMP})
+    .then(()=>{ toast('🎄 Повешено на ёлку!',true); renderXmasTree(); })
+    .catch(()=>{ ta.disabled=false; toast('⚠️ Не сохранилось, попробуй ещё раз'); });
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!(e.target&&e.target.tagName==='TEXTAREA')) closeXmasTree(); });
+try{ initGarland(); }catch(e){}
 boot();
 </script>
 <!-- Редактор аватарки -->
@@ -13578,5 +13766,12 @@ boot();
   </div>
 </div>
 
+<div id="xmasTreeOverlay" class="xmas-overlay" onclick="if(event.target===this)closeXmasTree()">
+  <div class="xmas-panel">
+    <div class="xmas-ph"><b>🎄 Ёлочка</b><button type="button" onclick="closeXmasTree()" aria-label="Закрыть">✕</button></div>
+    <div class="xmas-pb" id="xmasTreeBody"></div>
+  </div>
+</div>
+
 </body>
-</html></longcat_think>
+</html>
