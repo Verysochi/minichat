@@ -1718,6 +1718,22 @@ body.xmas-on .header{padding-top:calc(34px + env(safe-area-inset-top,0px))}
 /* звёздочка-игрушка на аватарке у повесивших поздравление */
 .ava-decor.ngstar{font-size:15px;right:-5px;bottom:-5px;animation:ngStarTw 2.8s ease-in-out infinite}
 @keyframes ngStarTw{0%,100%{transform:scale(1) rotate(-8deg)}50%{transform:scale(1.22) rotate(8deg)}}
+/* новогодняя открытка в чате */
+body:not(.xmas-period) .xmas-card-row{display:none}
+.xcard{position:relative;overflow:hidden;width:232px;max-width:100%;border-radius:14px;padding:16px 12px 12px;text-align:center;background:linear-gradient(160deg,#0e3b25,#0a2a1a 60%,#123f2a);border:1px solid rgba(255,224,138,.5);box-shadow:0 6px 18px rgba(0,0,0,.4),inset 0 0 26px rgba(78,203,113,.16);cursor:pointer}
+.xcard-snow{position:absolute;inset:0;pointer-events:none}
+.xcard-snow i{position:absolute;top:-7px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.85;animation:xcFall linear infinite}
+@keyframes xcFall{0%{transform:translateY(-6px);opacity:0}15%{opacity:.9}100%{transform:translateY(220px);opacity:0}}
+.xcard-tree{font-size:44px;line-height:1;position:relative;z-index:1;animation:xmasSway 3s ease-in-out infinite;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.xcard-hi{position:relative;z-index:1;margin-top:6px;font-size:17px;font-weight:900;color:#ffe08a;text-shadow:0 1px 3px rgba(0,0,0,.5);letter-spacing:.5px}
+.xcard-txt{position:relative;z-index:1;margin-top:6px;font-size:13px;line-height:1.35;color:#eafff3;word-break:break-word}
+.xcard-from{position:relative;z-index:1;margin-top:7px;font-size:11px;color:#9fd7b6}
+/* конфетти + хлопушка */
+.xmas-confetti{position:fixed;inset:0;pointer-events:none;z-index:9300;overflow:hidden}
+.xmas-confetti i{position:absolute;top:-16px;width:8px;height:13px;animation:cfDrop linear forwards}
+@keyframes cfDrop{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+.xmas-pop{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font-size:74px;z-index:9301;pointer-events:none;animation:cfPop 1.3s ease-out forwards}
+@keyframes cfPop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-30deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25) rotate(8deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1.7) rotate(20deg);opacity:0}}
 /* вертикальная вкладка «Ёлочка» в профиле */
 .xmas-tab{display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:60;flex-direction:column;align-items:center;gap:7px;padding:13px 7px 15px;border:none;border-radius:16px 0 0 16px;cursor:pointer;background:linear-gradient(180deg,#2fb068,#0e7a41);box-shadow:-5px 0 14px rgba(0,0,0,.32),inset 0 0 0 1.5px rgba(255,255,255,.4);-webkit-tap-highlight-color:transparent;font-family:inherit}
 body.xmas-period .xmas-tab{display:flex}
@@ -2278,6 +2294,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
       <button class="row" onclick="closeAttachMenu();addMediaUrl('chat')">▶ Медиа по ссылке (YouTube/фото/видео)</button>
       <button class="row" onclick="closeAttachMenu();openLinkAdd('chat')">🔗 Добавить ссылку с названием</button>
       <button class="row" onclick="closeAttachMenu();openPollCreator()">📊 Опрос</button>
+      <button class="row xmas-card-row" onclick="closeAttachMenu();openXmasCard()">🎄 Новогодняя открытка</button>
     </div>
     <div class="sticker-panel" id="stickerPanel"></div>
     <div class="input-bar" id="chatInputBar">
@@ -2588,7 +2605,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='17.12.2026 20:50';
+const BUILD='17.12.2026 21:08';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2685,6 +2702,7 @@ function myTotemEmoji(){
 // Реакции для выбора: пять эмоций + моё тотемное животное
 function reactionsForMe(){
   const base=REACTIONS.slice();
+  if(isXmasPeriod()){ ["🎄","☃️","🎁","⭐"].forEach(function(r){ if(base.indexOf(r)<0) base.push(r); }); }
   const mine=myTotemEmoji();
   if(mine&&base.indexOf(mine)<0)base.push(mine);
   return base;
@@ -6775,7 +6793,7 @@ function notifyIncoming(m, chatId){
   notifyBrowser('💬 '+n,prev,link,'chat-'+cid);
 }
 function ticksHtml(m){if(currentIsGroup||m.sender!==currentUser.uid)return '';if(m.read)return '<span class="ticks ticks-read">✓✓</span>';if(m.deliv)return '<span class="ticks">✓✓</span>';return '<span class="ticks">✓</span>';}
-function previewFor(t,n){return t==='image'?'🖼 Фото':t==='audio'?'🎤 Голос':t==='videonote'?'○ Видеокружок':t==='video'?'🎥 Видео':t==='embed'?'▶ Видео/ссылка':t==='call'?'📞 Звонок':(isSongFile(n)?'🎵 ':'📎 ')+(n||'Файл');}
+function previewFor(t,n){return t==='xcard'?'🎄 Открытка':t==='image'?'🖼 Фото':t==='audio'?'🎤 Голос':t==='videonote'?'○ Видеокружок':t==='video'?'🎥 Видео':t==='embed'?'▶ Видео/ссылка':t==='call'?'📞 Звонок':(isSongFile(n)?'🎵 ':'📎 ')+(n||'Файл');}
 function commitMessage(chatId,key,payload,preview){
   db.ref('messages/'+chatId+'/'+key).set(payload);
   clearStaleNotif(chatId);   // ответил — напоминание больше не нужно
@@ -7611,6 +7629,7 @@ function bubbleInner(m,key,senderInside){
   if(m.type==='call'){const ic=m.callType==='video'?'📹':'';
     const st=m.callStatus==='missed'?'пропущенный звонок':m.callStatus==='declined'?'звонок отклонён':('звонок · '+fmtDur(m.dur||0));
     return '<div class="dl-name">'+ic+' '+st+'</div>';}
+  if(m.type==='xcard') return xcardHtml(m);
   if(m.type==='poll'){ c+=pollHtml(m,key); if(m.text&&m.text.indexOf('📊')!==0)c+='<div style="margin-top:6px">'+mentionHtml(m.text)+'</div>'; return c; }
   // Пересланное: откуда (группа/ЛС), автор исходного сообщения и кем переслано
   if(m.fwdFrom)c+='<div class="fwd-head">'+fwdSrcHtml(m)+'<div class="fwd-author">'+avatarHtml(ALL_USERS[m.fwdFrom],'',m.fwdFromName)+
@@ -9805,6 +9824,61 @@ function initXmasTwinkle(){
       layer.appendChild(s);
     }
     document.body.appendChild(layer);
+  }catch(e){}
+}
+function fireXmasConfetti(){
+  try{
+    if(!isXmasPeriod()) return;
+    let layer=document.getElementById('xmasConfetti');
+    if(!layer){ layer=document.createElement('div'); layer.id='xmasConfetti'; layer.className='xmas-confetti'; layer.setAttribute('aria-hidden','true'); document.body.appendChild(layer); }
+    const cols=['#ff5252','#ffd740','#69f0ae','#40c4ff','#e040fb','#ffab40','#ffffff','#4ddb8f'];
+    for(let i=0;i<70;i++){
+      const p=document.createElement('i');
+      p.style.left=(Math.random()*100)+'%';
+      p.style.background=cols[i%cols.length];
+      p.style.animationDuration=(1.7+Math.random()*1.6).toFixed(2)+'s';
+      p.style.animationDelay=(Math.random()*0.5).toFixed(2)+'s';
+      if(Math.random()<0.3) p.style.borderRadius='50%';
+      layer.appendChild(p);
+    }
+    const pop=document.createElement('div'); pop.className='xmas-pop'; pop.textContent='🎉';
+    document.body.appendChild(pop);
+    setTimeout(function(){ try{pop.remove();}catch(e){} },1500);
+    setTimeout(function(){ try{layer.innerHTML='';}catch(e){} },4300);
+  }catch(e){}
+}
+function xcardBurst(){ try{ fireXmasConfetti(); }catch(e){} }
+function xcardHtml(m){
+  let flakes='';
+  for(let i=0;i<12;i++){
+    flakes+='<i style="left:'+(Math.random()*96+2).toFixed(1)+'%;animation-delay:'+(Math.random()*3).toFixed(1)+'s;animation-duration:'+(2.4+Math.random()*2.4).toFixed(1)+'s"></i>';
+  }
+  let out='<div class="xcard" onclick="event.stopPropagation();xcardBurst(this)">';
+  out+='<div class="xcard-snow" aria-hidden="true">'+flakes+'</div>';
+  out+='<div class="xcard-tree">🎄</div>';
+  out+='<div class="xcard-hi">С Новым годом!</div>';
+  if(m.text) out+='<div class="xcard-txt">'+mentionHtml(m.text)+'</div>';
+  if(m.sender) out+='<div class="xcard-from">— '+esc(nameOf(m.sender,'кто-то'))+'</div>';
+  out+='</div>';
+  return out;
+}
+function openXmasCard(){
+  try{
+    if(!currentChatId) return;
+    if(!dmGuard()) return;
+    if(!isXmasPeriod()){ toast('Открытки — только в новогодний период 🎄'); return; }
+    const inp=document.getElementById('msgInput');
+    const custom=inp?(inp.value||'').trim():'';
+    const text=custom||'С Новым годом! 🎄✨';
+    const go=function(){
+      const key=db.ref('messages/'+currentChatId).push().key;
+      const p={sender:currentUser.uid,text:text,ts:Date.now(),type:'xcard'};
+      commitMessage(currentChatId,key,p,text);
+      if(inp){ inp.value=''; autoResize(inp); }
+      fireXmasConfetti();
+    };
+    if(!currentIsGroup&&currentOtherUid){ checkBlocksAsync(currentOtherUid,function(r){ if(r===true) go(); else toast(r); }); }
+    else go();
   }catch(e){}
 }
 function openChatProfile(){if(currentIsGroup){showScreen('groupInfoScreen');return;}if(currentOtherUid)openUserProfile(currentOtherUid);}
@@ -13565,7 +13639,7 @@ function clearAppCache(){if(!confirm('Очистить весь кэш прил�
 
 /* ===== Новогоднее: гирлянда сверху + ёлочка с поздравлениями ===== */
 const XMAS_BULBS=['#ff5f5f','#ffd93d','#5ad469','#4da6ff','#ff8ac4','#b28dff','#ff9f43'];
-let XMAS_GREETINGS={},_xmasWatchOn=false,_xgRt=0;
+let XMAS_GREETINGS={},_xmasWatchOn=false,_xgRt=0,_xmasCount=0,_xmasCountInit=false;
 function ngCountText(){
   try{
     const now=new Date(), m=now.getMonth()+1, day=now.getDate();
@@ -13632,7 +13706,7 @@ function closeXmasTree(){ const o=document.getElementById('xmasTreeOverlay'); if
 function renderXmasTreeIfOpen(){ const o=document.getElementById('xmasTreeOverlay'); if(o&&o.classList.contains('open')) renderXmasTree(); }
 function initXmasTreeWatch(){
   if(_xmasWatchOn) return; _xmasWatchOn=true;
-  try{ db.ref('xmasGreetings').on('value',s=>{ XMAS_GREETINGS=s.val()||{}; renderXmasTreeIfOpen(); try{refreshDynamic();}catch(e){} },()=>{ _xmasWatchOn=false; }); }catch(e){ _xmasWatchOn=false; }
+  try{ db.ref('xmasGreetings').on('value',s=>{ XMAS_GREETINGS=s.val()||{}; renderXmasTreeIfOpen(); try{refreshDynamic();}catch(e){} try{const _n=Object.keys(XMAS_GREETINGS).length; if(_xmasCountInit&&_n>_xmasCount)fireXmasConfetti(); _xmasCount=_n; _xmasCountInit=true;}catch(e){} },()=>{ _xmasWatchOn=false; }); }catch(e){ _xmasWatchOn=false; }
 }
 function xmasSortedList(){
   const arr=[];
@@ -13710,7 +13784,7 @@ function sendXmasGreeting(){
   if(XMAS_GREETINGS[currentUser.uid]){ toast('Твоё поздравление уже на ёлке'); return; }
   ta.disabled=true;
   db.ref('xmasGreetings/'+currentUser.uid).set({text:v,ts:firebase.database.ServerValue.TIMESTAMP})
-    .then(()=>{ toast('🎄 Повешено на ёлку!',true); renderXmasTree(); })
+    .then(()=>{ fireXmasConfetti(); toast('🎄 Повешено на ёлку!',true); renderXmasTree(); })
     .catch(()=>{ ta.disabled=false; toast('⚠️ Не сохранилось, попробуй ещё раз'); });
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!(e.target&&e.target.tagName==='TEXTAREA')) closeXmasTree(); });
