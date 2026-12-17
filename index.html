@@ -1708,6 +1708,16 @@ img,video,canvas{max-width:100%}
 .xmas-garland.off .xg-bulb{animation:none!important;opacity:.3;filter:grayscale(1) brightness(.55)}
 .xmas-garland.off .xg-wire{stroke:#575e66}
 body.xmas-on .header{padding-top:calc(34px + env(safe-area-inset-top,0px))}
+/* счётчик дней до Нового года на гирлянде */
+.ng-count{position:absolute;top:7px;left:50%;transform:translateX(-50%);z-index:2;padding:2px 11px;border-radius:999px;background:rgba(8,28,18,.88);border:1px solid rgba(255,224,138,.55);color:#ffe08a;font-size:11.5px;font-weight:800;letter-spacing:.3px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4);animation:ngPulse 3.2s ease-in-out infinite}
+@keyframes ngPulse{0%,100%{box-shadow:0 2px 6px rgba(0,0,0,.4)}50%{box-shadow:0 0 13px rgba(255,215,0,.6)}}
+/* тающие снежинки поверх ленты (фон, pointer-events:none) */
+.ny-twinkle{position:fixed;inset:0;pointer-events:none;z-index:849;overflow:hidden}
+.ny-twinkle i{position:absolute;font-style:normal;color:#fff;opacity:0;animation:nyTw ease-in-out infinite;user-select:none;text-shadow:0 0 3px rgba(255,255,255,.65)}
+@keyframes nyTw{0%,100%{opacity:.05;transform:scale(.7) rotate(0deg)}50%{opacity:.4;transform:scale(1.15) rotate(45deg)}}
+/* звёздочка-игрушка на аватарке у повесивших поздравление */
+.ava-decor.ngstar{font-size:15px;right:-5px;bottom:-5px;animation:ngStarTw 2.8s ease-in-out infinite}
+@keyframes ngStarTw{0%,100%{transform:scale(1) rotate(-8deg)}50%{transform:scale(1.22) rotate(8deg)}}
 /* вертикальная вкладка «Ёлочка» в профиле */
 .xmas-tab{display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:60;flex-direction:column;align-items:center;gap:7px;padding:13px 7px 15px;border:none;border-radius:16px 0 0 16px;cursor:pointer;background:linear-gradient(180deg,#2fb068,#0e7a41);box-shadow:-5px 0 14px rgba(0,0,0,.32),inset 0 0 0 1.5px rgba(255,255,255,.4);-webkit-tap-highlight-color:transparent;font-family:inherit}
 body.xmas-period .xmas-tab{display:flex}
@@ -2578,7 +2588,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='17.12.2026 20:42';
+const BUILD='17.12.2026 20:50';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -2920,6 +2930,8 @@ function enterApp(uid,info){
   pullNativeToken();                             // токен Push мог прийти, пока страница не слушала
   try{ initNewYearSnow(); }catch(e){}
   try{ initGarland(); }catch(e){}
+  try{ initXmasTwinkle(); }catch(e){}
+  try{ initXmasTreeWatch(); }catch(e){}
   // Одобрение админа чинится само: запись могла не появиться (старые uid, база чистилась),
   // а без неё правила базы не пустят даже сообщения. Ключ — uid Firebase.
   if(adminHere){const fu=(firebase.auth&&firebase.auth().currentUser||{}).uid||uid;
@@ -4862,6 +4874,7 @@ function userDecorHtml(i,uid){
     return '<span class="ava-decor snow" title="'+esc(title)+'">'+esc(icon)+'</span>';
   }
   if(isBirthdayToday(i)) return '<span class="ava-decor bday top" title="День рождения!">🎂</span>';
+  if(isXmasPeriod()&&uid&&XMAS_GREETINGS&&XMAS_GREETINGS[uid]) return '<span class="ava-decor ngstar" title="Повесил поздравление на ёлку 🎄">⭐</span>';
   const h=holidayDecor(i);
   if(h) return '<span class="ava-decor '+h.cls+'" title="'+esc(h.t)+'">'+h.e+'</span>';
   return '';
@@ -9774,6 +9787,26 @@ function initNewYearSnow(){
     document.body.appendChild(layer);
   }catch(e){}
 }
+function initXmasTwinkle(){
+  try{
+    if(!isXmasPeriod()) return;
+    if(document.querySelector('.ny-twinkle')) return;
+    const layer=document.createElement('div'); layer.className='ny-twinkle'; layer.setAttribute('aria-hidden','true');
+    const n=Math.min(18,Math.max(10,Math.floor((window.innerWidth||400)/70)));
+    const fl=['❄','❅','✻','•'];
+    for(let i=0;i<n;i++){
+      const s=document.createElement('i');
+      s.textContent=fl[i%fl.length];
+      s.style.left=(Math.random()*100).toFixed(1)+'%';
+      s.style.top=(Math.random()*100).toFixed(1)+'%';
+      s.style.fontSize=(9+Math.random()*9).toFixed(1)+'px';
+      s.style.animationDuration=(4+Math.random()*6).toFixed(1)+'s';
+      s.style.animationDelay=(Math.random()*-10).toFixed(1)+'s';
+      layer.appendChild(s);
+    }
+    document.body.appendChild(layer);
+  }catch(e){}
+}
 function openChatProfile(){if(currentIsGroup){showScreen('groupInfoScreen');return;}if(currentOtherUid)openUserProfile(currentOtherUid);}
 function openTotemChooser(){
   const cur=((ALL_USERS[currentUser.uid]||{}).anketa||{}).totem||'';
@@ -13533,6 +13566,15 @@ function clearAppCache(){if(!confirm('Очистить весь кэш прил�
 /* ===== Новогоднее: гирлянда сверху + ёлочка с поздравлениями ===== */
 const XMAS_BULBS=['#ff5f5f','#ffd93d','#5ad469','#4da6ff','#ff8ac4','#b28dff','#ff9f43'];
 let XMAS_GREETINGS={},_xmasWatchOn=false,_xgRt=0;
+function ngCountText(){
+  try{
+    const now=new Date(), m=now.getMonth()+1, day=now.getDate();
+    if(m===12&&day<31){ const t=new Date(now.getFullYear()+1,0,1); const d=Math.max(0,Math.floor((t-now)/86400000)); return '🎁 До НГ осталось '+d+' дн.'; }
+    if(m===12) return '🎉 НГ уже сегодня!';
+    if(m===1&&day<=12) return '🎊 С Новым годом!';
+  }catch(e){}
+  return '';
+}
 function xmasGarlandSvg(w){
   const step=110,hg=30; let d='M0 5',bulbs='';
   const n=Math.ceil(w/step);
@@ -13549,7 +13591,8 @@ function xmasGarlandSvg(w){
 }
 function buildGarland(){
   const g=document.getElementById('xmasGarland'); if(!g) return;
-  g.innerHTML=xmasGarlandSvg(Math.max(320,window.innerWidth||1200));
+  const _ngt=ngCountText();
+  g.innerHTML=xmasGarlandSvg(Math.max(320,window.innerWidth||1200))+(_ngt?'<div class="ng-count">'+_ngt+'</div>':'');
 }
 function initGarland(){
   let g=document.getElementById('xmasGarland');
@@ -13589,7 +13632,7 @@ function closeXmasTree(){ const o=document.getElementById('xmasTreeOverlay'); if
 function renderXmasTreeIfOpen(){ const o=document.getElementById('xmasTreeOverlay'); if(o&&o.classList.contains('open')) renderXmasTree(); }
 function initXmasTreeWatch(){
   if(_xmasWatchOn) return; _xmasWatchOn=true;
-  try{ db.ref('xmasGreetings').on('value',s=>{ XMAS_GREETINGS=s.val()||{}; renderXmasTreeIfOpen(); },()=>{ _xmasWatchOn=false; }); }catch(e){ _xmasWatchOn=false; }
+  try{ db.ref('xmasGreetings').on('value',s=>{ XMAS_GREETINGS=s.val()||{}; renderXmasTreeIfOpen(); try{refreshDynamic();}catch(e){} },()=>{ _xmasWatchOn=false; }); }catch(e){ _xmasWatchOn=false; }
 }
 function xmasSortedList(){
   const arr=[];
