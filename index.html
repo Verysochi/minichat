@@ -1733,22 +1733,22 @@ body.xmas-period .xmas-tab{display:flex}
 .xmas-form textarea:focus{border-color:#4ecb71}
 .xmas-note{font-size:12px;color:#b9e8c9;text-align:center}
 /* ёлка с шариками-очередью */
-.xtree{position:relative;width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;padding-top:6px}
-.xt-star{font-size:30px;line-height:1;position:relative;z-index:2;filter:drop-shadow(0 0 8px rgba(255,215,0,.85));animation:xgTw 2.8s ease-in-out infinite}
+.xtree{position:relative;width:100%;max-width:340px;margin:0 auto;height:200px}
+.xt-star{font-size:30px;line-height:1;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 0 8px rgba(255,215,0,.85));animation:xgTw 2.8s ease-in-out infinite}
 .xt-bg{position:absolute;top:36px;left:50%;transform:translateX(-50%);width:96%;bottom:34px;background:linear-gradient(180deg,#2fa15e 0%,#127442 55%,#0b5732 100%);clip-path:polygon(50% 0,100% 100%,0 100%);z-index:0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 .xt-trunk{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:26px;height:34px;background:linear-gradient(90deg,#7a4a24,#a5673a,#6d401f);border-radius:0 0 6px 6px;z-index:0}
-.xt-rows{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:15px;width:100%;padding-bottom:36px}
-.xt-row{display:flex;flex-direction:column;align-items:center;width:100%}
-.xt-bough{height:9px;border-radius:999px;background:linear-gradient(180deg,#37b56c,#0e6b3a);box-shadow:0 3px 6px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35);width:var(--w,120px);max-width:96%}
-.xt-balls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:-6px}
-.xt-ball{display:flex;flex-direction:column;align-items:center;width:74px;position:relative}
+.xt-field{position:absolute;inset:0;z-index:1;pointer-events:none}
+.xt-twine{position:absolute;left:50%;width:3px;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.3));transform:translateX(-50%);z-index:1}
+.xt-branch{position:absolute;height:7px;border-radius:999px;background:linear-gradient(180deg,#37b56c,#0e6b3a);box-shadow:0 3px 6px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35);transform-origin:0 50%}
+.xt-branch.l{transform-origin:100% 50%}
+.xt-ball{position:absolute;width:74px;display:flex;flex-direction:column;align-items:center;z-index:2}
 .xt-sphere{position:relative;width:52px;height:52px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 4%,rgba(255,255,255,.35) 9%,rgba(255,255,255,0) 26%),radial-gradient(circle at 50% 62%,var(--c1,#ff6b6b),var(--c2,#c92a2a));box-shadow:0 6px 12px rgba(0,0,0,.45),inset -6px -8px 14px rgba(0,0,0,.35),inset 5px 6px 10px rgba(255,255,255,.25),0 0 0 2px rgba(255,255,255,.35);animation:xtSwing 4.5s ease-in-out infinite;transform-origin:50% -10px;animation-delay:var(--d,0s)}
 @keyframes xtSwing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 .xt-sphere img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
 .xt-sphere .xt-letter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .xt-sphere::after{content:"";position:absolute;top:5px;left:8px;width:22px;height:13px;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));transform:rotate(-18deg);z-index:2;pointer-events:none}
 .xt-num{position:absolute;top:-5px;left:1px;z-index:3;min-width:19px;height:19px;padding:0 4px;border-radius:999px;background:linear-gradient(180deg,#ffe9a8,#f0b429);border:1.5px solid #fff;color:#5a3a00;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.45)}
-.xt-text{margin-top:5px;font-size:9.5px;line-height:1.25;color:#eafff3;text-align:center;width:74px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.xt-text{margin-top:5px;font-size:9.5px;line-height:1.25;color:#eafff3;text-align:center;width:74px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .xt-empty{font-size:13px;color:#a9d9bd;text-align:center}
 </style>
 </head>
@@ -2578,7 +2578,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='17.12.2026 20:26';
+const BUILD='17.12.2026 20:42';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -13597,15 +13597,26 @@ function xmasSortedList(){
   arr.sort((a,b)=>(a.ts||0)-(b.ts||0));
   return arr;
 }
-function xmasBallHtml(g,num){
+function xmasBranchHtml(xo,y,side){
+  const dy=24,len=Math.round(Math.sqrt(xo*xo+dy*dy));
+  const ang=Math.round(Math.atan2(dy,xo)*1800)/10;
+  if(side>0) return '<div class="xt-branch" style="left:50%;top:'+(y-30)+'px;width:'+len+'px;transform:rotate('+ang+'deg)"></div>';
+  return '<div class="xt-branch l" style="right:50%;top:'+(y-30)+'px;width:'+len+'px;transform:rotate('+(-ang)+'deg)"></div>';
+}
+function xmasBallHtml(g,num,xo,y,side){
   const u=ALL_USERS[g.uid]||{};
   const nm=u.name||u.login||'?';
   const ava=u.avatar?'<img src="'+esc(u.avatar)+'" alt="">':'<span class="xt-letter">'+esc(String(nm)[0].toUpperCase())+'</span>';
   const cols=[['#ff8787','#c92a2a'],['#ffd43d','#e8a800'],['#69db7c','#2b8a3e'],['#74c0fc','#1971c2'],['#faa2c1','#d6336c'],['#b197fc','#6741d9']];
   const c=cols[(num-1)%cols.length];
-  return '<div class="xt-ball">'+
-    '<div class="xt-num">'+num+'</div>'+
+  let pos;
+  if(side===0) pos='left:calc(50% - 37px)';
+  else if(side>0) pos='left:calc(50% + '+(xo-37)+'px)';
+  else pos='left:calc(50% - '+(xo+37)+'px)';
+  pos+=';top:'+(y-26)+'px';
+  return '<div class="xt-ball" style="'+pos+'">'+
     '<div class="xt-sphere" style="--c1:'+c[0]+';--c2:'+c[1]+';--d:'+((num%5)*0.4).toFixed(1)+'s">'+ava+'</div>'+
+    '<div class="xt-num">'+num+'</div>'+
     '<div class="xt-text" title="'+esc(g.text)+'">'+esc(g.text)+'</div>'+
   '</div>';
 }
@@ -13623,20 +13634,30 @@ function renderXmasTree(){
     head='<div class="xmas-note">✨ Твоё поздравление уже висит на ёлке</div>';
   }
   if(!list.length){ box.innerHTML=head+'<div class="xt-empty">Ёлочка пока пуста — повесь первым поздравление!</div>'; return; }
-  const caps=[1,2,3,4,5,5,5];
-  const rows=[]; let idx=0,r=0;
-  while(idx<list.length&&r<caps.length){ rows.push(list.slice(idx,idx+caps[r])); idx+=caps[r]; r++; }
-  if(idx<list.length) rows.push(list.slice(idx));
-  let tree='<div class="xtree"><div class="xt-star">⭐</div><div class="xt-bg"></div><div class="xt-trunk"></div><div class="xt-rows">';
-  let num=0;
-  rows.forEach((row,ri)=>{
-    const w=Math.min(300,90+ri*58);
-    tree+='<div class="xt-row"><div class="xt-bough" style="--w:'+w+'px"></div><div class="xt-balls">';
-    row.forEach(g=>{ num++; tree+=xmasBallHtml(g,num); });
-    tree+='</div></div>';
+  const probe=document.createElement('div');
+  probe.className='xtree';
+  probe.style.cssText='position:absolute;left:0;right:0;visibility:hidden;pointer-events:none;height:0';
+  box.appendChild(probe);
+  const W=Math.max(220,probe.offsetWidth||340);
+  probe.remove();
+  const STEP=110, Y0=76;
+  const TOTAL=Math.max(6,list.length);
+  const H=Y0+(TOTAL-1)*STEP+138;
+  const xoPct=function(y){ const frac=Math.min(1,Math.max(0,(y-36)/(H-70))); const halfW=46.08*frac; return Math.min(42,Math.max(20,Math.round(halfW)+8)); };
+  const xoOf=function(y){ return Math.round(W*xoPct(y)/100); };
+  let field='<div class="xt-twine" style="top:28px;height:'+((Y0-26)-28)+'px"></div>';
+  for(let lvl=1;lvl<TOTAL;lvl++){
+    const y=Y0+lvl*STEP, xo=xoOf(y);
+    field+=xmasBranchHtml(xo,y,1)+xmasBranchHtml(xo,y,-1);
+  }
+  let balls='';
+  list.forEach(function(g,i){
+    const num=i+1;
+    if(num===1){ balls+=xmasBallHtml(g,1,0,Y0,0); return; }
+    const lvl=num-1, side=(lvl%2===1)?1:-1;
+    balls+=xmasBallHtml(g,num,xoOf(Y0+lvl*STEP),Y0+lvl*STEP,side);
   });
-  tree+='</div></div>';
-  box.innerHTML=head+tree;
+  box.innerHTML=head+'<div class="xtree" style="height:'+H+'px"><div class="xt-star">⭐</div><div class="xt-bg"></div><div class="xt-trunk"></div><div class="xt-field">'+field+balls+'</div></div>';
 }
 function sendXmasGreeting(){
   if(!currentUser) return;
