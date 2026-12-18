@@ -1786,6 +1786,28 @@ body.xmas-period .xmas-tab{display:flex}
 .xmas-overlay.open{opacity:1;pointer-events:auto}
 .xmas-panel{position:absolute;top:0;right:0;bottom:0;width:min(430px,100%);background:linear-gradient(180deg,#0c2c1c,#0a1f14);box-shadow:-8px 0 30px rgba(0,0,0,.5);transform:translateX(100%);transition:transform .38s cubic-bezier(.22,.9,.3,1);display:flex;flex-direction:column;border-left:2px solid rgba(255,224,138,.35)}
 .xmas-overlay.open .xmas-panel{transform:translateX(0)}
+/* «Ёлочка» должна оставаться нажимаемой, пока панель открыта: .screen.active
+   держит свой контекст наложения (z-index:2), из-за которого вкладка физически
+   не могла выйти поверх оверлея (z-index:9200). Пока открыта ёлка — снимаем
+   этот контекст и поднимаем вкладку над панелью: нажатие просто закрывает ёлку. */
+body.xmas-tree-open .screen.active{z-index:auto!important}
+body.xmas-tree-open .xmas-tab{z-index:9300;box-shadow:-5px 0 14px rgba(0,0,0,.32),inset 0 0 0 2px #ffe08a,0 0 16px rgba(255,224,138,.65)}
+/* Новогодний выезд и уезд: въезд с лёгким отскоком от края, уезд — назад */
+.xmas-overlay.open .xmas-panel{animation:xtIn .52s cubic-bezier(.22,.9,.3,1) both}
+.xmas-overlay:not(.open) .xmas-panel{animation:xtOut .34s cubic-bezier(.5,0,.8,.4) both}
+@keyframes xtIn{0%{transform:translateX(100%)}62%{transform:translateX(-10px)}100%{transform:translateX(0)}}
+@keyframes xtOut{0%{transform:translateX(0)}100%{transform:translateX(103%)}}
+/* Гирлянда под шапкой панели */
+.xmas-lights{display:flex;justify-content:center;gap:9px;padding:7px 0 6px;background:rgba(0,0,0,.2);border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.xmas-lights i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);animation:xmasBlink 1.3s ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes xmasBlink{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.12)}}
+/* Снег внутри панели живёт ровно столько же, сколько открыта ёлка */
+.xmas-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+.xmas-snow i{position:absolute;top:-10%;left:var(--l);font-style:normal;font-size:var(--fs);line-height:1;animation:xmasFall var(--d) linear var(--dl) infinite;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+@keyframes xmasFall{0%{top:-10%;transform:translateX(0) rotate(0)}50%{transform:translateX(var(--dx)) rotate(180deg)}100%{top:112%;transform:translateX(0) rotate(360deg)}}
+/* Дерево выпрыгивает при открытии */
+.xmas-overlay.open .xtree{animation:xtPop .6s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes xtPop{0%{opacity:0;transform:scale(.7) translateY(22px)}60%{opacity:1;transform:scale(1.04) translateY(-5px)}100%{opacity:1;transform:scale(1) translateY(0)}}
 .xmas-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.12);flex-shrink:0}
 .xmas-ph b{font-size:16px;color:#ffe08a;letter-spacing:.5px}
 .xmas-ph button{border:none;background:rgba(255,255,255,.14);color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer}
@@ -2638,7 +2660,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='18.12.2026 14:16';
+const BUILD='18.12.2026 18:59';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -13829,13 +13851,39 @@ function toggleGarland(ev){
   }
 }
 window.addEventListener('resize',()=>{ clearTimeout(_xgRt); _xgRt=setTimeout(()=>{ try{ const g=document.getElementById('xmasGarland'); if(g&&!g.hidden) buildGarland(); }catch(e){} },200); });
+function buildXmasDeco(){
+  try{
+    const sn=document.getElementById('xmasSnow');
+    if(sn&&!sn.childElementCount){
+      let h='';
+      for(let i=0;i<18;i++){
+        h+='<i style="--l:'+(Math.random()*100).toFixed(1)+'%;--fs:'+(9+Math.round(Math.random()*13))+'px;--d:'
+          +(6+Math.random()*7).toFixed(1)+'s;--dl:-'+(Math.random()*9).toFixed(1)+'s;--dx:'
+          +(Math.random()*60-30).toFixed(0)+'px;opacity:'+(0.3+Math.random()*0.55).toFixed(2)+'">❄</i>';
+      }
+      sn.innerHTML=h;
+    }
+    const lt=document.getElementById('xmasLights');
+    if(lt&&!lt.childElementCount){
+      const cols=['#ff5f6d','#ffd43d','#51cf66','#4ecbff','#c084fc','#ffa94d'];
+      let g='';
+      for(let i=0;i<18;i++) g+='<i style="--c:'+cols[i%cols.length]+';--dl:-'+((i%6)*0.22).toFixed(2)+'s"></i>';
+      lt.innerHTML=g;
+    }
+  }catch(e){}
+}
 function openXmasTree(){
   const o=document.getElementById('xmasTreeOverlay'); if(!o) return;
+  // Второе нажатие по «Ёлочке» просто закрывает панель — кнопка работает
+  // как тумблер и остаётся сверху, пока ёлка открыта.
+  if(o.classList.contains('open')){ closeXmasTree(); return; }
   o.classList.add('open');
+  document.body.classList.add('xmas-tree-open');
+  buildXmasDeco();
   renderXmasTree();
   initXmasTreeWatch();
 }
-function closeXmasTree(){ const o=document.getElementById('xmasTreeOverlay'); if(o) o.classList.remove('open'); }
+function closeXmasTree(){ const o=document.getElementById('xmasTreeOverlay'); if(o) o.classList.remove('open'); document.body.classList.remove('xmas-tree-open'); }
 function renderXmasTreeIfOpen(){ const o=document.getElementById('xmasTreeOverlay'); if(o&&o.classList.contains('open')) renderXmasTree(); }
 function initXmasTreeWatch(){
   if(_xmasWatchOn) return; _xmasWatchOn=true;
@@ -14041,7 +14089,9 @@ boot();
 <div id="xmasTreeOverlay" class="xmas-overlay" onclick="if(event.target===this)closeXmasTree()">
   <div class="xmas-panel">
     <div class="xmas-ph"><b>🎄 Ёлочка</b><button type="button" onclick="closeXmasTree()" aria-label="Закрыть">✕</button></div>
+    <div class="xmas-lights" id="xmasLights" aria-hidden="true"></div>
     <div class="xmas-pb" id="xmasTreeBody"></div>
+    <div class="xmas-snow" id="xmasSnow" aria-hidden="true"></div>
   </div>
 </div>
 
