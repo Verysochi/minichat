@@ -1807,7 +1807,6 @@ body.xmas-period .xmas-tab{display:flex}
 .xt-sphere img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
 .xt-sphere .xt-letter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .xt-sphere::after{content:"";position:absolute;top:5px;left:8px;width:22px;height:13px;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));transform:rotate(-18deg);z-index:2;pointer-events:none}
-.xt-num{position:absolute;top:-5px;left:1px;z-index:3;min-width:19px;height:19px;padding:0 4px;border-radius:999px;background:linear-gradient(180deg,#ffe9a8,#f0b429);border:1.5px solid #fff;color:#5a3a00;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.45)}
 .xt-text{margin-top:5px;font-size:9.5px;line-height:1.25;color:#eafff3;text-align:center;width:74px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .xt-empty{font-size:13px;color:#a9d9bd;text-align:center}
 </style>
@@ -2639,7 +2638,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='17.12.2026 23:17';
+const BUILD='18.12.2026 13:29';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -13775,7 +13774,7 @@ function xmasSortedList(){
 }
 function xmasBallHtml(g,num,xo,y,side){
   const u=ALL_USERS[g.uid]||{};
-  const nm=u.name||u.login||'?';
+  const nm=u.name||u.login||g.name||'?';
   const ava=u.avatar?'<img src="'+esc(u.avatar)+'" alt="">':'<span class="xt-letter">'+esc(String(nm)[0].toUpperCase())+'</span>';
   const cols=[['#ff8787','#c92a2a'],['#ffd43d','#e8a800'],['#69db7c','#2b8a3e'],['#74c0fc','#1971c2'],['#faa2c1','#d6336c'],['#b197fc','#6741d9']];
   const c=cols[(num-1)%cols.length];
@@ -13786,7 +13785,6 @@ function xmasBallHtml(g,num,xo,y,side){
   pos+=';top:'+(y-26)+'px';
   return '<div class="xt-ball" style="'+pos+'">'+
     '<div class="xt-sphere" style="--c1:'+c[0]+';--c2:'+c[1]+';--d:'+((num%5)*0.4).toFixed(1)+'s">'+ava+'</div>'+
-    '<div class="xt-num">'+num+'</div>'+
     '<div class="xt-text" title="'+esc(g.text)+'">'+esc(g.text)+'</div>'+
   '</div>';
 }
