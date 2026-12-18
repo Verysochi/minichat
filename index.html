@@ -1794,7 +1794,9 @@ body.xmas-period .xmas-overlay .xmas-tab-float{display:none}
 body.xmas-period .xmas-overlay.open .xmas-tab-float{display:flex}
 body.xmas-tree-open .screen .xmas-tab{display:none}
 body.xmas-tree-open .xmas-tab-float{box-shadow:-5px 0 14px rgba(0,0,0,.32),inset 0 0 0 2px #ffe08a,0 0 16px rgba(255,224,138,.65)}
-/* ——— 3D-анимации панели: ?treeanim=1..4 (выбор запоминается) ——— */
+/* ——— 3D-анимации панели: ?treeanim=1..4 (выбор запоминается) ———
+   Пометка: во всех вариантах УЕЗД зеркален ВЫЕЗДУ — панель уходит назад ровно
+   тем же путём и с той же кривой, что и пришла (ключевые кадры вывернуты). */
 .xmas-overlay{perspective:1500px;perspective-origin:100% 50%}
 .xmas-panel{transform-origin:100% 50%}
 /* 1 — «Дверца»: распахивается вокруг правого края */
@@ -2684,7 +2686,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='18.12.2026 21:51';
+const BUILD='18.12.2026 21:58';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -13931,12 +13933,16 @@ function closeXmasTree(){ const o=document.getElementById('xmasTreeOverlay'); if
 function renderXmasTreeIfOpen(){ const o=document.getElementById('xmasTreeOverlay'); if(o&&o.classList.contains('open')) renderXmasTree(); }
 function initXmasTreeWatch(){
   if(_xmasWatchOn) return; _xmasWatchOn=true;
-  try{ db.ref('xmasGreetings').on('value',s=>{ XMAS_GREETINGS=s.val()||{}; renderXmasTreeIfOpen(); try{refreshDynamic();}catch(e){} try{const _n=Object.keys(XMAS_GREETINGS).length; if(_xmasCountInit&&_n>_xmasCount)fireXmasConfetti(); _xmasCount=_n; _xmasCountInit=true;}catch(e){} },()=>{ _xmasWatchOn=false; }); }catch(e){ _xmasWatchOn=false; }
+  try{ db.ref('xmasGreetings').on('value',s=>{ XMAS_GREETINGS=s.val()||{}; renderXmasTreeIfOpen(); try{refreshDynamic();}catch(e){} try{const _n=(currentUser&&XMAS_GREETINGS[currentUser.uid])?1:0; if(_xmasCountInit&&_n>_xmasCount)fireXmasConfetti(); _xmasCount=_n; _xmasCountInit=true;}catch(e){} },()=>{ _xmasWatchOn=false; }); }catch(e){ _xmasWatchOn=false; }
 }
 function xmasSortedList(){
+  // Ёлочка теперь индивидуальная: общий узел xmasGreetings хранит поздравления
+  // всех, но на экран попадает только своё — чужие шарики не показываем.
   const arr=[];
-  Object.keys(XMAS_GREETINGS||{}).forEach(uid=>{ const v=XMAS_GREETINGS[uid]; if(v&&v.text) arr.push({uid:uid,text:v.text,ts:v.ts||0}); });
-  arr.sort((a,b)=>(a.ts||0)-(b.ts||0));
+  const uid=currentUser&&currentUser.uid;
+  if(!uid) return arr;
+  const v=(XMAS_GREETINGS||{})[uid];
+  if(v&&v.text) arr.push({uid:uid,text:v.text,ts:v.ts||0});
   return arr;
 }
 function xmasBallHtml(g,num,xo,y,side){
@@ -13968,7 +13974,7 @@ function renderXmasTree(){
   }else if(mine){
     head='<div class="xmas-note">✨ Твоё поздравление уже висит на ёлке</div>';
   }
-  if(!list.length) head+='<div class="xt-empty">Ёлочка пока пуста — повесь первым поздравление!</div>';
+  if(!list.length) head+='<div class="xt-empty">Ёлочка пока пуста — повесь своё поздравление!</div>';
   const probe=document.createElement('div');
   probe.className='xtree';
   probe.style.cssText='position:absolute;left:0;right:0;visibility:hidden;pointer-events:none;height:0';
