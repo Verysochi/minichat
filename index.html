@@ -1820,68 +1820,80 @@ body.ta-4 .xmas-overlay.open .xmas-panel{animation:t4In .78s cubic-bezier(.22,1.
 body.ta-4 .xmas-overlay:not(.open) .xmas-panel{animation:t4Out .44s cubic-bezier(.5,0,.8,.35) both}
 @keyframes t4In{0%{transform:scale(.42) translateZ(-320px) rotateY(28deg);opacity:0;border-radius:0 0 0 60px}100%{transform:scale(1) translateZ(0) rotateY(0);opacity:1;border-radius:0}}
 @keyframes t4Out{0%{transform:scale(1) translateZ(0) rotateY(0);opacity:1;border-radius:0}100%{transform:scale(.42) translateZ(-320px) rotateY(28deg);opacity:0;border-radius:0 0 0 60px}}
-/* ——— 5 — «Старый свиток» (выбран пользователем) ————————————————
-   Раскрытие СПРАВА НАЛЕВО: бумага проявляется от правого края влево, и за
-   границей раскатывается бумажный валик. УЕЗД зеркальный: валик катится
-   обратно вправо и свиток сворачивается. Намеренно медленно (1.25с / 1.05с),
-   чтобы движение было видно. */
-body.ta-5 .xmas-overlay{transition:opacity .95s ease}            /* закрытие — неспешно */
-body.ta-5 .xmas-overlay.open{transition:opacity .35s ease}       /* открытие — быстрый фон */
-body.ta-5 .xmas-panel{background:transparent;border-left-color:transparent}
+/* ——— 5 — «Старый свиток» (выбранный вариант) ————————————————————
+   Раскрытие СПРАВА НАЛЕВО: полотно проявляется от правого края влево, а по
+   границе раскатывается бумажный валик (слои бумаги на нём движутся — читается
+   как вращение). УЕЗД зеркален ВЫЕЗДУ: тот же путь, та же кривая, то же время
+   (1.35с), кадры закрытия вывернуты наоборот. Движение плавное, без рывков:
+   мягкий разгон и длинное затухание в обе стороны. */
+body.ta-5 .xmas-overlay{transition:opacity 1.35s cubic-bezier(.42,0,.2,1)} /* закрытие идёт ровно столько же, сколько сворачивается свиток */
+body.ta-5 .xmas-overlay.open{transition:opacity .35s ease}                 /* открытие — подложка проявляется быстро */
+/* Панель НЕ сдвигается: иначе базовый translateX(0→100%) за .38с утаскивал
+   её вправо ещё до того, как дописывался clip-path — отсюда был рывок
+   и «обрубленный» уезд. Всё движение делает только clip-path. */
+body.ta-5 .xmas-overlay .xmas-panel{transform:translateX(0);transition:none;background:transparent;border-left-color:transparent}
 .xmas-parch{display:none;position:absolute;inset:0;z-index:0;pointer-events:none;
   background:
-    repeating-linear-gradient(93deg,rgba(120,88,48,.055) 0 2px,rgba(255,255,255,0) 2px 7px),
-    repeating-linear-gradient(177deg,rgba(120,88,48,.05) 0 1px,rgba(255,255,255,0) 1px 5px),
-    radial-gradient(130% 65% at 50% 0%,rgba(255,251,238,.8),rgba(255,251,238,0) 62%),
-    linear-gradient(178deg,#f4e6c6 0%,#e9d6ab 38%,#dec797 72%,#efdfba 100%);
-  box-shadow:inset 0 0 72px rgba(126,94,52,.42),inset 0 0 0 1px rgba(110,80,45,.5),inset 4px 0 10px rgba(90,64,36,.4),inset -3px 0 8px rgba(90,64,36,.25)}
+    radial-gradient(130% 65% at 50% 0%,rgba(247,250,231,.75),rgba(247,250,231,0) 62%),
+    radial-gradient(58% 40% at 15% 22%,rgba(116,126,66,.16),rgba(116,126,66,0) 72%),
+    radial-gradient(50% 36% at 85% 76%,rgba(110,120,60,.18),rgba(110,120,60,0) 72%),
+    radial-gradient(34% 24% at 60% 44%,rgba(255,255,255,.3),rgba(255,255,255,0) 74%),
+    linear-gradient(178deg,#e7ebd1 0%,#dadfbd 38%,#cbd3a7 72%,#e1e6c7 100%);
+  box-shadow:inset 0 0 72px rgba(104,114,58,.45),inset 0 0 0 1px rgba(96,106,52,.55),inset 4px 0 10px rgba(84,94,46,.42),inset -3px 0 8px rgba(84,94,46,.28)}
 body.ta-5 .xmas-parch{display:block}
 /* содержимое панели должно лежать ПОВЕРХ бумаги (она позиционированная) */
 body.ta-5 .xmas-ph,body.ta-5 .xmas-lights,body.ta-5 .xmas-pb{position:relative;z-index:1}
-/* цвета под состаренную бумагу */
-body.ta-5 .xmas-ph{background:rgba(255,252,240,.45);border-bottom-color:rgba(110,80,45,.42)}
-body.ta-5 .xmas-ph b{color:#5b3a17}
-body.ta-5 .xmas-ph button{background:rgba(110,80,45,.22);color:#4a3319}
-body.ta-5 .xmas-lights{background:rgba(110,80,45,.15);border-bottom-color:rgba(110,80,45,.32)}
-body.ta-5 .xmas-note{color:#6b4c26}
-body.ta-5 .xt-empty{color:#6b4c26}
-body.ta-5 .xmas-form{background:rgba(255,252,240,.55);border-color:rgba(110,80,45,.42)}
-body.ta-5 .xmas-form textarea{background:#fdf8ea;color:#3a2a15;border-color:rgba(110,80,45,.45)}
-body.ta-5 .xmas-form textarea::placeholder{color:#91754c}
-body.ta-5 .xmas-form textarea:focus{border-color:#8a5a20}
-body.ta-5 .xt-ball.empty .xt-sphere{border-color:rgba(110,80,45,.55)}
-body.ta-5 .xt-text{color:#4a3319;text-shadow:0 1px 1px rgba(255,250,235,.75)}
-body.ta-5 .xt-snake path:nth-child(odd){stroke:#fbf3dd}
-body.ta-5 .xmas-snow i{filter:drop-shadow(0 1px 1px rgba(90,64,36,.7))}
+/* цвета под хаки-зелёную бумагу */
+body.ta-5 .xmas-ph{background:rgba(247,250,231,.5);border-bottom-color:rgba(96,106,52,.45)}
+body.ta-5 .xmas-ph b{color:#4a5428}
+body.ta-5 .xmas-ph button{background:rgba(96,106,52,.24);color:#414a24}
+body.ta-5 .xmas-lights{background:rgba(96,106,52,.16);border-bottom-color:rgba(96,106,52,.34)}
+body.ta-5 .xmas-note{color:#5a6436}
+body.ta-5 .xt-empty{color:#5a6436}
+body.ta-5 .xmas-form{background:rgba(247,250,231,.55);border-color:rgba(96,106,52,.45)}
+body.ta-5 .xmas-form>div:first-child{color:#4a5428!important}   /* заголовок задан инлайном — перебиваем */
+body.ta-5 .xmas-form textarea{background:#f4f7e6;color:#333a1e;border-color:rgba(96,106,52,.48)}
+body.ta-5 .xmas-form textarea::placeholder{color:#7f8a63}
+body.ta-5 .xmas-form textarea:focus{border-color:#6d7c3a}
+body.ta-5 .xt-ball.empty .xt-sphere{border-color:rgba(96,106,52,.58)}
+body.ta-5 .xt-text{color:#414a24;text-shadow:0 1px 1px rgba(247,250,231,.8)}
+body.ta-5 .xt-snake path:nth-child(odd){stroke:#f2f5e4}
+body.ta-5 .xmas-snow i{filter:drop-shadow(0 1px 1px rgba(74,84,40,.7))}
 /* Тень панели живёт на самом .xmas-panel (он НЕ режется clip-path),
    поэтому её можно «выкатывать» синхронно с бумагой. */
-body.ta-5 .xmas-overlay.open .xmas-panel{animation:scShIn 1.25s ease both}
-body.ta-5 .xmas-overlay:not(.open) .xmas-panel{animation:scShOut 1.05s ease both}
+body.ta-5 .xmas-overlay.open .xmas-panel{animation:scShIn 1.35s cubic-bezier(.42,0,.2,1) both}
+body.ta-5 .xmas-overlay:not(.open) .xmas-panel{animation:scShOut 1.35s cubic-bezier(.8,0,.58,1) both}
 @keyframes scShIn{0%{box-shadow:none}100%{box-shadow:-8px 0 30px rgba(0,0,0,.5)}}
 @keyframes scShOut{0%{box-shadow:-8px 0 30px rgba(0,0,0,.5)}100%{box-shadow:none}}
 /* Раскрытие/свёртывание: режем clip-path'ом все слои панели одинаково,
-   чтобы фон и содержимое проявлялись ровно вместе. */
+   чтобы фон и содержимое проявлялись ровно вместе. Кривая закрытия — точная
+   временная обратная кривой открытия (уезд зеркален выезду), длительность
+   та же — 1.35с, чтобы движение читалось и не обрубалось. */
 body.ta-5 .xmas-overlay.open .xmas-parch,
 body.ta-5 .xmas-overlay.open .xmas-ph,
 body.ta-5 .xmas-overlay.open .xmas-lights,
 body.ta-5 .xmas-overlay.open .xmas-pb,
-body.ta-5 .xmas-overlay.open .xmas-snow{animation:scUnroll 1.25s cubic-bezier(.36,.55,.2,1) both}
+body.ta-5 .xmas-overlay.open .xmas-snow{animation:scUnroll 1.35s cubic-bezier(.42,0,.2,1) both}
 body.ta-5 .xmas-overlay:not(.open) .xmas-parch,
 body.ta-5 .xmas-overlay:not(.open) .xmas-ph,
 body.ta-5 .xmas-overlay:not(.open) .xmas-lights,
 body.ta-5 .xmas-overlay:not(.open) .xmas-pb,
-body.ta-5 .xmas-overlay:not(.open) .xmas-snow{animation:scRoll 1.05s cubic-bezier(.45,.05,.35,.95) both}
+body.ta-5 .xmas-overlay:not(.open) .xmas-snow{animation:scRoll 1.35s cubic-bezier(.8,0,.58,1) both}
 @keyframes scUnroll{0%{clip-path:inset(0 0 0 100%)}100%{clip-path:inset(0 0 0 0)}}
 @keyframes scRoll{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
-/* Бумажный валик: катится ровно по границе раскрытия */
+/* Бумажный валик: катится ровно по границе раскрытия. На нём — слои
+   намотанной бумаги, которые едут поперёк (background-position), из-за чего
+   читается вращение; тень от валика падает вправо на уже развёрнутое полотно. */
 .xmas-roll{display:none;position:absolute;top:2px;bottom:2px;width:44px;left:0;z-index:5;pointer-events:none;border-radius:20px;
-  background:linear-gradient(90deg,#5b3f21 0%,#8a6a3f 11%,#e3cfa4 32%,#fdf6e2 50%,#e3cfa4 68%,#8a6a3f 89%,#5b3f21 100%);
-  box-shadow:0 0 24px rgba(0,0,0,.6),inset 0 0 0 1px rgba(70,48,24,.6),inset 0 12px 20px rgba(255,255,255,.3),inset 0 -12px 20px rgba(0,0,0,.35)}
+  background:
+    repeating-linear-gradient(90deg,rgba(70,78,40,.12) 0 2px,rgba(70,78,40,0) 2px 9px),
+    linear-gradient(90deg,#5f6a3a 0%,#8b9760 12%,#c9d2a4 34%,#eef1dc 50%,#c9d2a4 66%,#8b9760 88%,#5f6a3a 100%);
+  box-shadow:0 0 26px rgba(0,0,0,.6),inset 0 0 0 1px rgba(64,72,36,.6),inset 0 12px 20px rgba(255,255,255,.3),inset 0 -12px 20px rgba(0,0,0,.35)}
 body.ta-5 .xmas-roll{display:block}
-body.ta-5 .xmas-overlay.open .xmas-roll{animation:scRollIn 1.25s cubic-bezier(.36,.55,.2,1) both}
-body.ta-5 .xmas-overlay:not(.open) .xmas-roll{animation:scRollBack 1.05s cubic-bezier(.45,.05,.35,.95) both}
-@keyframes scRollIn{0%{left:calc(100% - 44px);opacity:0}9%{opacity:1}86%{opacity:1}100%{left:calc(100% - min(430px,100%) - 44px);opacity:0}}
-@keyframes scRollBack{0%{left:calc(100% - min(430px,100%) - 44px);opacity:0}14%{opacity:1}86%{opacity:1}100%{left:calc(100% - 44px);opacity:0}}
+body.ta-5 .xmas-overlay.open .xmas-roll{animation:scRollIn 1.35s cubic-bezier(.42,0,.2,1) both}
+body.ta-5 .xmas-overlay:not(.open) .xmas-roll{animation:scRollBack 1.35s cubic-bezier(.8,0,.58,1) both}
+@keyframes scRollIn{0%{left:calc(100% - 26px);opacity:0;background-position:0 0,0 0}10%{opacity:1}88%{opacity:1}100%{left:calc(100% - min(430px,100%) - 26px);opacity:0;background-position:-320px 0,0 0}}
+@keyframes scRollBack{0%{left:calc(100% - min(430px,100%) - 26px);opacity:0;background-position:-320px 0,0 0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 26px);opacity:0;background-position:0 0,0 0}}
 /* Гирлянда под шапкой панели */
 .xmas-lights{display:flex;justify-content:center;gap:9px;padding:7px 0 6px;background:rgba(0,0,0,.2);border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
 .xmas-lights i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);animation:xmasBlink 1.3s ease-in-out infinite;animation-delay:var(--dl)}
@@ -2748,7 +2760,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='18.12.2026 22:14';
+const BUILD='18.12.2026 22:45';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
