@@ -243,6 +243,19 @@ img.avatar.sq{border-radius:8px}
 .ava-wrap:has(.profile-photo) .ava-decor{font-size:28px;right:-2px;bottom:-2px}
 .ava-wrap:has(.profile-photo) .ava-decor.top{font-size:26px;top:-8px;right:0}
 @keyframes snowWobble{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.08)}}
+/* Каскад снежков-клякс вокруг аватарки: белая неровная клякса + иконка,
+   вырастают по кругу по очереди, живут ~минуту и исчезают */
+.ava-decor.snow-pile{left:0;top:0;right:0;bottom:0;font-size:0;animation:none}
+.ava-decor.snow-pile i{position:absolute;font-style:normal;font-size:13px;line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));animation:snowPileIn .34s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*.06s)}
+.ava-decor.snow-pile i::before{content:'';position:absolute;left:50%;top:50%;width:24px;height:22px;transform:translate(-50%,-50%);background:radial-gradient(circle at 36% 30%,#ffffff 0 48%,#eaf5ff 66%,#cfe7ff 100%);border-radius:54% 46% 57% 43%/47% 56% 44% 53%;box-shadow:0 1px 3px rgba(0,0,0,.35);z-index:-1}
+.ava-wrap:has(.avatar.sm) .ava-decor.snow-pile i{font-size:11px}
+.ava-wrap:has(.avatar.sm) .ava-decor.snow-pile i::before{width:20px;height:18px}
+.ava-wrap:has(.profile-photo) .ava-decor.snow-pile i{font-size:18px}
+.ava-wrap:has(.profile-photo) .ava-decor.snow-pile i::before{width:40px;height:36px}
+@keyframes snowPileIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+/* Снежок попал в аватарку: короткий удар с подбросом */
+.avatar.snow-hit{animation:snowHit .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes snowHit{0%{transform:scale(1)}35%{transform:scale(1.18) rotate(-6deg)}65%{transform:scale(.94) rotate(4deg)}100%{transform:scale(1)}}
 /* падающий снег (Новый год, ненавязчиво) */
 .ny-snow-layer{position:fixed;inset:0;pointer-events:none;z-index:850;overflow:hidden}
 .ny-flake{position:absolute;top:-12px;color:#fff;opacity:.75;text-shadow:0 0 2px rgba(255,255,255,.4);animation:nyFall linear infinite;user-select:none}
@@ -2440,6 +2453,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="header-btn hide-narrow" onclick="closeChat()"><span class="hicon">🏠</span></button>
     <div id="chatAvatarWrap" onclick="openChatProfile()" style="cursor:pointer"></div>
     <div class="header-col" onclick="openChatProfile()" style="cursor:pointer"><h2 id="chatTitle">Чат</h2><div class="chat-sub" id="chatSub"></div></div>
+    <button class="header-btn" id="chatSnowBtn" style="display:none" title="Запустить снежком" onclick="throwHolidayGift(currentOtherUid,event)"><span class="hicon">☃️</span></button>
     <!-- На телефоне в шапке чата было до восьми кнопок: они налезали друг на
          друга и съедали имя собеседника. Теперь они спрятаны за одной кнопкой
          и по нажатию выезжают влево. На компьютере показываются как раньше. -->
@@ -2791,7 +2805,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='20.12.2026 13:51';
+const BUILD='20.12.2026 14:12';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -5072,7 +5086,7 @@ function startListeners(){
   // правила не дают (только свою ветку) — поэтому они помечены у нас локально.
   relLRef=db.ref('rels/'+me);relLRef.on('value',s=>{lastRels=s.val()||{};pruneRelSent();refreshRelUi();});
   relqLRef=db.ref('relReqs/'+me);relqLRef.on('value',s=>{lastRelReqs=s.val()||{};renderPeople();refreshRelUi();});
-  try{ snowLRef=db.ref('snowballs'); snowLRef.on('value',s=>{lastSnowballs=s.val()||{};refreshDynamic();}); }catch(e){}
+  try{ snowLRef=db.ref('snowballs'); snowLRef.on('value',s=>{lastSnowballs=s.val()||{};pruneSnowballs();refreshDynamic();}); }catch(e){}
   ginLRef=db.ref('groupInvites/'+me);ginLRef.on('value',s=>{lastGroupInv=s.val();renderPeople();});
   blkLRef=db.ref('blocks/'+me);blkLRef.on('value',s=>{lastBlocks=s.val();renderProfile();});
   if(currentUser.isAdmin){
@@ -5106,11 +5120,36 @@ function totemChip(i){const t=totemOf(i);if(!t)return '';const n=i.anketa&&i.ank
 function frameCls(i){return (i&&i.frame)?' frame-'+i.frame:'';}
 function uidOf(i){if(!i)return '';return Object.keys(ALL_USERS).find(u=>ALL_USERS[u]===i)||'';}
 let lastSnowballs={};
-function activeAvatarEffect(uid){
-  if(!uid) return null;
-  const s=lastSnowballs&&lastSnowballs[uid];
-  if(s && s.until && s.until>Date.now()) return s;
-  return null;
+const SNOW_LIFE=60000;  // клякса висит около минуты и исчезает
+const SNOW_MAX=10;      // каскад: до 10 снежков на аватарке
+function snowList(uid){
+  // Старый формат базы: один объект {ts,...}. Новый: карта с push-ключами.
+  const out=[];
+  if(!uid) return out;
+  const v=lastSnowballs&&lastSnowballs[uid];
+  if(!v) return out;
+  if(typeof v.ts==='number'){ out.push(v); }
+  else{ Object.keys(v).forEach(k=>{ const e=v[k]; if(e&&typeof e.ts==='number') out.push(e); }); }
+  const now=Date.now();
+  return out.filter(e=>e.ts+SNOW_LIFE>now).sort((a,b)=>a.ts-b.ts).slice(-SNOW_MAX);
+}
+function activeAvatarEffects(uid){ return snowList(uid); }
+function activeAvatarEffect(uid){ const l=snowList(uid); return l.length?l[l.length-1]:null; }
+let _snowPruneAt=0;
+function pruneSnowballs(){
+  // Чистим протухшие кляксы в базе (не чаще раза в 15 секунд)
+  try{
+    const now=Date.now();
+    if(now-_snowPruneAt<15000) return; _snowPruneAt=now;
+    const upd={}; let n=0;
+    Object.keys(lastSnowballs).forEach(uid=>{
+      const v=lastSnowballs[uid];
+      if(!v) return;
+      if(typeof v.ts==='number'){ if(v.ts+SNOW_LIFE<=now){ upd['snowballs/'+uid]=null; n++; } return; }
+      Object.keys(v).forEach(k=>{ const e=v[k]; if(!e||typeof e.ts!=='number'||e.ts+SNOW_LIFE<=now){ upd['snowballs/'+uid+'/'+k]=null; n++; } });
+    });
+    if(n) db.ref().update(upd).catch(()=>{});
+  }catch(e){}
 }
  // совместимость
 function isNewYearPeriod(d){
@@ -5160,11 +5199,18 @@ function currentHolidayAction(d){
 }
 function userDecorHtml(i,uid){
   uid=uid||uidOf(i);
-  const fx=activeAvatarEffect(uid);
-  if(fx){
-    const icon=fx.icon||'☃️';
-    const title=fx.stayTitle||fx.notifText||'Праздничный сюрприз!';
-    return '<span class="ava-decor snow" title="'+esc(title)+'">'+esc(icon)+'</span>';
+  const fxL=activeAvatarEffects(uid);
+  if(fxL.length){
+    // Каскад снежков-клякс по кругу вокруг аватарки: каждый живёт минуту,
+    // старые исчезают, новые нарастают (до 10).
+    const title=fxL[fxL.length-1].stayTitle||fxL[fxL.length-1].notifText||'В вас запустили снежком! ☃️';
+    let pile='';
+    for(let k=0;k<fxL.length;k++){
+      const a=(-215+k*(360/SNOW_MAX))*Math.PI/180;
+      const lx=(50+45*Math.cos(a)).toFixed(1), ly=(50+45*Math.sin(a)).toFixed(1);
+      pile+='<i style="--i:'+k+';left:'+lx+'%;top:'+ly+'%">'+esc(fxL[k].icon||'☃️')+'</i>';
+    }
+    return '<span class="ava-decor snow-pile" title="'+esc(title)+'">'+pile+'</span>';
   }
   if(isBirthdayToday(i)) return '<span class="ava-decor bday top" title="День рождения!">🎂</span>';
   if(isXmasPeriod()&&uid&&XMAS_GREETINGS&&XMAS_GREETINGS[uid]) return '<span class="ava-decor ngstar" title="Повесил поздравление на ёлку 🎄">⭐</span>';
@@ -5208,8 +5254,8 @@ function avatarHtml(i,cls,fb){const n=i?displayNameOf(i,fb):(fb||'?');const on=i
   const uid=i?uidOf(i):'';
   const oc=uid?' onclick="event.stopPropagation();openUserProfile(\''+uid+'\')"':'';
   let inner;
-  if(i&&i.avatar) inner='<img class="avatar '+c+'" src="'+i.avatar+'"'+oc+'>';
-  else inner='<div class="avatar '+c+'"'+oc+'>'+((n||'?')[0].toUpperCase())+'</div>';
+  if(i&&i.avatar) inner='<img class="avatar '+c+'" data-uid="'+uid+'" src="'+i.avatar+'"'+oc+'>';
+  else inner='<div class="avatar '+c+'" data-uid="'+uid+'"'+oc+'>'+((n||'?')[0].toUpperCase())+'</div>';
   return wrapAvatar(inner,i,uid);
 }
 function profilePhotoHtml(i,fb){const n=i?displayNameOf(i,fb):(fb||'?');
@@ -6885,6 +6931,7 @@ function openChat(chatId,otherUid,spy){
   const dm=!currentIsGroup&&!currentIncognito&&otherUid;
   document.getElementById('callAudioBtn').style.display=dm?'flex':'none';
   document.getElementById('callVideoBtn').style.display=dm?'flex':'none';
+  document.getElementById('chatSnowBtn').style.display=(dm&&currentHolidayAction())?'flex':'none';
   document.getElementById('giBtn').style.display=currentIsGroup?'flex':'none';
   document.getElementById('delChatBtn').style.display=(currentIsGroup||currentIncognito)?'none':'flex';
   document.getElementById('incognitoBanner').style.display=currentIncognito?'block':'none';
@@ -10051,7 +10098,24 @@ function writeToUser(){const uid=viewProfileUid;if(!uid)return;
   if(!currentUser.isAdmin&&!isFriend(uid)){toast('Сначала добавьте друг друга в друзья');return;}
   const c=canDM(uid);if(c!==true){toast(c);return;}
   openChat(getChatId(currentUser.uid,uid),uid);}
-function holidayFly(fromEv, icon){
+function findAvatarEl(uid){
+  // Ищем аватарку этого человека на экране: профиль, мини-профиль, шапка
+  // чата, строка в списке. data-uid ставится в avatarHtml.
+  try{
+    if(!uid) return null;
+    const cands=[].slice.call(document.querySelectorAll('.avatar[data-uid="'+uid+'"]'));
+    let best=null,bestArea=0;
+    for(const el of cands){
+      const r=el.getBoundingClientRect();
+      if(r.width<8) continue;
+      const inView=r.bottom>0&&r.top<window.innerHeight&&r.right>0&&r.left<window.innerWidth;
+      const area=r.width*r.height*(inView?1:0.15);
+      if(area>bestArea){ bestArea=area; best=el; }
+    }
+    return best;
+  }catch(e){ return null; }
+}
+function holidayFly(fromEv, icon, targetUid){
   try{
     const el=document.createElement('div'); el.className='snowball-fly'; el.textContent=icon||'☃️';
     let x=window.innerWidth/2, y=window.innerHeight/2;
@@ -10059,8 +10123,24 @@ function holidayFly(fromEv, icon){
     else if(fromEv && fromEv.target){ const r=fromEv.target.getBoundingClientRect(); x=r.left+r.width/2; y=r.top+r.height/2; }
     el.style.left=(x-13)+'px'; el.style.top=(y-13)+'px'; el.style.opacity='1';
     document.body.appendChild(el);
-    requestAnimationFrame(()=>{ el.style.transform='translate('+(Math.random()*120-60)+'px,-180px) scale(.6) rotate(220deg)'; el.style.opacity='0'; });
-    setTimeout(()=>el.remove(),650);
+    const tgt=targetUid?findAvatarEl(targetUid):null;
+    requestAnimationFrame(()=>{
+      if(tgt){
+        // Летит прямо в аватарку собеседника
+        const r=tgt.getBoundingClientRect();
+        const tx=r.left+r.width/2-x, ty=r.top+r.height/2-y;
+        el.style.transform='translate('+tx.toFixed(0)+'px,'+ty.toFixed(0)+'px) scale(.55) rotate(540deg)';
+      }else{
+        el.style.transform='translate('+(Math.random()*120-60)+'px,-180px) scale(.6) rotate(220deg)';
+        el.style.opacity='0';
+      }
+    });
+    if(tgt){
+      setTimeout(()=>{ tgt.classList.add('snow-hit'); setTimeout(()=>tgt.classList.remove('snow-hit'),520); },520);
+      setTimeout(()=>el.remove(),570);
+    }else{
+      setTimeout(()=>el.remove(),650);
+    }
   }catch(e){}
 }
 function sendHolidayDM(targetUid, act){
@@ -10088,10 +10168,22 @@ function throwHolidayGift(targetUid, ev){
     if(targetUid===currentUser.uid){ toast('Себе отправить нельзя 😄'); return; }
     const act=currentHolidayAction();
     if(!act){ toast('Сейчас нет активного праздника с сюрпризом'); return; }
-    holidayFly(ev, act.icon||act.fly);
+    holidayFly(ev, act.icon||act.fly, targetUid);
     const now=Date.now();
-    const payload={from:currentUser.uid, ts:now, until:now + 2*60*60*1000, fromName:displayNameOf(currentUser), type:act.id, icon:act.icon, notifText:act.notifText, stayTitle:act.stayTitle};
-    db.ref('snowballs/'+targetUid).set(payload).then(()=>{ toast((act.icon||'🎁')+' Отправлено!', true); }).catch(e=>{ console.warn('gift',e); toast('Не удалось отправить сюрприз'); });
+    const base={from:currentUser.uid, ts:now, fromName:displayNameOf(currentUser), type:act.id, icon:act.icon, notifText:act.notifText, stayTitle:act.stayTitle};
+    // Каскад: держим до 10 живых снежков (каждый живёт минуту), старые вылетают
+    db.ref('snowballs/'+targetUid).once('value').then(s=>{
+      const v=s.val()||{};
+      const old=[];
+      if(typeof v.ts==='number') old.push({k:'legacy',e:v});
+      else Object.keys(v).forEach(k=>{ if(v[k]&&typeof v[k].ts==='number') old.push({k:k,e:v[k]}); });
+      const alive=old.filter(x=>x.e.ts+SNOW_LIFE>now).sort((a,b)=>a.e.ts-b.ts);
+      while(alive.length>=SNOW_MAX) alive.shift();
+      const map={}; alive.forEach(x=>{ map[x.k]=x.e; });
+      map[db.ref('snowballs/'+targetUid).push().key]=base;
+      return db.ref('snowballs/'+targetUid).set(map);
+    }).then(()=>{ toast((act.icon||'🎁')+' Отправлено!', true); })
+      .catch(e=>{ console.warn('gift',e); toast('Не удалось отправить сюрприз'); });
     notifyUser(targetUid, act.id||'gift', act.notifTitle||'Сюрприз!', act.notifText||'Вам отправили сюрприз!', {from:currentUser.uid, chatWith:currentUser.uid});
     sendHolidayDM(targetUid, act);
   }catch(e){ console.warn(e); }
