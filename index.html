@@ -1895,28 +1895,36 @@ body.ta-5 .xmas-overlay:not(.open) .xmas-roll{animation:scRollBack 1.35s cubic-b
 @keyframes scRollIn{0%{left:calc(100% - 26px);opacity:0;background-position:0 0,0 0}10%{opacity:1}88%{opacity:1}100%{left:calc(100% - min(430px,100%) - 26px);opacity:0;background-position:-320px 0,0 0}}
 @keyframes scRollBack{0%{left:calc(100% - min(430px,100%) - 26px);opacity:0;background-position:-320px 0,0 0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 26px);opacity:0;background-position:0 0,0 0}}
 /* ——— 6 — «Аниме-рывок» (вариант по умолчанию) ————————————————————
-   Классический аниме-переход: белая вспышка, линии скорости, расходящиеся
-   от точки входа, и резкий рывок панели с перелётом и доводом. Тряска кадра
-   в момент рывка. УЕЗД зеркален ВЫЕЗДУ: те же кадры, вывернутые наоборот. */
+   Старый рисованный аниме-стиль: мягкая вспышка (без слепящего белого),
+   рисованные штрихи скорости и мазки кисти (генерируются при каждом
+   открытии, чуть неровные — как кадры старой анимации), дрожание кадра
+   ступеньками. УЕЗД зеркален ВЫЕЗДУ. */
 body.ta-6 .xmas-overlay .xmas-panel{transform:translateX(0);transition:none}
 body.ta-6 .xmas-overlay.open .xmas-panel{animation:anIn .52s cubic-bezier(.16,1.28,.4,1) both}
 body.ta-6 .xmas-overlay:not(.open) .xmas-panel{animation:anOut .3s cubic-bezier(.55,0,.85,.4) both}
-@keyframes anIn{0%{opacity:0;transform:translateX(70px) scale(.84) rotate(5deg);filter:brightness(2.6)}45%{opacity:1;filter:brightness(1.5)}72%{transform:translateX(-9px) scale(1.035) rotate(-1.2deg);filter:brightness(1)}100%{opacity:1;transform:translateX(0) scale(1) rotate(0);filter:brightness(1)}}
+@keyframes anIn{0%{opacity:0;transform:translateX(70px) scale(.84) rotate(5deg);filter:brightness(1.85)}45%{opacity:1;filter:brightness(1.22)}72%{transform:translateX(-9px) scale(1.035) rotate(-1.2deg);filter:brightness(1)}100%{opacity:1;transform:translateX(0) scale(1) rotate(0);filter:brightness(1)}}
 @keyframes anOut{0%{opacity:1;transform:translateX(0) scale(1) rotate(0)}100%{opacity:0;transform:translateX(90px) scale(.8) rotate(-6deg)}}
-/* вспышка от точки входа (справа, где открывается панель) */
-body.ta-6 .xmas-overlay::before{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:radial-gradient(circle at 76% 50%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.55) 26%,rgba(255,255,255,0) 62%)}
-body.ta-6 .xmas-overlay.open::before{animation:anFlash .5s ease-out both}
-@keyframes anFlash{0%{opacity:0}10%{opacity:.95}100%{opacity:0}}
-/* линии скорости: повторяющийся конический градиент с вырезанным центром */
-body.ta-6 .xmas-overlay::after{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transform-origin:76% 50%;
-  background:repeating-conic-gradient(from 0deg at 76% 50%,rgba(255,255,255,.9) 0deg 1.1deg,rgba(255,255,255,0) 1.1deg 7deg);
-  -webkit-mask:radial-gradient(circle at 76% 50%,rgba(0,0,0,0) 0 14%,#000 34% 78%,rgba(0,0,0,0) 100%);
-  mask:radial-gradient(circle at 76% 50%,rgba(0,0,0,0) 0 14%,#000 34% 78%,rgba(0,0,0,0) 100%)}
-body.ta-6 .xmas-overlay.open::after{animation:anLines .55s ease-out both}
-@keyframes anLines{0%{opacity:0;transform:scale(.35) rotate(-10deg)}22%{opacity:1}100%{opacity:0;transform:scale(1.7) rotate(8deg)}}
-/* лёгкая тряска кадра в момент рывка */
-body.ta-6 .xmas-overlay.open{animation:anShake .38s ease-out both}
-@keyframes anShake{0%{transform:translate(0,0)}18%{transform:translate(-7px,4px)}36%{transform:translate(6px,-4px)}54%{transform:translate(-4px,2px)}72%{transform:translate(3px,-2px)}100%{transform:translate(0,0)}}
+/* мягкая вспышка от точки входа: короткая и полупрозрачная */
+body.ta-6 .xmas-overlay::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 76% 50%,rgba(255,255,255,.7) 0%,rgba(255,255,255,.26) 30%,rgba(255,255,255,0) 60%)}
+body.ta-6 .xmas-overlay.open::before{animation:anFlash .4s ease-out both}
+@keyframes anFlash{0%{opacity:0}16%{opacity:.5}100%{opacity:0}}
+/* дрожание кадра ступеньками: ощущение рисованной анимации на 2-3 кадрах */
+body.ta-6 .xmas-overlay.open{animation:anShake .4s steps(3,end) both}
+@keyframes anShake{0%{transform:translate(0,0)}25%{transform:translate(-4px,3px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-2px,1px)}100%{transform:translate(0,0)}}
+/* ——— рисованные штрихи: штрихи скорости + мазки кисти (buildAnFx) ———
+   Вне варианта 6 скрыты (display:none), чтобы SVG не вылезал чёрным. */
+.an-fx{display:none;position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+body.ta-6 .xmas-overlay.open .an-fx{display:block;animation:anFx .62s ease-out both}
+@keyframes anFx{0%{opacity:0;transform:scale(.72)}20%{opacity:1}64%{opacity:1}100%{opacity:0;transform:scale(1.4)}}
+.an-fx .gl{transform-box:view-box;transform-origin:78% 50%}
+body.ta-6 .xmas-overlay.open .an-fx .gl{animation:anGl .58s ease-out both}
+@keyframes anGl{0%{transform:scale(.55);opacity:0}25%{opacity:1}100%{transform:scale(1.55);opacity:.15}}
+body.ta-6 .xmas-overlay.open .an-fx .ln{animation:anLn .46s steps(2,end) both;animation-delay:var(--sd,0s)}
+@keyframes anLn{0%{opacity:0}30%{opacity:1}78%{opacity:1}100%{opacity:0}}
+body.ta-6 .xmas-overlay.open .an-fx .sw{animation:anSwipe .5s cubic-bezier(.3,.85,.4,1) both;animation-delay:var(--sd,0s)}
+@keyframes anSwipe{0%{stroke-dashoffset:1;opacity:0}14%{opacity:1}64%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.an-fx .ln{fill:rgba(255,255,255,.82)}
+.an-fx .sw{fill:none;stroke:rgba(255,255,255,.9);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;vector-effect:non-scaling-stroke}
 /* Гирлянда под шапкой панели */
 .xmas-lights{display:flex;justify-content:center;gap:9px;padding:7px 0 6px;background:rgba(0,0,0,.2);border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
 .xmas-lights i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);animation:xmasBlink 1.3s ease-in-out infinite;animation-delay:var(--dl)}
@@ -2783,7 +2791,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='20.12.2026 13:44';
+const BUILD='20.12.2026 13:51';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -14036,11 +14044,55 @@ function openXmasTree(){
   // Второе нажатие по «Ёлочке» просто закрывает панель — кнопка работает
   // как тумблер и остаётся сверху, пока ёлка открыта.
   if(o.classList.contains('open')){ closeXmasTree(); return; }
+  if(document.body.classList.contains('ta-6')) buildAnFx();
   o.classList.add('open');
   document.body.classList.add('xmas-tree-open');
   buildXmasDeco();
   renderXmasTree();
   initXmasTreeWatch();
+}
+function buildAnFx(){
+  // Рисованные штрихи для «Аниме-рывка»: каждый раз новые, чуть неровные,
+  // как кадры старой рисованной анимации. Строим ДО открытия, чтобы
+  // анимация стартовала уже с готовым SVG.
+  try{
+    const o=document.getElementById('xmasTreeOverlay'); if(!o) return;
+    const ns='http://www.w3.org/2000/svg';
+    let s=o.querySelector('.an-fx');
+    if(!s){
+      s=document.createElementNS(ns,'svg');
+      s.setAttribute('class','an-fx'); s.setAttribute('viewBox','0 0 100 100');
+      s.setAttribute('preserveAspectRatio','none'); s.setAttribute('aria-hidden','true');
+      o.insertBefore(s,o.firstChild);
+    }
+    let h='';
+    // штрихи скорости: сужающиеся линии от точки входа (78,50) влево по дуге
+    const N=16;
+    for(let i=0;i<N;i++){
+      const t=(-75+150*i/(N-1)+(Math.random()-.5)*7)*Math.PI/180;
+      const dx=-Math.cos(t), dy=Math.sin(t);
+      const r0=15+Math.random()*7, r1=68+Math.random()*46;
+      const w=0.6+Math.random()*1.5;
+      const px=-dy, py=dx;
+      const x0=78+dx*r0, y0=50+dy*r0;
+      const x1=78+dx*r1, y1=50+dy*r1;
+      h+='<polygon class="ln" style="--sd:'+(Math.random()*0.16).toFixed(3)+'s" points="'
+        +x0.toFixed(1)+','+y0.toFixed(1)+' '
+        +(x1+px*w).toFixed(1)+','+(y1+py*w).toFixed(1)+' '
+        +(x1-px*w).toFixed(1)+','+(y1-py*w).toFixed(1)+'"/>';
+    }
+    // мазки кисти: три длинных смаха по диагонали, рисуются штрихом
+    const sw=[
+      ['M 106 4 Q 76 28 54 56',12,0],
+      ['M 104 38 Q 70 62 44 90',8.5,.07],
+      ['M 98 76 Q 72 94 48 108',6,.14]
+    ];
+    let sh='';
+    for(const row of sw){
+      sh+='<path class="sw" pathLength="1" style="--sd:'+row[2]+'s;stroke-width:'+row[1]+'" d="'+row[0]+'"/>';
+    }
+    s.innerHTML='<g class="gl">'+h+'</g><g class="gs">'+sh+'</g>';
+  }catch(e){}
 }
 function closeXmasTree(){ const o=document.getElementById('xmasTreeOverlay'); if(o) o.classList.remove('open'); document.body.classList.remove('xmas-tree-open'); }
 function renderXmasTreeIfOpen(){ const o=document.getElementById('xmasTreeOverlay'); if(o&&o.classList.contains('open')) renderXmasTree(); }
