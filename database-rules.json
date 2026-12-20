@@ -236,7 +236,18 @@
       ".read": "auth != null && root.child('approvals').child(auth.uid).exists()",
       "$targetUid": {
         ".write": "auth != null && root.child('approvals').child(auth.uid).exists()",
-        ".validate": "newData.hasChildren(['from','ts','until']) && newData.child('from').val() === auth.uid && newData.child('ts').isNumber() && newData.child('until').isNumber() && newData.child('until').val() > newData.child('ts').val()"
+        "$ballKey": {
+          ".validate": "newData.val() === null || (newData.child('from').val() === auth.uid && newData.child('ts').isNumber())"
+        }
+      }
+    },
+    "gifts": {
+      ".read": "auth != null && root.child('approvals').child(auth.uid).exists()",
+      "$targetUid": {
+        ".write": "auth != null && root.child('approvals').child(auth.uid).exists()",
+        "$giftKey": {
+          ".validate": "newData.val() === null || (newData.child('from').val() === auth.uid && newData.child('ts').isNumber() && newData.child('ts').val() <= now + 300000 && newData.child('gid').isString() && newData.child('gid').val().length <= 40 && newData.child('pack').isString() && newData.child('pack').val().length <= 40)"
+        }
       }
     },
     "profileAvatarRocks": {

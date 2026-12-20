@@ -1783,6 +1783,28 @@ body:not(.xmas-period) .xmas-card-row{display:none}
 @keyframes cfDrop{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:.2}}
 .xmas-pop{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font-size:74px;z-index:9301;pointer-events:none;animation:cfPop 1.3s ease-out forwards}
 @keyframes cfPop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-30deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25) rotate(8deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1.7) rotate(20deg);opacity:0}}
+/* ===== Подарки: блок «Мои подарки» и панель выбора ===== */
+.gifts-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:40px}
+.gift-cell{width:54px;height:54px;border-radius:14px;background:var(--surface2);border:1px solid var(--surface3);display:flex;align-items:center;justify-content:center;font-size:27px;cursor:pointer;perspective:400px;transition:transform .15s;user-select:none}
+.gift-cell:active{transform:scale(.9)}
+.gift-cell.g3d{animation:gSpin3d 3s linear infinite}
+.gift-cell.g2d{animation:gBounce2d 2s ease-in-out infinite}
+@keyframes gSpin3d{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+@keyframes gBounce2d{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.14)}}
+.gifts-empty{width:100%;text-align:center;color:var(--text3);font-size:13px;padding:8px 0}
+.gift-picker{width:min(440px,94vw);max-height:82vh;overflow:auto;background:var(--surface);border:1px solid var(--surface3);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:14px}
+.gp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:10px}
+.gp-head button{border:none;background:var(--surface2);color:var(--text);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px}
+.gp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.gp-tab{padding:6px 11px;border-radius:20px;background:var(--surface2);border:1px solid var(--surface3);font-size:13px;cursor:pointer;white-space:nowrap;user-select:none}
+.gp-tab.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.gp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.gp-item{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;border-radius:12px;background:var(--surface2);border:1px solid var(--surface3);cursor:pointer;transition:transform .12s;user-select:none}
+.gp-item:active{transform:scale(.94)}
+.gp-ico{font-size:26px;line-height:1;display:inline-block;perspective:300px}
+.gp-ico.g3d{animation:gSpin3d 3s linear infinite}
+.gp-ico.g2d{animation:gBounce2d 2s ease-in-out infinite}
+.gp-item i{font-style:normal;font-size:10px;color:var(--text2);text-align:center}
 /* вертикальная вкладка «Ёлочка» в профиле */
 .xmas-tab{display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:60;flex-direction:column;align-items:center;gap:7px;padding:13px 7px 15px;border:none;border-radius:16px 0 0 16px;cursor:pointer;background:linear-gradient(180deg,#2fb068,#0e7a41);box-shadow:-5px 0 14px rgba(0,0,0,.32),inset 0 0 0 1.5px rgba(255,255,255,.4);-webkit-tap-highlight-color:transparent;font-family:inherit}
 body.xmas-period .xmas-tab{display:flex}
@@ -2250,6 +2272,10 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
       <button class="btn btn-outline" style="margin-top:10px" onclick="openProfileEdit()">✏️ Редактировать профиль</button>
     </div>
     <div class="profile-card">
+      <div class="card-title">🎁 Мои подарки</div>
+      <div id="myGiftsGrid" class="gifts-grid"></div>
+    </div>
+    <div class="profile-card">
       <div class="card-title">📝 Моя колонка</div>
       <div id="colMediaContainer" class="media-container" style="display:none"></div>
       <div class="input-group" style="margin:0"><textarea id="colInput" rows="2" placeholder="Напиши в свою колонку..."></textarea></div>
@@ -2424,6 +2450,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
             <button class="vp-action-item" onclick="closeVpActions();sendFriendRequest(viewProfileUid)" style="display:none" id="vpActionAdd">➕ Добавить в друзья</button>
             <button class="vp-action-item" onclick="closeVpActions();writeToUser()" id="vpActionWrite">💬 Написать</button>
             <button class="vp-action-item" onclick="closeVpActions();throwHolidayGift(viewProfileUid,event)" style="display:none" id="vpActionGift">☃️ Запустить снежком</button>
+            <button class="vp-action-item" onclick="closeVpActions();openGiftPicker(viewProfileUid)" style="display:none" id="vpActionSendGift">🎁 Подарить подарок</button>
             <div class="vp-action-sep"></div>
             <button class="vp-action-item vp-action-danger" onclick="closeVpActions();removeFriend(viewProfileUid)" id="vpActionUnfriend">💔 Убрать из друзей</button>
             <button class="vp-action-item vp-action-danger" onclick="closeVpActions();toggleBlock()" id="vpActionBlock">🚫 Заблокировать</button>
@@ -2442,6 +2469,10 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
         <div class="card-title">🤝 Кто он тебе</div>
         <div id="vpRelBox"></div>
       </div>
+      <div class="profile-card" id="vpGiftsCard">
+        <div class="card-title">🎁 Мои подарки</div>
+        <div id="vpGiftsGrid" class="gifts-grid"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -2454,6 +2485,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <div id="chatAvatarWrap" onclick="openChatProfile()" style="cursor:pointer"></div>
     <div class="header-col" onclick="openChatProfile()" style="cursor:pointer"><h2 id="chatTitle">Чат</h2><div class="chat-sub" id="chatSub"></div></div>
     <button class="header-btn" id="chatSnowBtn" style="display:none" title="Запустить снежком" onclick="throwHolidayGift(currentOtherUid,event)"><span class="hicon">☃️</span></button>
+    <button class="header-btn" id="chatGiftBtn" style="display:none" title="Подарить подарок" onclick="openGiftPicker(currentOtherUid)"><span class="hicon">🎁</span></button>
     <!-- На телефоне в шапке чата было до восьми кнопок: они налезали друг на
          друга и съедали имя собеседника. Теперь они спрятаны за одной кнопкой
          и по нажатию выезжают влево. На компьютере показываются как раньше. -->
@@ -2663,6 +2695,13 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="btn btn-outline" style="margin-top:8px;width:100%" onclick="closeMsgSearch()">Закрыть</button>
   </div>
 </div>
+<div class="mini-overlay" id="giftPickerOverlay" onclick="if(event.target===this)closeGiftPicker()">
+  <div class="gift-picker">
+    <div class="gp-head"><span id="gpTitle">🎁 Подарок</span><button onclick="closeGiftPicker()" title="Закрыть">✕</button></div>
+    <div class="gp-tabs" id="gpTabs"></div>
+    <div class="gp-grid" id="gpGrid"></div>
+  </div>
+</div>
 <div class="mini-overlay" id="msgEditOverlay" onclick="if(event.target===this)closeMsgEdit()">
   <div class="mini-card" style="max-width:520px;text-align:left">
     <div class="card-title" style="text-align:center">✏️ Изменить сообщение</div>
@@ -2805,7 +2844,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='20.12.2026 14:12';
+const BUILD='20.12.2026 15:36';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -5087,6 +5126,12 @@ function startListeners(){
   relLRef=db.ref('rels/'+me);relLRef.on('value',s=>{lastRels=s.val()||{};pruneRelSent();refreshRelUi();});
   relqLRef=db.ref('relReqs/'+me);relqLRef.on('value',s=>{lastRelReqs=s.val()||{};renderPeople();refreshRelUi();});
   try{ snowLRef=db.ref('snowballs'); snowLRef.on('value',s=>{lastSnowballs=s.val()||{};pruneSnowballs();refreshDynamic();}); }catch(e){}
+  try{ giftsLRef=db.ref('gifts'); giftsLRef.on('value',s=>{lastGifts=s.val()||{};
+    try{
+      if(viewProfileUid && document.getElementById('viewProfileScreen').classList.contains('active')) renderGiftsGrid('vpGiftsGrid', viewProfileUid);
+      if(document.getElementById('profileScreen').classList.contains('active')) renderGiftsGrid('myGiftsGrid', currentUser && currentUser.uid);
+    }catch(e){}
+  }); }catch(e){}
   ginLRef=db.ref('groupInvites/'+me);ginLRef.on('value',s=>{lastGroupInv=s.val();renderPeople();});
   blkLRef=db.ref('blocks/'+me);blkLRef.on('value',s=>{lastBlocks=s.val();renderProfile();});
   if(currentUser.isAdmin){
@@ -5120,6 +5165,8 @@ function totemChip(i){const t=totemOf(i);if(!t)return '';const n=i.anketa&&i.ank
 function frameCls(i){return (i&&i.frame)?' frame-'+i.frame:'';}
 function uidOf(i){if(!i)return '';return Object.keys(ALL_USERS).find(u=>ALL_USERS[u]===i)||'';}
 let lastSnowballs={};
+let lastGifts={};
+let giftsLRef=null;
 const SNOW_LIFE=60000;  // клякса висит около минуты и исчезает
 const SNOW_MAX=10;      // каскад: до 10 снежков на аватарке
 function snowList(uid){
@@ -6932,6 +6979,7 @@ function openChat(chatId,otherUid,spy){
   document.getElementById('callAudioBtn').style.display=dm?'flex':'none';
   document.getElementById('callVideoBtn').style.display=dm?'flex':'none';
   document.getElementById('chatSnowBtn').style.display=(dm&&currentHolidayAction())?'flex':'none';
+  document.getElementById('chatGiftBtn').style.display=dm?'flex':'none';
   document.getElementById('giBtn').style.display=currentIsGroup?'flex':'none';
   document.getElementById('delChatBtn').style.display=(currentIsGroup||currentIncognito)?'none':'flex';
   document.getElementById('incognitoBanner').style.display=currentIncognito?'block':'none';
@@ -10082,6 +10130,10 @@ async function openUserProfile(uid){
   if(uf)uf.style.display=(!isMe&&isFriend(uid))?'block':'none';
   const vsb=document.getElementById('vpActionGift');
   if(vsb){ const act=currentHolidayAction(); if(act && !isMe){ vsb.style.display='block'; vsb.textContent=act.label; } else vsb.style.display='none'; }
+  const gsb=document.getElementById('vpActionSendGift');
+  if(gsb) gsb.style.display=isMe?'none':'block';
+  document.getElementById('vpGiftsCard').style.display=fr||isMe?'block':'none';
+  renderGiftsGrid('vpGiftsGrid', uid);
   document.getElementById('vpVisRow').style.display=isMe?'flex':'none';
   paintVisibilitySwitches();
   renderVpRel();
@@ -10187,6 +10239,139 @@ function throwHolidayGift(targetUid, ev){
     notifyUser(targetUid, act.id||'gift', act.notifTitle||'Сюрприз!', act.notifText||'Вам отправили сюрприз!', {from:currentUser.uid, chatWith:currentUser.uid});
     sendHolidayDM(targetUid, act);
   }catch(e){ console.warn(e); }
+}
+// ===== Подарки: паки (бесплатные), панель выбора, блок «Мои подарки» =====
+// Формат подарка: [gid, Название, иконка, тип] тип: '3d' | '2d' | '' (статичный).
+// Пак с полем win=[[M,D],[M,D]] открыт только в своём периоде (поддерживает переход года).
+const GIFT_PACKS=[
+ {id:'univ',n:'Универсальный',icon:'🎁',g:[
+   ['box','Коробка','🎁','3d'],['heart','Сердце','❤️','2d'],['star','Звезда','⭐','2d'],
+   ['clover','Удача','🍀',''],['cocoa','Какао','☕',''],['thumbs','Молодец','👍','']]},
+ {id:'ny',n:'Зимний',icon:'🎄',win:[[12,1],[1,12]],g:[
+   ['tree','Ёлка','🎄','3d'],['snowman','Снеговик','⛄','2d'],['flake','Снежинка','❄️','2d'],
+   ['sled','Санки','🎿',''],['scarf','Шарф','🧣',''],['cocoa2','Какао','🍫','']]},
+ {id:'xmas',n:'Рождество',icon:'⭐',win:[[1,5],[1,8]],g:[
+   ['church','Храм','⛪','3d'],['candles','Свечи','🕯️','2d'],['star2','Звезда','⭐','2d'],
+   ['bell','Колокол','🔔',''],['gift2','Подарок','🎁',''],['snowman2','Снеговик','⛄','']]},
+ {id:'feb14',n:'14 февраля',icon:'💝',win:[[2,10],[2,16]],g:[
+   ['arrowheart','Стрела-сердце','💘','3d'],['kiss','Поцелуй','💋','2d'],['inlove','Влюблённый','😍','2d'],
+   ['rose','Роза','🌹',''],['letter','Письмо','💌',''],['choco','Шоколад','🍫','']]},
+ {id:'feb23',n:'23 февраля',icon:'🎖️',win:[[2,20],[2,24]],g:[
+   ['medal','Медаль','🎖️','3d'],['star3','Звезда','⭐','2d'],['salute','Салют','🫡','2d'],
+   ['shield','Щит','🛡️',''],['helmet','Каска','🪖',''],['ribbon','Ленточка','🎗️','']]},
+ {id:'mar8',n:'8 марта',icon:'🌷',win:[[3,5],[3,9]],g:[
+   ['tulip','Тюльпан','🌷','3d'],['bouquet','Букет','💐','2d'],['blossom','Цветок','🌸','2d'],
+   ['bow','Бант','🎀',''],['cupcake','Капкейк','🧁',''],['daisy','Ромашка','🌼','']]},
+ {id:'may1',n:'1 мая',icon:'🌼',win:[[4,29],[5,2]],g:[
+   ['sunflower','Подсолнух','🌻','3d'],['leaf','Травка','🌿','2d'],['sun','Солнце','☀️','2d'],
+   ['wheat','Колосок','🌾',''],['honey','Мёд','🍯',''],['flower2','Цветок','🌸','']]},
+ {id:'may9',n:'9 мая',icon:'🕊️',win:[[5,7],[5,10]],g:[
+   ['dove','Голубь','🕊️','3d'],['rose2','Роза','🌹','2d'],['stribute','Ленточка','🎗️','2d'],
+   ['medal2','Медаль','🏅',''],['firework','Салют','🎆',''],['candle2','Свеча','🕯️','']]},
+ {id:'jun1',n:'1 июня',icon:'🎈',win:[[5,30],[6,3]],g:[
+   ['carousel','Карусель','🎠','3d'],['teddy','Мишка','🧸','2d'],['ferris','Колесо','🎡','2d'],
+   ['lolly','Леденец','🍭',''],['bubbles','Пузыри','🫧',''],['circus','Цирк','🎪','']]},
+ {id:'nov4',n:'4 ноября',icon:'🇷🇺',win:[[11,2],[11,5]],g:[
+   ['flag','Флаг','🇷🇺','3d'],['star4','Звезда','⭐','2d'],['firework2','Салют','🎇','2d'],
+   ['sparkler','Бенгальский огонь','🎇',''],['leaf2','Листопад','🍂',''],['map','Карта','🗺️','']]},
+ {id:'bday',n:'День рождения',icon:'🎂',g:[
+   ['cake','Торт','🎂','3d'],['balloon','Шар','🎈','2d'],['confetti','Конфетти','🎉','2d'],
+   ['candle','Свечи','🕯️',''],['cookie','Печенье','🍪',''],['party','Хлопушка','🎊','']]},
+ {id:'mood',n:'Настроение',icon:'🌈',g:[
+   ['rainbow','Радуга','🌈','3d'],['fire','Огонь','🔥','2d'],['sleep','Сон','😴','2d'],
+   ['cool','Круто','😎',''],['angel','Ангел','😇',''],['wave','Волна','🌊','']]},
+ {id:'music',n:'Музыка',icon:'🎵',g:[
+   ['guitar','Гитара','🎸','3d'],['headphones','Наушники','🎧','2d'],['mic','Микрофон','🎤','2d'],
+   ['piano','Пианино','🎹',''],['drum','Барабан','🥁',''],['notes','Ноты','🎶','']]},
+ {id:'anime',n:'Аниме',icon:'🌸',g:[
+   ['sakura','Сакура','🌸','3d'],['torii','Тории','⛩️','2d'],['dragon','Дракон','🐉','2d'],
+   ['katana','Катана','🗡️',''],['naruto','Рамен','🍜',''],['maneki','Котик','😻','']]},
+ {id:'media',n:'Кино и мультфильмы',icon:'🎬',g:[
+   ['camera','Камера','🎬','3d'],['popcorn','Попкорн','🍿','2d'],['masks','Маски','🎭','2d'],
+   ['tv','Телевизор','📺',''],['film','Плёнка','🎞️',''],['robot','Робот','🤖','']]}
+];
+function packOpen(p){
+  if(!p.win) return true;
+  const d=new Date(), m=d.getMonth()+1, day=d.getDate();
+  const fi=p.win[0][0]*100+p.win[0][1], ti=p.win[1][0]*100+p.win[1][1], ci=m*100+day;
+  return fi<=ti ? (ci>=fi && ci<=ti) : (ci>=fi || ci<=ti);
+}
+function openGiftPacks(){ return GIFT_PACKS.filter(packOpen); }
+function giftDef(gid){
+  for(const p of GIFT_PACKS){ for(const g of p.g){ if(g[0]===gid) return {p:p,g:g}; } }
+  return null;
+}
+let giftPickUid=null, giftPickPack=null;
+function openGiftPicker(uid){
+  try{
+    if(!currentUser||!uid){ toast('Сначала открой чат с человеком'); return; }
+    if(uid===currentUser.uid){ toast('Себе дарить не нужно 😄'); return; }
+    giftPickUid=uid;
+    const u=ALL_USERS[uid];
+    document.getElementById('gpTitle').textContent='🎁 Для '+(u?displayNameOf(u,uid):'друга');
+    const packs=openGiftPacks();
+    giftPickPack=(packs[0]||{}).id||null;
+    renderGpTabs(packs); renderGpGrid(packs);
+    document.getElementById('giftPickerOverlay').style.display='flex';
+  }catch(e){ console.warn(e); }
+}
+function closeGiftPicker(){ giftPickUid=null; const o=document.getElementById('giftPickerOverlay'); if(o) o.style.display='none'; }
+function gpCls(g){ return g[3]==='3d'?'g3d':g[3]==='2d'?'g2d':''; }
+function renderGpTabs(packs){
+  document.getElementById('gpTabs').innerHTML=packs.map(p=>
+    '<span class="gp-tab'+(p.id===giftPickPack?' on':'')+'" onclick="gpSelect(\''+p.id+'\')">'+p.icon+' '+esc(p.n)+'</span>').join('');
+}
+function renderGpGrid(packs){
+  const p=packs.find(x=>x.id===giftPickPack)||packs[0];
+  if(!p){ document.getElementById('gpGrid').innerHTML=''; return; }
+  document.getElementById('gpGrid').innerHTML=p.g.map(g=>
+    '<div class="gp-item" onclick="pickGift(\''+g[0]+'\')"><span class="gp-ico '+gpCls(g)+'">'+g[2]+'</span><i>'+esc(g[1])+'</i></div>').join('');
+}
+function gpSelect(id){ giftPickPack=id; const packs=openGiftPacks(); renderGpTabs(packs); renderGpGrid(packs); }
+function pickGift(gid){
+  try{
+    const uid=giftPickUid;
+    if(!uid||!currentUser) return;
+    const d=giftDef(gid); if(!d) return;
+    const go=function(){
+      const key=db.ref('gifts/'+uid).push().key;
+      const upd={};
+      upd['gifts/'+uid+'/'+key]={from:currentUser.uid,fromName:displayNameOf(currentUser),gid:gid,pack:d.p.id,ts:Date.now()};
+      db.ref().update(upd).then(()=>{
+        closeGiftPicker();
+        toast(d.g[2]+' '+d.g[1]+' — отправлено!', true);
+        notifyUser(uid,'gift','🎁 Вам подарили подарок!', displayNameOf(currentUser)+' дарит: '+d.g[2]+' '+d.g[1], {from:currentUser.uid,chatWith:currentUser.uid});
+      }).catch(e=>{ console.warn('gift',e); toast('Не удалось отправить подарок'); });
+    };
+    if(!currentIsGroup && currentOtherUid===uid){ checkBlocksAsync(uid,function(r){ if(r===true) go(); else toast(r); }); }
+    else go();
+  }catch(e){ console.warn(e); }
+}
+function giftCellHtml(e){
+  const d=e&&e.gid?giftDef(e.gid):null;
+  const g=d?d.g:null;
+  const icon=g?g[2]:'🎁', name=g?g[1]:'Подарок';
+  const info=(e&&e.fromName?e.fromName:'кто-то')+' · '+fmtFull(e&&e.ts);
+  return '<div class="gift-cell '+gpCls(g||['','','',''])+'" data-i="'+esc(name+' — '+info)+'" title="'+esc(name+' — '+info)+'" onclick="giftTap(this)">'+icon+'</div>';
+}
+function giftTap(el){
+  try{
+    const c=el.className.indexOf('g3d')>=0?'g3d':el.className.indexOf('g2d')>=0?'g2d':null;
+    if(c){ el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }
+    toast(el.getAttribute('data-i'));
+  }catch(e){}
+}
+function renderGiftsGrid(elId, uid){
+  const el=document.getElementById(elId); if(!el) return;
+  const v=(lastGifts||{})[uid];
+  const list=[];
+  if(v){
+    if(typeof v.ts==='number') list.push(v);   // legacy-формат
+    else Object.keys(v).forEach(k=>{ if(v[k]&&v[k].ts) list.push(v[k]); });
+  }
+  list.sort((a,b)=>b.ts-a.ts);
+  if(!list.length){ el.innerHTML='<div class="gifts-empty">Пока подарков нет 🎁</div>'; return; }
+  el.innerHTML=list.map(giftCellHtml).join('');
 }
  // совместимость
 function initNewYearSnow(){
@@ -12700,6 +12885,7 @@ function renderProfile(){
   }
   const _pth=document.getElementById('profileThoughts'); if(_pth) _pth.innerHTML=i.thoughts?('☁️ '+esc(i.thoughts)):'';
   renderMyRels();
+  try{ renderGiftsGrid('myGiftsGrid', currentUser.uid); }catch(e){}
   try{ const mq=document.getElementById('profileMoodQuick'); if(mq && document.activeElement!==mq) mq.value=(i.anketa&&i.anketa.mood)||''; }catch(e){}
   document.getElementById('profilePresence').innerHTML=presenceHtml(i);
   try{ renderAvatarRockRow(currentUser.uid,'profileAvatarRockRow', false); }catch(e){}
