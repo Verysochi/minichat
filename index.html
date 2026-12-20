@@ -1805,6 +1805,10 @@ body:not(.xmas-period) .xmas-card-row{display:none}
 .gp-ico.g3d{animation:gSpin3d 3s linear infinite}
 .gp-ico.g2d{animation:gBounce2d 2s ease-in-out infinite}
 .gp-item i{font-style:normal;font-size:10px;color:var(--text2);text-align:center}
+.gp-tab.gp-paid{border-style:dashed;opacity:.85}
+.gp-item-locked{opacity:.55;position:relative}
+.gp-item-locked::after{content:'🔒';position:absolute;top:4px;right:6px;font-size:11px}
+.gp-paid-note{grid-column:1/-1;text-align:center;font-size:12px;color:var(--text2);background:var(--surface2);border:1px dashed var(--surface3);border-radius:10px;padding:7px 10px;margin-bottom:2px}
 /* вертикальная вкладка «Ёлочка» в профиле */
 .xmas-tab{display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:60;flex-direction:column;align-items:center;gap:7px;padding:13px 7px 15px;border:none;border-radius:16px 0 0 16px;cursor:pointer;background:linear-gradient(180deg,#2fb068,#0e7a41);box-shadow:-5px 0 14px rgba(0,0,0,.32),inset 0 0 0 1.5px rgba(255,255,255,.4);-webkit-tap-highlight-color:transparent;font-family:inherit}
 body.xmas-period .xmas-tab{display:flex}
@@ -2844,7 +2848,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='20.12.2026 15:36';
+const BUILD='20.12.2026 15:51';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -10288,7 +10292,17 @@ const GIFT_PACKS=[
    ['katana','Катана','🗡️',''],['naruto','Рамен','🍜',''],['maneki','Котик','😻','']]},
  {id:'media',n:'Кино и мультфильмы',icon:'🎬',g:[
    ['camera','Камера','🎬','3d'],['popcorn','Попкорн','🍿','2d'],['masks','Маски','🎭','2d'],
-   ['tv','Телевизор','📺',''],['film','Плёнка','🎞️',''],['robot','Робот','🤖','']]}
+   ['tv','Телевизор','📺',''],['film','Плёнка','🎞️',''],['robot','Робот','🤖','']]},
+ // Платные паки: пока заглушка (видны, но отправка закрыта до подключения СБП).
+ {id:'vip',n:'VIP',icon:'👑',paid:1,g:[
+   ['crown','Корона','👑','3d'],['diamond','Бриллиант','💎','2d'],['money','Деньги','💰','2d'],
+   ['trophy','Кубок','🏆',''],['rocket','Ракета','🚀',''],['starvip','Звезда','⭐','']]},
+ {id:'retro',n:'Ретро',icon:'📼',paid:1,g:[
+   ['cassette','Кассета','📼','3d'],['disco','Диско','🪩','2d'],['sunglasses','Очки','🕶️','2d'],
+   ['joystick','Джойстик','🕹️',''],['phone','Телефон','☎️',''],['tvretro','ТВ','📺','']]},
+ {id:'space',n:'Космос',icon:'🚀',paid:1,g:[
+   ['ufo','НЛО','🛸','3d'],['planet','Планета','🪐','2d'],['astronaut','Астронавт','👨‍🚀','2d'],
+   ['moon','Луна','🌙',''],['comet','Комета','☄️',''],['satellite','Спутник','🛰️','']]}
 ];
 function packOpen(p){
   if(!p.win) return true;
@@ -10319,20 +10333,24 @@ function closeGiftPicker(){ giftPickUid=null; const o=document.getElementById('g
 function gpCls(g){ return g[3]==='3d'?'g3d':g[3]==='2d'?'g2d':''; }
 function renderGpTabs(packs){
   document.getElementById('gpTabs').innerHTML=packs.map(p=>
-    '<span class="gp-tab'+(p.id===giftPickPack?' on':'')+'" onclick="gpSelect(\''+p.id+'\')">'+p.icon+' '+esc(p.n)+'</span>').join('');
+    '<span class="gp-tab'+(p.id===giftPickPack?' on':'')+(p.paid?' gp-paid':'')+'" onclick="gpSelect(\''+p.id+'\')">'+p.icon+' '+esc(p.n)+(p.paid?' 🔒':'')+'</span>').join('');
 }
 function renderGpGrid(packs){
   const p=packs.find(x=>x.id===giftPickPack)||packs[0];
   if(!p){ document.getElementById('gpGrid').innerHTML=''; return; }
-  document.getElementById('gpGrid').innerHTML=p.g.map(g=>
-    '<div class="gp-item" onclick="pickGift(\''+g[0]+'\')"><span class="gp-ico '+gpCls(g)+'">'+g[2]+'</span><i>'+esc(g[1])+'</i></div>').join('');
+  const items=p.g.map(g=>
+    '<div class="gp-item'+(p.paid?' gp-item-locked':'')+'" onclick="'+(p.paid?'gpPaidStub()':'pickGift(\''+g[0]+'\')')+'"><span class="gp-ico '+gpCls(g)+'">'+g[2]+'</span><i>'+esc(g[1])+'</i></div>').join('');
+  const note=p.paid?'<div class="gp-paid-note">🔒 Платный пак. Оплата через СБП появится скоро</div>':'';
+  document.getElementById('gpGrid').innerHTML=note+items;
 }
+function gpPaidStub(){ toast('🔒 Платные паки: скоро оплата через СБП'); }
 function gpSelect(id){ giftPickPack=id; const packs=openGiftPacks(); renderGpTabs(packs); renderGpGrid(packs); }
 function pickGift(gid){
   try{
     const uid=giftPickUid;
     if(!uid||!currentUser) return;
     const d=giftDef(gid); if(!d) return;
+    if(d.p.paid){ gpPaidStub(); return; }
     const go=function(){
       const key=db.ref('gifts/'+uid).push().key;
       const upd={};
