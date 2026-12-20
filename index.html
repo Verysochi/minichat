@@ -2760,7 +2760,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='20.12.2026 13:23';
+const BUILD='20.12.2026 13:39';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3732,7 +3732,15 @@ const DAILY_QUOTES=[
   {q:'Если можешь мечтать об этом — можешь это сделать.',a:'Уолт Дисней',ctx:'Про мечту',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Walt_Disney_1946.JPG/640px-Walt_Disney_1946.JPG'},
   {q:'Важно не то, что ты смотришь, а то, что ты видишь.',a:'Генри Дэвид Торо',ctx:'Про внимательность',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Henry_David_Thoreau.jpg/640px-Henry_David_Thoreau.jpg'},
   {q:'Будь собой; все остальные роли уже заняты.',a:'Оскар Уайльд',ctx:'Про индивидуальность',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Oscar_Wilde_Sarony.jpg/640px-Oscar_Wilde_Sarony.jpg'},
-  {q:'В мире нет ничего невозможного — само слово говорит: «Я возможно!»',a:'Одри Хепбёрн',ctx:'Про оптимизм',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Audrey_Hepburn_1956.jpg/640px-Audrey_Hepburn_1956.jpg'}
+  {q:'В мире нет ничего невозможного — само слово говорит: «Я возможно!»',a:'Одри Хепбёрн',ctx:'Про оптимизм',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Audrey_Hepburn_1956.jpg/640px-Audrey_Hepburn_1956.jpg'},
+  {q:'Если солнце не светит, я стану солнцем!',a:'Наруто Узумаки, «Наруто»',ctx:'Аниме · про уверенность в себе',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Naruto_Whirlpools_taken_4-21-2008.jpg/640px-Naruto_Whirlpools_taken_4-21-2008.jpg'},
+  {q:'Друг — это тот, кто видит тебя настоящего и всё равно остаётся рядом.',a:'Гаара, «Наруто»',ctx:'Аниме · про дружбу',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Red_Moon_%28cropped%29.jpg/640px-Red_Moon_%28cropped%29.jpg'},
+  {q:'Талант — это только начало. Тысячи тренировок делают человека сильнее любого дара.',a:'Рок Ли, «Наруто»',ctx:'Аниме · про старание',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Ninja-kanji.svg/640px-Ninja-kanji.svg.png'},
+  {q:'Гений — это один процент вдохновения и девяносто девять процентов пота.',a:'Томас Эдисон',ctx:'Про труд',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Thomas_Edison2.jpg/960px-Thomas_Edison2.jpg'},
+  {q:'Воображение важнее знания: знание ограничено, а воображение обнимает весь мир.',a:'Альберт Эйнштейн',ctx:'Про фантазию',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Books-aj.svg_aj_ashton_01.svg/640px-Books-aj.svg_aj_ashton_01.svg.png'},
+  {q:'Через два года ты пожалеешь о том, что не начал сегодня.',a:'Марк Твен',ctx:'Про действие',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/A_stone_by_the_steps_-_geograph.org.uk_-_7444977.jpg/960px-A_stone_by_the_steps_-_geograph.org.uk_-_7444977.jpg'},
+  {q:'Путешествие в тысячу миль начинается с одного шага.',a:'Лао-цзы',ctx:'Про первые шаги',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Athletics_track_start_line_numbers_1%2C_2%2C_3.jpg/960px-Athletics_track_start_line_numbers_1%2C_2%2C_3.jpg'},
+  {q:'Оставайся голодным. Оставайся любопытным.',a:'Стив Джобс',ctx:'Про интерес к жизни',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Hands_keyboard.jpg/640px-Hands_keyboard.jpg'}
 ];
 const DAILY_POEMS=[
 
@@ -3817,7 +3825,13 @@ const DAILY_MOTIVATION=[
   {t:'Сравнивай себя только с собой вчера',text:'Чужие успехи — это чужая история. Лучший ориентир — ты вчера: ты умеешь то, что вчера не умел. Отметь свой прогресс и двигайся дальше в своём темпе.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Athletics_track_start_line_numbers_1%2C_2%2C_3.jpg/960px-Athletics_track_start_line_numbers_1%2C_2%2C_3.jpg'},
   {t:'Ошибка — это данные',text:'Томас Эдисон, прежде чем создать лампочку, перепробовал тысячи материалов. Он говорил, что каждая неудача просто показала, какой путь не работает. Ошибка — это не конец, а подсказка, что попробовать иначе.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Thomas_Edison2.jpg/960px-Thomas_Edison2.jpg'},
   {t:'Съешь лягушку утром',text:'Знаменитый приём: сделай сначала самое неприятное и трудное дело — «съешь лягушку». Потом весь день идёт легче, ведь главное уже позади, а остальное по плечу.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Green_frog_on_stone.jpg/960px-Green_frog_on_stone.jpg'},
-  {t:'Отдых — часть работы',text:'Мозг запоминает и учится во сне и на отдыхе. Постоянное напряжение ухудшает внимание и настроение. Делай перерывы, гуляй и высыпайся — так ты сделаешь больше и с меньшими ошибками.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Reasons_to_travel_image_Hammock_and_palm_trees.jpg/960px-Reasons_to_travel_image_Hammock_and_palm_trees.jpg'}
+  {t:'Отдых — часть работы',text:'Мозг запоминает и учится во сне и на отдыхе. Постоянное напряжение ухудшает внимание и настроение. Делай перерывы, гуляй и высыпайся — так ты сделаешь больше и с меньшими ошибками.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Reasons_to_travel_image_Hammock_and_palm_trees.jpg/960px-Reasons_to_travel_image_Hammock_and_palm_trees.jpg'},
+  {t:'Начни с малого',text:'Не жди идеального момента — он не наступит. Пять минут сегодня лучше, чем ноль завтра. Начни, а масштаб сам подтянется.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/A_stone_by_the_steps_-_geograph.org.uk_-_7444977.jpg/960px-A_stone_by_the_steps_-_geograph.org.uk_-_7444977.jpg'},
+  {t:'Верь в себя',text:'Сомневаться — нормально, но не превращай сомнение в отказ. Скажи себе «я могу» и попробуй ещё раз: каждый повтор делает тебя увереннее.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Fronalpstock_big.jpg/640px-Fronalpstock_big.jpg'},
+  {t:'Помогай другим',text:'Доброе слово, подсказка по урокам или просто улыбка делают день другого человека лучше. А вместе с этим лучше чувствуешься и ты сам.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Family_playing_a_board_game_%281%29.jpg/960px-Family_playing_a_board_game_%281%29.jpg'},
+  {t:'Думай о шаге, а не о отметке',text:'Если смотреть только на итоговую оценку, легко расстроиться. Смотри на следующий маленький шаг: что я могу сделать прямо сейчас?',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Hands_keyboard.jpg/640px-Hands_keyboard.jpg'},
+  {t:'Движение заряжает',text:'Прогулка, зарядка или игра на улице разгоняют лень и поднимают настроение. Даже десять минут движения включают голову лучше любого кофе.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Athletics_track_start_line_numbers_1%2C_2%2C_3.jpg/960px-Athletics_track_start_line_numbers_1%2C_2%2C_3.jpg'},
+  {t:'Готовься спокойно',text:'Завтрашний день проходит легче, если подготовиться сегодня: собери рюкзак, повтори пару правил и ложись вовремя. Утро будет благодарно.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Reasons_to_travel_image_Hammock_and_palm_trees.jpg/960px-Reasons_to_travel_image_Hammock_and_palm_trees.jpg'}
 ];
 const DAILY_SAFETY=[
   {t:'Пожарная безопасность дома',text:'Не оставляй плиту и утюг без присмотра. Не перегружай удлинители. Если почувствовал запах дыма — сразу скажи взрослым и выходи в безопасное место.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Fire_extinguisher.jpg/640px-Fire_extinguisher.jpg'},
