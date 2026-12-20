@@ -2848,7 +2848,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='20.12.2026 15:51';
+const BUILD='20.12.2026 21:34';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3903,7 +3903,11 @@ const DAILY_POLLS=[
   {q:'Что лучше делать вечером?', opts:['Играть 🎮','Смотреть фильм 🎬','Читать 📚','Гулять с друзьями 🚶']},
   {q:'Какое суперумение ты бы выбрал(а)?', opts:['Летать 🪽','Телепортация ⚡','Читать мысли 🧠','Невидимость 👻']},
   {q:'Какой напиток вкуснее?', opts:['Чай 🍵','Какао ☕','Сок 🧃','Вода 💧']},
-  {q:'Что важнее в игре?', opts:['Сюжет 📖','Графика 🎨','Играть с друзьями 👥','Сложность/челлендж 🏆']}
+  {q:'Что важнее в игре?', opts:['Сюжет 📖','Графика 🎨','Играть с друзьями 👥','Сложность/челлендж 🏆']},
+  {q:'Какой сезон тебе нравится больше?', opts:['Лето ☀️','Зима ❄️','Осень 🍂','Весна 🌸']},
+  {q:'Что бы ты выбрал(а) на завтрак?', opts:['Кашу 🥣','Бутерброды 🥪','Омлет 🍳','Фрукты 🍎']},
+  {q:'Кем хочешь стать, когда вырастешь?', opts:['Путешественником 🧭','Изобретателем 🔧','Художником 🎨','Программистом 💻']},
+  {q:'Что интереснее узнать?', opts:['Про космос 🚀','Про океан 🌊','Про динозавров 🦕','Про роботов 🤖']}
 ];
 const DAILY_MOTIVATION=[
   {t:'Ты справишься',text:'Даже если сегодня трудно — это не значит, что ты не справишься. Маленький шаг вперёд тоже прогресс.',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Fronalpstock_big.jpg/640px-Fronalpstock_big.jpg'},
@@ -3983,19 +3987,58 @@ const FRESH_NEWS=[
   {slot:'net-20261210-5',t:'Умные светофоры и роботы-уборщики в городах',text:'Города всё чаще подключают умные системы: светофоры сами пропускают скорую и автобусы в часы пик, а роботы-уборщики моют тротуары ночью. Технологии помогают делать город чище и спокойнее.',img:'https://media.ixbt.com/fit-in/1600x1200/jpeg/ixbt-images/1752695/ai-image-yln9rpoytucxsvz3m18u9djb.png',tag:'Город'}
 ];
 
+// ===== Антиповтор дайджеста =====
+// Лента хранит посты 7 дней, и человек видит их в этом окне. Поэтому перед
+// выбором смотрим, что из пула УЖЕ показано за неделю, и берём следующий
+// «свежий» — старые посты прошлого алгоритма тоже учитываем. Окно видимости
+// (7 дней) короче цикла любого пула (8+ позиций), так что полный цикл без
+// повторов гарантирован.
+let _dpFetchedNews=null,_dpPosts=null,_dpNewsLoaded=false;
+function _dpCollectPosts(){
+  const src=(lastNews&&typeof lastNews==='object')?lastNews:(_dpFetchedNews||{});
+  const cut=Date.now()-7*86400000;
+  const out=[];
+  Object.keys(src).forEach(k=>{
+    const n=src[k]; if(!n) return;
+    if(!(n.ts>=cut)) return;                                  // старше недели — уже удалено из ленты
+    if(String(n.authorUid||'').indexOf('bot')<0) return;      // только посты ботов
+    if(n.text) out.push(String(n.text));
+    if(n.botRichHtml) out.push(String(n.botRichHtml));
+  });
+  return out;
+}
+function _dpProbe(key,it){
+  if(it==null) return '';
+  if(typeof it==='string') return it;                         // пул фактов — просто строки
+  if(key==='wconcept') return 'Слово дня на разных языках: '+(it.concept||'');
+  if(key==='joke') return String(it.j||'').replace(/\n+/g,' ').trim().slice(0,60);
+  return String(it.title||it.q||it.t||it.concept||'');
+}
 function _dailyPick(arr, key){
   const now=mskNow();
   const dayNum=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
-  // Раньше тут был хеш от «ключа + дня»: на маленьком пуле записи повторялись
-  // постоянно — из шести стихов каждый день случайно светились одни и те же
-  // два-три. Теперь берём элемент последовательно — сегодня следующий после
-  // вчерашнего, и так по кругу: полный цикл пула без повторов гарантирован.
-  // Сдвиг от ключа нужен, чтобы разные дневные слоты (стих, шутка, цитата…)
-  // начинали свой круг с разных позиций и не шли в одинаковом порядке.
+  // Сдвиг от ключа: разные дневные слоты (стих, шутка, цитата…) начинают
+  // свой круг с разных позиций и не идут в одинаковом порядке.
   let off=0; const s=String(key||'');
   for(let i=0;i<s.length;i++)off=((off<<5)-off)+s.charCodeAt(i)|0;
   const len=arr.length||1;
-  return arr[(((dayNum+Math.abs(off))%len)+len)%len];
+  const base=(((dayNum+Math.abs(off))%len)+len)%len;
+  if(!_dpPosts||!_dpPosts.length) _dpPosts=_dpCollectPosts();
+  // Помечаем позиции, чей текст уже встречался в ленте за 7 дней
+  const seen={};
+  if(_dpPosts.length){
+    for(let i=0;i<len;i++){
+      const p=_dpProbe(key,arr[i]);
+      if(!p||p.length<4) continue;
+      for(let j=0;j<_dpPosts.length;j++){ if(_dpPosts[j].indexOf(p)>=0){ seen[i]=1; break; } }
+    }
+  }
+  // Идём вперёд по кругу от базовой позиции и пропускаем показанное
+  for(let n=0;n<len;n++){
+    const idx=(base+n)%len;
+    if(!seen[idx]) return arr[idx];
+  }
+  return arr[base];   // весь пул уже показан за неделю — начинаем заново
 }
 function _todayDateStr(){
   const now=mskNow();
@@ -4096,6 +4139,17 @@ function autoNewsScan(){
 }
 function checkDailyBots(){
   if(!currentUser||!currentUser.isAdmin) return;
+  // Антиповтору нужна лента за 7 дней. Слушатель новостей подтягивает её
+  // асинхронно, поэтому при первом запуске (сразу после входа) читаем ленту
+  // сами — иначе выбор сделает вслепую и может повторить то, что уже показано.
+  if(!lastNews && !_dpNewsLoaded){
+    _dpNewsLoaded=true;
+    db.ref('news').orderByChild('ts').startAt(Date.now()-7*86400000).once('value')
+      .then(s=>{ _dpFetchedNews=s.val()||{}; checkDailyBots(); })
+      .catch(()=>{ checkDailyBots(); });
+    return;
+  }
+  _dpPosts=null;   // лента за день меняется — пересобираем список показанного
   const today=_todayDateStr();
   // Дайджесты: вместо 13 отдельных постов в день складываем мелкие боты
   // в два — утренний (с 8:00) и вечерний (с 18:00).
