@@ -614,11 +614,16 @@ img,video,canvas{max-width:100%}
 .msg-report-btn{width:24px;height:24px;border-radius:50%;background:var(--surface3);border:1px solid var(--surface2);color:#fbbf24;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .22s cubic-bezier(.34,1.56,.64,1),filter .2s ease}
 .msg-report-btn:hover{filter:brightness(1.25)}
 /* Стикеры в чате: панель над полем ввода и сам стикер в пузыре */
-.sticker-panel{display:none;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;padding:8px;max-height:220px;overflow-y:auto;background:var(--surface2);border-top:1px solid var(--surface3)}
-.sticker-panel.open{display:grid}
+.sticker-panel{display:none;flex-direction:column;max-height:292px;background:var(--surface2);border-top:1px solid var(--surface3)}
+.sticker-panel.open{display:flex}
+.sticker-tabs{display:flex;gap:4px;padding:6px 8px 0;overflow-x:auto;flex:0 0 auto}
+.sticker-tab{flex:0 0 auto;background:var(--surface3);border:1px solid transparent;border-radius:9px;padding:4px 10px;color:var(--text);font-size:12px;cursor:pointer;white-space:nowrap;opacity:.72;transition:opacity .15s ease,background .15s ease}
+.sticker-tab:hover{opacity:1}
+.sticker-tab.active{background:var(--surface);border-color:var(--surface3);opacity:1;font-weight:600}
+.sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;padding:8px;overflow-y:auto}
 .sticker-cell{background:var(--surface3);border:1px solid transparent;border-radius:10px;padding:4px;cursor:pointer;transition:transform .15s ease,background .15s ease}
 .sticker-cell:hover{background:var(--surface);transform:scale(1.08)}
-.sticker-cell img{width:100%;aspect-ratio:1;display:block;pointer-events:none}
+.sticker-cell img{width:100%;aspect-ratio:1;object-fit:contain;display:block;pointer-events:none}
 .sticker-msg img{width:132px;height:132px;object-fit:contain;display:block;cursor:pointer;background:transparent;border:none}
 @media(max-width:600px){.sticker-msg img{width:112px;height:112px}}
 .msg-fwd-btn{width:24px;height:24px;border-radius:50%;background:var(--surface2);border:1px solid var(--surface3);color:var(--text);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .18s ease,transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease,border-color .2s ease,color .2s ease}
@@ -2848,7 +2853,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='20.12.2026 21:34';
+const BUILD='21.12.2026 23:53';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -7433,23 +7438,54 @@ function sendMessage(){
   if(!currentIsGroup&&currentOtherUid)checkBlocksAsync(currentOtherUid,r=>{if(r===true)go();else toast(r);});else go();
 }
 // ===== СТИКЕРЫ В ЧАТЕ =====
-// Переиспользуем SVG-набор из редактора аватарки: стикер уходит сообщением
-// типа image с прямым data-URL (без загрузки в хранилище файлов).
-let _stickerPack=null;
+// Паки: SVG-набор из редактора аватарки + файловые паки из /stickers (PNG на хостинге).
+// Стикер уходит сообщением типа image с прямым URL (без загрузки в хранилище файлов).
+const STICKER_PACKS=[
+  {id:'ae',name:'Набор',svg:true},
+  {id:'box',name:'Синий бокс',dir:'stickers/box',n:8},
+  {id:'wifi',name:'Вайфайчик',dir:'stickers/wifi',n:8},
+  {id:'benzin',name:'Бензинчик',dir:'stickers/benzin',n:8},
+  {id:'flacon',name:'Синий флакон',dir:'stickers/flacon',n:8},
+  {id:'vinylgirl',name:'Девочка на виниле',dir:'stickers/vinylgirl',n:8},
+  {id:'cat',name:'Рыжий кот',dir:'stickers/cat',n:10},
+  {id:'rokul',name:'Рокул',dir:'stickers/rokul',n:8}
+];
+let _stickerPack=null,_stActive=0;
 function _getStickerPack(){ if(!_stickerPack)_stickerPack=aeStickerPack(); return _stickerPack; }
+function _packItems(pi){
+  const p=STICKER_PACKS[pi]||STICKER_PACKS[0];
+  if(p.svg)return _getStickerPack();
+  const arr=[];
+  for(let i=1;i<=p.n;i++)arr.push({name:p.name+' '+i,src:p.dir+'/'+(i<10?'0':'')+i+'.png'});
+  return arr;
+}
 function toggleStickerPanel(){
   const p=document.getElementById('stickerPanel');if(!p)return;
   if(p.classList.contains('open')){p.classList.remove('open');return;}
   if(!p.dataset.ready){
-    p.innerHTML=_getStickerPack().map((it,i)=>
-      '<button class="sticker-cell" title="'+escA(it.name)+'" onclick="event.stopPropagation();sendStickerByIndex('+i+')"><img src="'+it.src+'" alt="'+escA(it.name)+'" loading="lazy"></button>'
+    p.innerHTML='<div class="sticker-tabs" id="stickerTabs"></div><div class="sticker-grid" id="stickerGrid"></div>';
+    document.getElementById('stickerTabs').innerHTML=STICKER_PACKS.map((it,i)=>
+      '<button class="sticker-tab'+(i===_stActive?' active':'')+'" onclick="event.stopPropagation();switchStickerPack('+i+')">'+escA(it.name)+'</button>'
     ).join('');
+    _renderStickerGrid();
     p.dataset.ready='1';
   }
   p.classList.add('open');
 }
+function switchStickerPack(i){
+  _stActive=i;
+  const t=document.getElementById('stickerTabs');
+  if(t)Array.prototype.forEach.call(t.children,(b,k)=>b.classList.toggle('active',k===i));
+  _renderStickerGrid();
+}
+function _renderStickerGrid(){
+  const g=document.getElementById('stickerGrid');if(!g)return;
+  g.innerHTML=_packItems(_stActive).map((it,i)=>
+    '<button class="sticker-cell" title="'+escA(it.name)+'" onclick="event.stopPropagation();sendStickerByIndex('+i+')"><img src="'+it.src+'" alt="'+escA(it.name)+'" loading="lazy"></button>'
+  ).join('');
+}
 function sendStickerByIndex(i){
-  const it=_getStickerPack()[i];if(!it)return;
+  const it=_packItems(_stActive)[i];if(!it)return;
   sendSticker(it.src);
 }
 function sendSticker(src){
