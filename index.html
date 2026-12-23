@@ -243,8 +243,8 @@ img.avatar.sq{border-radius:8px}
 .ava-wrap:has(.profile-photo) .ava-decor{font-size:28px;right:-2px;bottom:-2px}
 .ava-wrap:has(.profile-photo) .ava-decor.top{font-size:26px;top:-8px;right:0}
 @keyframes snowWobble{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.08)}}
-/* Каскад снежков-клякс вокруг аватарки: белая неровная клякса + иконка,
-   вырастают по кругу по очереди, живут ~минуту и исчезают */
+/* Каскад снежков-клякс вокруг аватарки: белая неровная клякса-шар,
+   вырастают по кругу по очереди, живут секунду и исчезают */
 .ava-decor.snow-pile{left:0;top:0;right:0;bottom:0;font-size:0;animation:none}
 .ava-decor.snow-pile i{position:absolute;font-style:normal;font-size:13px;line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));animation:snowPileIn .34s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*.06s)}
 .ava-decor.snow-pile i::before{content:'';position:absolute;left:50%;top:50%;width:24px;height:22px;transform:translate(-50%,-50%);background:radial-gradient(circle at 36% 30%,#ffffff 0 48%,#eaf5ff 66%,#cfe7ff 100%);border-radius:54% 46% 57% 43%/47% 56% 44% 53%;box-shadow:0 1px 3px rgba(0,0,0,.35);z-index:-1}
@@ -260,7 +260,9 @@ img.avatar.sq{border-radius:8px}
 .ny-snow-layer{position:fixed;inset:0;pointer-events:none;z-index:850;overflow:hidden}
 .ny-flake{position:absolute;top:-12px;color:#fff;opacity:.75;text-shadow:0 0 2px rgba(255,255,255,.4);animation:nyFall linear infinite;user-select:none}
 @keyframes nyFall{to{transform:translateY(110vh) translateX(var(--dx,0px)) rotate(180deg)}}
-.snowball-fly{position:fixed;z-index:9999;pointer-events:none;font-size:26px;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s ease;will-change:transform,opacity}
+.snowball-fly{position:fixed;z-index:9999;pointer-events:none;font-size:26px;line-height:1;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s ease;will-change:transform,opacity}
+/* Летящий снежок — настоящий белый шар, а не эмодзи-снеговик */
+.snowball-fly.ball{width:26px;height:26px;font-size:0;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffffff 0 46%,#eaf5ff 68%,#cfe7ff 100%);box-shadow:0 2px 6px rgba(0,0,0,.35),inset -2px -3px 6px rgba(158,190,226,.55)}
 .clickable{cursor:pointer}
 .totem-chip{display:inline-flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--surface3);border-radius:10px;padding:1px 8px;font-size:11px;color:var(--text2);margin-left:6px;vertical-align:middle}
 .frame-gold,.avatar.frame-gold,.profile-photo.frame-gold,img.frame-gold,div.frame-gold,.avatar.online-frame.frame-gold,.avatar.offline-frame.frame-gold,.profile-photo.online-frame.frame-gold{box-shadow:0 0 0 3px #ffd700,0 0 12px rgba(255,215,0,.55) !important}
@@ -2477,7 +2479,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
           <div id="vpActionsDropdown" class="vp-actions-dropdown" style="display:none">
             <button class="vp-action-item" onclick="closeVpActions();sendFriendRequest(viewProfileUid)" style="display:none" id="vpActionAdd">➕ Добавить в друзья</button>
             <button class="vp-action-item" onclick="closeVpActions();writeToUser()" id="vpActionWrite">💬 Написать</button>
-            <button class="vp-action-item" onclick="closeVpActions();throwHolidayGift(viewProfileUid,event)" style="display:none" id="vpActionGift">☃️ Запустить снежком</button>
+            <button class="vp-action-item" onclick="closeVpActions();throwHolidayGift(viewProfileUid,event)" style="display:none" id="vpActionGift">❄️ Запустить снежком</button>
             <button class="vp-action-item" onclick="closeVpActions();openGiftPicker(viewProfileUid)" style="display:none" id="vpActionSendGift">🎁 Подарить подарок</button>
             <div class="vp-action-sep"></div>
             <button class="vp-action-item vp-action-danger" onclick="closeVpActions();removeFriend(viewProfileUid)" id="vpActionUnfriend">💔 Убрать из друзей</button>
@@ -2512,7 +2514,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <button class="header-btn hide-narrow" onclick="closeChat()"><span class="hicon">🏠</span></button>
     <div id="chatAvatarWrap" onclick="openChatProfile()" style="cursor:pointer"></div>
     <div class="header-col" onclick="openChatProfile()" style="cursor:pointer"><h2 id="chatTitle">Чат</h2><div class="chat-sub" id="chatSub"></div></div>
-    <button class="header-btn" id="chatSnowBtn" style="display:none" title="Запустить снежком" onclick="throwHolidayGift(currentOtherUid,event)"><span class="hicon">☃️</span></button>
+    <button class="header-btn" id="chatSnowBtn" style="display:none" title="Запустить снежком" onclick="throwHolidayGift(currentOtherUid,event)"><span class="hicon">❄️</span></button>
     <button class="header-btn" id="chatGiftBtn" style="display:none" title="Подарить подарок" onclick="openGiftPicker(currentOtherUid)"><span class="hicon">🎁</span></button>
     <!-- На телефоне в шапке чата было до восьми кнопок: они налезали друг на
          друга и съедали имя собеседника. Теперь они спрятаны за одной кнопкой
@@ -2770,7 +2772,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
     <div id="miniName" style="font-size:18px;font-weight:700;margin-top:10px"></div>
     <div id="miniStatus" style="margin:6px 0 12px"></div>
     <button class="btn btn-primary" id="miniWriteBtn" style="display:none" onclick="miniWrite()">💬 Написать</button>
-    <button class="btn btn-outline" id="miniGiftBtn" style="display:none;margin-top:6px" onclick="throwHolidayGift(miniUid,event)">☃️ Запустить снежком</button>
+    <button class="btn btn-outline" id="miniGiftBtn" style="display:none;margin-top:6px" onclick="throwHolidayGift(miniUid,event)">❄️ Запустить снежком</button>
     <button class="btn btn-outline" style="margin-top:6px" onclick="miniToFull()">👤 Открыть профиль</button>
     <button class="btn btn-outline" style="margin-top:6px" onclick="document.getElementById('miniProfile').classList.remove('active')">Закрыть</button>
   </div>
@@ -2872,7 +2874,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='23.12.2026 21:03';
+const BUILD='23.12.2026 21:13';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -5353,8 +5355,8 @@ function uidOf(i){if(!i)return '';return Object.keys(ALL_USERS).find(u=>ALL_USER
 let lastSnowballs={};
 let lastGifts={};
 let giftsLRef=null;
-const SNOW_LIFE=60000;  // клякса висит около минуты и исчезает
-const SNOW_MAX=10;      // каскад: до 10 снежков на аватарке
+const SNOW_LIFE=1000;    // снежок на аватарке висит 1 секунду
+const SNOW_MAX=3;        // каскад: одновременно максимум 3 снежка
 function snowList(uid){
   // Старый формат базы: один объект {ts,...}. Новый: карта с push-ключами.
   const out=[];
@@ -5418,7 +5420,7 @@ function holidayDecor(i,d){
 function currentHolidayAction(d){
   d=d||new Date(); const m=d.getMonth()+1, day=d.getDate();
   // Новогодний период — снежок (приоритет)
-  if(isNewYearPeriod(d)) return {id:'snowball', icon:'☃️', label:'☃️ Запустить снежком', notifTitle:'Снежок! ☃️', notifText:'В вас запустили снежком! ☃️', msgText:'☃️ В вас запустили снежком!', preview:'☃️ Снежок!', stayTitle:'В вас запустили снежком! ☃️', fly:'☃️'};
+  if(isNewYearPeriod(d)) return {id:'snowball', icon:'❄️', label:'❄️ Запустить снежком', notifTitle:'Снежок! ❄️', notifText:'В вас запустили снежком! ❄️', msgText:'❄️ В вас запустили снежком!', preview:'❄️ Снежок!', stayTitle:'В вас запустили снежком! ❄️', fly:'❄️'};
   if(m===1 && day===7) return {id:'xmas', icon:'✨', label:'✨ Поздравить с Рождеством', notifTitle:'С Рождеством! ✨', notifText:'Вам отправили рождественское поздравление! ✨', msgText:'✨ Вам отправили рождественское поздравление!', preview:'✨ Поздравление', stayTitle:'Вам отправили рождественское поздравление! ✨', fly:'✨'};
   if(m===2 && day===14) return {id:'valentine', icon:'💖', label:'💖 Отправить валентинку', notifTitle:'Валентинка! 💖', notifText:'Вам отправили валентинку! 💖', msgText:'💖 Вам отправили валентинку!', preview:'💖 Валентинка', stayTitle:'Вам отправили валентинку! 💖', fly:'💖'};
   if(m===2 && day===23) return {id:'feb23', icon:'🎖️', label:'🎖️ Отправить поздравление', notifTitle:'С 23 февраля! 🎖️', notifText:'Вам отправили поздравление с 23 февраля! 🎖️', msgText:'🎖️ Вам отправили поздравление с 23 февраля!', preview:'🎖️ Поздравление', stayTitle:'Вам отправили поздравление с 23 февраля! 🎖️', fly:'🎖️'};
@@ -5434,14 +5436,17 @@ function userDecorHtml(i,uid){
   uid=uid||uidOf(i);
   const fxL=activeAvatarEffects(uid);
   if(fxL.length){
-    // Каскад снежков-клякс по кругу вокруг аватарки: каждый живёт минуту,
-    // старые исчезают, новые нарастают (до 10).
-    const title=fxL[fxL.length-1].stayTitle||fxL[fxL.length-1].notifText||'В вас запустили снежком! ☃️';
+    // Каскад снежков-клякс по кругу вокруг аватарки: каждый живёт секунду,
+    // старые исчезают, одновременно висит максимум 3.
+    // Снежок рисуется самой кляксой-шаром (без эмодзи-снеговика),
+    // у остальных праздников (валентинка, шарик…) иконка остаётся.
+    const title=fxL[fxL.length-1].stayTitle||fxL[fxL.length-1].notifText||'В вас запустили снежком! ❄️';
     let pile='';
     for(let k=0;k<fxL.length;k++){
       const a=(-215+k*(360/SNOW_MAX))*Math.PI/180;
       const lx=(50+45*Math.cos(a)).toFixed(1), ly=(50+45*Math.sin(a)).toFixed(1);
-      pile+='<i style="--i:'+k+';left:'+lx+'%;top:'+ly+'%">'+esc(fxL[k].icon||'☃️')+'</i>';
+      const em=(fxL[k].type==='snowball')?'':esc(fxL[k].icon||'');
+      pile+='<i style="--i:'+k+';left:'+lx+'%;top:'+ly+'%">'+em+'</i>';
     }
     return '<span class="ava-decor snow-pile" title="'+esc(title)+'">'+pile+'</span>';
   }
@@ -8886,9 +8891,11 @@ function vnOnlyMsg(m){
   return !!(m&&m.type==='videonote'&&!m.deleted&&!m.extUrl&&!m.share&&!m.fwdFrom
     &&!(m.replyTo&&m.replySnap)&&!String(m.text||'').trim());
 }
-// Стикер без подписи и без шапки (пересылка/ответ): пузырь не нужен, только стикер
+// Стикер без подписи и без шапки (пересылка/ответ): пузырь не нужен, только стикер.
+// ВАЖНО: стикер из панели уходит с extUrl:1 (см. sendSticker) — поэтому extUrl
+// здесь не помеха, иначе пузырь снова заливается цветом темы.
 function stkOnlyMsg(m){
-  return !!(m&&m.sticker&&m.url&&!m.deleted&&!m.extUrl&&!m.share&&!m.fwdFrom
+  return !!(m&&m.sticker&&m.url&&!m.deleted&&!m.share&&!m.fwdFrom
     &&!(m.replyTo&&m.replySnap)&&!String(m.text||'').trim());
 }
 // Открытка: как и стикер, сидит прямо на фоне чата без пузыря
@@ -10396,7 +10403,8 @@ function findAvatarEl(uid){
 }
 function holidayFly(fromEv, icon, targetUid){
   try{
-    const el=document.createElement('div'); el.className='snowball-fly'; el.textContent=icon||'☃️';
+    const el=document.createElement('div'); el.className='snowball-fly';
+    if(icon){ el.textContent=icon; } else { el.classList.add('ball'); }   // снежок = белый шар, без эмодзи
     let x=window.innerWidth/2, y=window.innerHeight/2;
     if(fromEv && (fromEv.clientX||fromEv.clientX===0)){ x=fromEv.clientX; y=fromEv.clientY; }
     else if(fromEv && fromEv.target){ const r=fromEv.target.getBoundingClientRect(); x=r.left+r.width/2; y=r.top+r.height/2; }
@@ -10447,10 +10455,11 @@ function throwHolidayGift(targetUid, ev){
     if(targetUid===currentUser.uid){ toast('Себе отправить нельзя 😄'); return; }
     const act=currentHolidayAction();
     if(!act){ toast('Сейчас нет активного праздника с сюрпризом'); return; }
-    holidayFly(ev, act.icon||act.fly, targetUid);
+    // Снежок летит белым шаром (иконка пустая → .snowball-fly.ball), остальные праздники — эмодзи
+    holidayFly(ev, act.id==='snowball'?'':(act.icon||act.fly), targetUid);
     const now=Date.now();
     const base={from:currentUser.uid, ts:now, fromName:displayNameOf(currentUser), type:act.id, icon:act.icon, notifText:act.notifText, stayTitle:act.stayTitle};
-    // Каскад: держим до 10 живых снежков (каждый живёт минуту), старые вылетают
+    // Каскад: держим до 3 живых снежков (каждый живёт секунду), старые вылетают
     db.ref('snowballs/'+targetUid).once('value').then(s=>{
       const v=s.val()||{};
       const old=[];
@@ -10568,6 +10577,26 @@ function renderGpGrid(packs){
 }
 function gpPaidStub(){ toast('🔒 Платные паки: скоро оплата через СБП'); }
 function gpSelect(id){ giftPickPack=id; const packs=openGiftPacks(); renderGpTabs(packs); renderGpGrid(packs); }
+// Подарок дублируется в чат: сообщение + последние в списке чатов у обоих
+function postGiftChat(uid, emoji, name){
+  try{
+    if(!currentUser||!uid||uid===currentUser.uid) return;
+    const cid=getChatId(currentUser.uid,uid);
+    const key=db.ref('messages/'+cid).push().key;
+    const text='🎁 Подарок: '+emoji+' '+name;
+    const p={sender:currentUser.uid,text:text,ts:Date.now(),type:'text',gift:'gift'};
+    db.ref('messages/'+cid+'/'+key).set(p).catch(()=>{});
+    const preview='🎁 '+name;
+    const me=currentUser.uid;
+    db.ref('userChats/'+me+'/'+cid).update({lastMsg:preview,lastTs:p.ts,unread:0,lastFrom:me,otherUid:uid,otherName:nameOf(uid)}).catch(()=>{});
+    const path='userChats/'+uid+'/'+cid;
+    db.ref(path).once('value').then(s=>{
+      const i=s.val();
+      const upd={lastMsg:preview,lastTs:p.ts,unread:(i?i.unread:0)+1,otherUid:me,otherName:displayNameOf(currentUser),lastFrom:me};
+      return i?db.ref(path).update(upd):db.ref(path).set(upd);
+    }).catch(()=>{ db.ref(path).update({lastMsg:preview,lastTs:p.ts,unread:1,otherUid:me,otherName:displayNameOf(currentUser),lastFrom:me}).catch(()=>{}); });
+  }catch(e){}
+}
 function pickGift(gid){
   try{
     const uid=giftPickUid;
@@ -10581,6 +10610,7 @@ function pickGift(gid){
       db.ref().update(upd).then(()=>{
         closeGiftPicker();
         toast(d.g[2]+' '+d.g[1]+' — отправлено!', true);
+        postGiftChat(uid, d.g[2], d.g[1]);   // и в чат, чтобы подарок было видно в переписке
         notifyUser(uid,'gift','🎁 Вам подарили подарок!', displayNameOf(currentUser)+' дарит: '+d.g[2]+' '+d.g[1], {from:currentUser.uid,chatWith:currentUser.uid});
       }).catch(e=>{ console.warn('gift',e); toast('Не удалось отправить подарок'); });
     };
