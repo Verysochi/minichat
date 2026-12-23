@@ -912,7 +912,8 @@ img,video,canvas{max-width:100%}
 .news-views{position:absolute;top:10px;right:12px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;z-index:3}
 .news-title{font-size:17px;font-weight:700;margin-bottom:6px;color:var(--text)}
 .news-text{white-space:pre-wrap;line-height:1.5;margin-top:4px}
-.news-text.bot-rich{white-space:normal;line-height:1.45}
+/* Тёмная подложка под rich-ботов: белый текст дайджестов читается и на светлой теме */
+.news-text.bot-rich{white-space:normal;line-height:1.45;background:#101014;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:6px}
 /* Компактная карта-карточка в погодном посте */
 .weather-map-wrap{display:flex;gap:10px;align-items:stretch;margin:8px 0 10px;padding:10px;border-radius:14px;background:linear-gradient(145deg,rgba(56,189,248,.07),rgba(251,191,36,.05));border:1px solid rgba(255,255,255,.06)}
 .weather-map-svg{flex:1 1 220px;min-width:0;max-width:360px;border-radius:10px;background:radial-gradient(ellipse at 30% 30%,rgba(56,189,248,.10),rgba(0,0,0,.12));display:block}
@@ -2001,7 +2002,9 @@ body.ta-6 .xmas-overlay.open .an-fx .sw{animation:anSwipe .5s cubic-bezier(.3,.8
 .xt-sphere img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
 .xt-sphere .xt-letter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .xt-sphere::after{content:"";position:absolute;top:5px;left:8px;width:22px;height:13px;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));transform:rotate(-18deg);z-index:2;pointer-events:none}
-.xt-text{margin-top:5px;font-size:9.5px;line-height:1.25;color:#eafff3;text-align:center;width:74px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+/* Поздравление на шарике: крупнее читается, но не показываем весь текст —
+   только начало (2 строки), полное — по наведению через title */
+.xt-text{margin-top:5px;font-size:12.5px;font-weight:600;line-height:1.3;color:#eafff3;text-align:center;width:74px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .xt-empty{font-size:13px;color:#a9d9bd;text-align:center}
 </style>
 </head>
@@ -2853,7 +2856,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='22.12.2026 19:57';
+const BUILD='23.12.2026 17:17';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3625,8 +3628,9 @@ function wnTextFrom(wn,only){
   return L.join('\n');
 }
 function checkWeatherNews(){
-  // Резервный клиентский запуск (если админ онлайн). Основной автопост — через воркер/cron.
-  if(!currentUser||!currentUser.isAdmin)return;
+  // Резервный клиентский запуск: запускает ЛЮБОЙ залогиненный (weatherSlot дедуп в БД),
+  // иначе утренняя сводка ждала бы, пока админ откроет приложение.
+  if(!currentUser)return;
   const now=mskNow(), h=now.getHours();
   let slot=null, title='🌤 Утренняя сводка погоды (МСК)', tail='Доброе утро! ☕';
   if(h>=7 && h<=9){ slot='morning'; title='🌤 Утренняя сводка погоды (МСК)'; tail='Доброе утро! ☕'; }
@@ -3738,7 +3742,7 @@ function wnText(slotKey,results){
 }
 let wnRepairing=false;
 function repairWeatherNews(){
-  if(!currentUser||!currentUser.isAdmin||wnRepairing)return;
+  if(!currentUser||wnRepairing)return;
   db.ref('news').once('value').then(s=>{
     const jobs=[];
     s.forEach(c=>{
@@ -4143,7 +4147,9 @@ function autoNewsScan(){
   }).catch(()=>{});
 }
 function checkDailyBots(){
-  if(!currentUser||!currentUser.isAdmin) return;
+  // Запускает ЛЮБОЙ залогиненный клиент (слоты дедуплицируются в БД):
+  // иначе утренний дайджест ждал бы, пока админ откроет приложение.
+  if(!currentUser) return;
   // Антиповтору нужна лента за 7 дней. Слушатель новостей подтягивает её
   // асинхронно, поэтому при первом запуске (сразу после входа) читаем ленту
   // сами — иначе выбор сделает вслепую и может повторить то, что уже показано.
@@ -4643,7 +4649,8 @@ const HOLIDAY_DB={
   '12-31':['🎉','День Святого Сильвестра у западных христиан'],
 };
 function checkHolidayNews(){
-  if(!currentUser||!currentUser.isAdmin) return;
+  // Любой залогиненный клиент (дедуп по holidaySlot в БД) — праздник не ждёт админа
+  if(!currentUser) return;
   const now=mskNow();
   const today=new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const pad=n=>String(n).padStart(2,'0');
@@ -11587,6 +11594,9 @@ function renderNews(){
         const trustedBot=['weatherbot','holidaybot','wordbot','factbot','watchbot','quotebot','poembot','jokebot','gamebot','pollbot','motivationbot','safetybot','techbot','sciencebot','skillbot','digestbot'].includes(n.authorUid);
         if(trustedBot && n.botRichHtml){
           let rh=n.botRichHtml;
+          // Картинки из внешних источников (wikimedia и т.п.) иногда отдают 429/404:
+          // прячем битую, чтобы в карточке не оставалась дыра с иконкой.
+          rh=rh.replace(/<img (?![^>]*\bonerror=)/g,'<img onerror="this.style.display=\'none\'" ');
           // Пост про обжим RJ-45: добавляем схему распиновки T568B, если её ещё нет
           if(n.authorUid==='skillbot' && /RJ-45|T568/i.test(n.text||'') && rh.indexOf('svg+xml')===-1){
             rh+='<div style="margin-top:10px"><img src="'+escH(T568B_IMG)+'" alt="Схема распиновки T568B" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:contain;background:#0f172a;border-radius:12px;display:block"></div>';
