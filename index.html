@@ -375,6 +375,10 @@ div.profile-photo{display:flex;align-items:center;justify-content:center;font-si
    цвет текста отдельно, иначе у «своих» сообщений он белый на светлой теме. */
 .msg.vn-only{background:transparent!important;border:none!important;box-shadow:none;padding:4px 6px 2px;color:var(--text2)!important}
 .msg.vn-only .msg-time{color:var(--text2);opacity:.8}
+/* Стикер без подписи: вокруг стикера прозрачно, только сам стикер на фоне чата */
+.msg.stk-only{background:transparent!important;border:none!important;box-shadow:none;padding:2px 4px}
+.msg.stk-only .msg-time{color:var(--text2);opacity:.85}
+.msg.stk-only.sent .msg-time{color:rgba(255,255,255,.8);opacity:1}
 /* НЕ scale() и НЕ transform: рамка полароида с фото внутри сообщения
    от такого увеличивалась и «дёргалась» при открытии реакций */
 .msg.highlighted{z-index:10;box-shadow:0 4px 20px rgba(0,0,0,.5)}
@@ -2856,7 +2860,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='23.12.2026 17:26';
+const BUILD='23.12.2026 18:17';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -8870,6 +8874,11 @@ function vnOnlyMsg(m){
   return !!(m&&m.type==='videonote'&&!m.deleted&&!m.extUrl&&!m.share&&!m.fwdFrom
     &&!(m.replyTo&&m.replySnap)&&!String(m.text||'').trim());
 }
+// Стикер без подписи и без шапки (пересылка/ответ): пузырь не нужен, только стикер
+function stkOnlyMsg(m){
+  return !!(m&&m.sticker&&m.url&&!m.deleted&&!m.extUrl&&!m.share&&!m.fwdFrom
+    &&!(m.replyTo&&m.replySnap)&&!String(m.text||'').trim());
+}
 function msgInnerHtml(m,key){
   // Для медиа имя отправителя уходит ВНУРЬ пузыря — под фото/файл, а не над ним
   const media=isMediaMsg(m);
@@ -8994,7 +9003,7 @@ function renderReplyBar(){
     '<button class="rp-close" onclick="event.stopPropagation();cancelReply()">✕</button>';
 }
 function appendMessage(m,key){const c=document.getElementById('messagesContainer');const d=document.createElement('div');d.dataset.key=key;
-  d.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'')+(vnOnlyMsg(m)?' vn-only':'');
+  d.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'')+(vnOnlyMsg(m)?' vn-only':'')+(stkOnlyMsg(m)?' stk-only':'');
   d.onclick=e=>{if(!e.target.closest('.r-btn')&&!e.target.closest('.r-badge')&&!e.target.closest('.msg-del-btn')&&!e.target.closest('.msg-fwd-btn')&&!e.target.closest('.msg-react-btn'))highlightMsg(key,e);};
   d.innerHTML=msgInnerHtml(m,key);
   d.dataset.sig=msgSig(m);
@@ -9027,7 +9036,7 @@ function updateMsgEl(key,m,rx){const el=document.querySelector('.msg[data-key="'
   const keepScroll=box?box.scrollTop:null;                 // лента должна остаться ровно на месте
   el.onclick=e=>{if(!e.target.closest('.r-btn')&&!e.target.closest('.r-badge')&&!e.target.closest('.msg-del-btn')&&!e.target.closest('.msg-fwd-btn')&&!e.target.closest('.msg-react-btn'))highlightMsg(key,e);};
   // сохраняем открытую панель реакций при перерисовке (иначе класс highlighted слетал)
-  el.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'')+(highlightedMsg===key?' highlighted':'')+(vnOnlyMsg(m)?' vn-only':'');
+  el.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'')+(highlightedMsg===key?' highlighted':'')+(vnOnlyMsg(m)?' vn-only':'')+(stkOnlyMsg(m)?' stk-only':'');
   el.innerHTML=msgInnerHtml(m,key);
   el.dataset.sig=sig;
   try{applyOpenTranscript(key);}catch(e){}   // открытая расшифровка переживает пересборку
