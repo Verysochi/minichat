@@ -2856,7 +2856,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='23.12.2026 17:17';
+const BUILD='23.12.2026 17:21';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -12685,8 +12685,13 @@ function pet3dHtml(o){
     // Глаcа: открытые и «щур» переключаются по прозрачности (моргание)
     let open='',shut='';
     [60-ex,60+ex].forEach(x=>{
-      open+='<ellipse cx="'+N(x)+'" cy="'+N(ey)+'" rx="'+N(eyeR)+'" ry="'+N(eyeR*1.12)+'" fill="#20202a"/><circle cx="'+N(x-eyeR*0.34)+'" cy="'+N(ey-eyeR*0.45)+'" r="'+N(eyeR*0.36)+'" fill="#fff" opacity=".95"/>';
-      shut+='<path d="M'+N(x-eyeR)+' '+N(ey)+' q '+N(eyeR)+' '+N(eyeR*1.05)+' '+N(eyeR*2)+' 0" fill="none" stroke="#20202a" stroke-width="2.6" stroke-linecap="round"/>'; });
+      // Светлая подложка глаза: тёмный зрачок не сливается с тёмной шерстью
+      // и с тёмной темой, остаётся читаемым (раньше видны были только белые блики).
+      open+='<ellipse cx="'+N(x)+'" cy="'+N(ey)+'" rx="'+N(eyeR*1.18)+'" ry="'+N(eyeR*1.32)+'" fill="rgba(255,255,255,.88)"/>'+
+            '<ellipse cx="'+N(x)+'" cy="'+N(ey)+'" rx="'+N(eyeR)+'" ry="'+N(eyeR*1.12)+'" fill="#20202a"/><circle cx="'+N(x-eyeR*0.34)+'" cy="'+N(ey-eyeR*0.45)+'" r="'+N(eyeR*0.36)+'" fill="#fff" opacity=".95"/>';
+      const sd='M'+N(x-eyeR)+' '+N(ey)+' q '+N(eyeR)+' '+N(eyeR*1.05)+' '+N(eyeR*2)+' 0';
+      shut+='<path d="'+sd+'" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="4.8" stroke-linecap="round"/>'+
+            '<path d="'+sd+'" fill="none" stroke="#20202a" stroke-width="2.6" stroke-linecap="round"/>'; });
     s+='<g class="p3-eyes-open">'+open+'</g><g class="p3-eyes-shut">'+shut+'</g>';
     // Нос, клюв, хобот
     if(F.snout==='cat'||F.snout==='fox'){
