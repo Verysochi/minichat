@@ -1964,39 +1964,31 @@ body.ta-5 .xmas-overlay.open .xmas-roll{animation:scRollIn 1.35s cubic-bezier(.4
 body.ta-5 .xmas-overlay:not(.open) .xmas-roll{animation:scRollBack 1.35s cubic-bezier(.8,0,.58,1) both}
 @keyframes scRollIn{0%{left:calc(100% - 26px);opacity:0;background-position:0 0,0 0}10%{opacity:1}88%{opacity:1}100%{left:calc(100% - min(430px,100%) - 26px);opacity:0;background-position:-320px 0,0 0}}
 @keyframes scRollBack{0%{left:calc(100% - min(430px,100%) - 26px);opacity:0;background-position:-320px 0,0 0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 26px);opacity:0;background-position:0 0,0 0}}
-/* ——— 6 — «Пиксель-полоса» (вариант по умолчанию) ————————————————————
-   Панель собирается ПИКСЕЛЯМИ СПРАВА НАЛЕВО: проявление идёт ступеньками
-   (12 кусков), по краю сборки бежит неоновая кибер-кромка (бирюза → маджента).
-   Спокойно, без рывков: убраны дрожание кадра, слепящая вспышка и отскок. */
-body.ta-6 .xmas-overlay .xmas-panel{transform:translateX(0);transition:none}
-body.ta-6 .xmas-overlay.open .xmas-panel{animation:pxIn .58s steps(12,end) both}
-body.ta-6 .xmas-overlay:not(.open) .xmas-panel{animation:pxOut .38s steps(10,end) both}
-@keyframes pxIn{0%{clip-path:inset(0 0 0 100%)}100%{clip-path:inset(0 0 0 0)}}
-@keyframes pxOut{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
-/* Неоновая кромка внутри панели: едет ровно по границе сборки, те же 12 ступеней */
-body.ta-6 .xmas-panel::after{content:'';position:absolute;top:0;bottom:0;left:100%;width:7px;z-index:9;pointer-events:none;opacity:0;
-  background:linear-gradient(180deg,rgba(0,255,231,0),rgba(0,255,231,.95) 20%,rgba(255,72,201,.95) 80%,rgba(0,255,231,0));
-  box-shadow:0 0 12px rgba(0,255,231,.9),0 0 30px rgba(255,72,201,.5)}
-body.ta-6 .xmas-overlay.open .xmas-panel::after{animation:pxEdge .58s steps(12,end) both}
-@keyframes pxEdge{0%{left:100%;opacity:0}8%{opacity:1}90%{opacity:1}100%{left:0;opacity:0}}
-/* мягкий кибер-отсвет от правого края вместо белой вспышки */
-body.ta-6 .xmas-overlay::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 84% 50%,rgba(0,255,231,.26) 0%,rgba(255,72,201,.15) 36%,rgba(0,0,0,0) 66%)}
-body.ta-6 .xmas-overlay.open::before{animation:anFlash .5s ease-out both}
-@keyframes anFlash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
-/* ——— рисованные штрихи: штрихи скорости + мазки кисти (buildAnFx) ———
-   Вне варианта 6 скрыты (display:none), чтобы SVG не вылезал чёрным. */
-.an-fx{display:none;position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
-body.ta-6 .xmas-overlay.open .an-fx{display:block;animation:anFx .55s ease-out both}
-@keyframes anFx{0%{opacity:0;transform:scale(.92)}28%{opacity:.85}70%{opacity:.6}100%{opacity:0;transform:scale(1.06)}}
-.an-fx .gl{transform-box:view-box;transform-origin:78% 50%}
-body.ta-6 .xmas-overlay.open .an-fx .gl{animation:anGl .55s ease-out both}
-@keyframes anGl{0%{transform:scale(.75);opacity:0}30%{opacity:.7}100%{transform:scale(1.15);opacity:0}}
-body.ta-6 .xmas-overlay.open .an-fx .ln{animation:anLn .46s steps(2,end) both;animation-delay:var(--sd,0s)}
-@keyframes anLn{0%{opacity:0}30%{opacity:.85}78%{opacity:.85}100%{opacity:0}}
-body.ta-6 .xmas-overlay.open .an-fx .sw{animation:anSwipe .5s cubic-bezier(.3,.85,.4,1) both;animation-delay:var(--sd,0s)}
-@keyframes anSwipe{0%{stroke-dashoffset:1;opacity:0}14%{opacity:.9}64%{stroke-dashoffset:0;opacity:.9}100%{stroke-dashoffset:0;opacity:0}}
-.an-fx .ln{fill:rgba(126,255,240,.72)}
-.an-fx .sw{fill:none;stroke:rgba(255,110,220,.85);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;vector-effect:non-scaling-stroke}
+/* ——— 6 — «Светодиодная матрица» (вариант по умолчанию) ————————————————————
+   Панель НЕ выезжает и не собирается полосой. Её место занимает матрица
+   светодиодов (как на модульных экранах и пилонах): ячейки зажигаются
+   вразнобой, каждая вспыхивает и опускается в свой тёмный тон — так
+   «рисуется» картинка. Когда загорается последняя, матрица растворяется
+   и остаётся статичная панель. Без рывков, дрожания и вспышек. */
+body.ta-6 .xmas-overlay .xmas-panel{transform:none;transition:none;animation:none}
+body.ta-6 .xmas-overlay.open .xmas-panel{animation:none}
+body.ta-6 .xmas-overlay:not(.open) .xmas-panel{animation:none}
+/* Матрица лежит поверх панели: сплошной тёмный модуль, ячейки 14×26 */
+.xmas-leds{position:absolute;top:0;right:0;bottom:0;width:min(430px,100%);z-index:8;pointer-events:none;
+  display:grid;grid-template-columns:repeat(var(--lc,14),1fr);grid-template-rows:repeat(var(--lr,26),1fr);
+  gap:2px;padding:2px;background:#0a1424;opacity:0}
+body.ta-6 .xmas-overlay.open .xmas-leds{animation:ledsOut .42s ease .78s both}
+@keyframes ledsOut{0%{opacity:1}100%{opacity:0}}
+/* Ячейка: тёмная → вспышка светодиода → приглушённый тон (картинка под ней) */
+.xmas-leds i{border-radius:3px;opacity:1;background:#0a1424;animation:ledOn .5s ease var(--d,0s) forwards}
+@keyframes ledOn{
+  0%{opacity:1;background:#0a1424;box-shadow:none}
+  30%{opacity:1;background:#9ff7ff;box-shadow:0 0 10px rgba(143,255,255,.95),0 0 24px rgba(0,255,231,.55)}
+  55%{opacity:1;background:#3fe0ff;box-shadow:0 0 7px rgba(0,255,231,.6)}
+  100%{opacity:.13;background:#123057;box-shadow:0 0 4px rgba(0,255,231,.28)}
+}
+/* Дерево не выпрыгивает: после матрицы всё статично */
+body.ta-6 .xmas-overlay.open .xtree{animation:none}
 /* Гирлянда под шапкой панели */
 .xmas-lights{display:flex;justify-content:center;gap:9px;padding:7px 0 6px;background:rgba(0,0,0,.2);border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
 .xmas-lights i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);animation:xmasBlink 1.3s ease-in-out infinite;animation-delay:var(--dl)}
@@ -2883,7 +2875,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='23.12.2026 21:52';
+const BUILD='23.12.2026 22:05';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -14658,54 +14650,42 @@ function openXmasTree(){
   // Второе нажатие по «Ёлочке» просто закрывает панель — кнопка работает
   // как тумблер и остаётся сверху, пока ёлка открыта.
   if(o.classList.contains('open')){ closeXmasTree(); return; }
-  if(document.body.classList.contains('ta-6')) buildAnFx();
+  if(document.body.classList.contains('ta-6')) runXmasLeds();
   o.classList.add('open');
   document.body.classList.add('xmas-tree-open');
   buildXmasDeco();
   renderXmasTree();
   initXmasTreeWatch();
 }
-function buildAnFx(){
-  // Рисованные штрихи для «Аниме-рывка»: каждый раз новые, чуть неровные,
-  // как кадры старой рисованной анимации. Строим ДО открытия, чтобы
-  // анимация стартовала уже с готовым SVG.
+function runXmasLeds(){
+  // Светодиодная матрица поверх панели: ячейки зажигаются вразнобой,
+  // собирают картинку, затем матрица растворяется и панель остаётся
+  // статичной. Строим ДО открытия, чтобы первый кадр уже был с ячейками.
   try{
     const o=document.getElementById('xmasTreeOverlay'); if(!o) return;
-    const ns='http://www.w3.org/2000/svg';
-    let s=o.querySelector('.an-fx');
-    if(!s){
-      s=document.createElementNS(ns,'svg');
-      s.setAttribute('class','an-fx'); s.setAttribute('viewBox','0 0 100 100');
-      s.setAttribute('preserveAspectRatio','none'); s.setAttribute('aria-hidden','true');
-      o.insertBefore(s,o.firstChild);
+    let g=o.querySelector('.xmas-leds');
+    if(!g){
+      g=document.createElement('div');
+      g.className='xmas-leds'; g.setAttribute('aria-hidden','true');
+      o.appendChild(g);
     }
+    const lc=14, lr=26, total=lc*lr;
+    g.style.setProperty('--lc',lc);
+    g.style.setProperty('--lr',lr);
+    // случайный порядок зажигания: у каждой ячейки своя задержка 0–0.55с
+    const order=[];
+    for(let i=0;i<total;i++)order.push(i);
+    for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=order[i];order[i]=order[j];order[j]=t;}
+    const pos=new Array(total);
+    for(let k=0;k<total;k++)pos[order[k]]=k;
     let h='';
-    // штрихи скорости: сужающиеся линии от точки входа (78,50) влево по дуге
-    const N=16;
-    for(let i=0;i<N;i++){
-      const t=(-75+150*i/(N-1)+(Math.random()-.5)*7)*Math.PI/180;
-      const dx=-Math.cos(t), dy=Math.sin(t);
-      const r0=15+Math.random()*7, r1=68+Math.random()*46;
-      const w=0.6+Math.random()*1.5;
-      const px=-dy, py=dx;
-      const x0=78+dx*r0, y0=50+dy*r0;
-      const x1=78+dx*r1, y1=50+dy*r1;
-      h+='<polygon class="ln" style="--sd:'+(Math.random()*0.16).toFixed(3)+'s" points="'
-        +x0.toFixed(1)+','+y0.toFixed(1)+' '
-        +(x1+px*w).toFixed(1)+','+(y1+py*w).toFixed(1)+' '
-        +(x1-px*w).toFixed(1)+','+(y1-py*w).toFixed(1)+'"/>';
+    for(let i=0;i<total;i++){
+      const d=(pos[i]/total*0.55+Math.random()*0.05).toFixed(3);
+      h+='<i style="--d:'+d+'s"></i>';
     }
-    // мазки кисти: три длинных смаха по диагонали, рисуются штрихом
-    const sw=[
-      ['M 106 4 Q 76 28 54 56',12,0],
-      ['M 104 38 Q 70 62 44 90',8.5,.07],
-      ['M 98 76 Q 72 94 48 108',6,.14]
-    ];
-    let sh='';
-    for(const row of sw){
-      sh+='<path class="sw" pathLength="1" style="--sd:'+row[2]+'s;stroke-width:'+row[1]+'" d="'+row[0]+'"/>';
-    }
-    s.innerHTML='<g class="gl">'+h+'</g><g class="gs">'+sh+'</g>';
+    g.innerHTML=h;
+    // перезапуск анимации растворения контейнера при повторном открытии
+    g.style.animation='none'; void g.offsetWidth; g.style.animation='';
   }catch(e){}
 }
 function closeXmasTree(){ const o=document.getElementById('xmasTreeOverlay'); if(o) o.classList.remove('open'); document.body.classList.remove('xmas-tree-open'); }
