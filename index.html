@@ -625,8 +625,8 @@ img,video,canvas{max-width:100%}
 .sticker-tab:hover{opacity:1}
 .sticker-tab.active{background:var(--surface);border-color:var(--surface3);opacity:1;font-weight:600}
 .sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;padding:8px;overflow-y:auto}
-.sticker-cell{background:var(--surface3);border:1px solid transparent;border-radius:10px;padding:4px;cursor:pointer;transition:transform .15s ease,background .15s ease}
-.sticker-cell:hover{background:var(--surface);transform:scale(1.08)}
+.sticker-cell{background:transparent;border:1px solid transparent;border-radius:10px;padding:4px;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.sticker-cell:hover{background:rgba(255,255,255,.07);transform:scale(1.08)}
 .sticker-cell img{width:100%;aspect-ratio:1;object-fit:contain;display:block;pointer-events:none}
 .sticker-msg img{width:132px;height:132px;object-fit:contain;display:block;cursor:pointer;background:transparent;border:none}
 @media(max-width:600px){.sticker-msg img{width:112px;height:112px}}
@@ -2872,7 +2872,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='23.12.2026 18:22';
+const BUILD='23.12.2026 21:03';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -8891,6 +8891,11 @@ function stkOnlyMsg(m){
   return !!(m&&m.sticker&&m.url&&!m.deleted&&!m.extUrl&&!m.share&&!m.fwdFrom
     &&!(m.replyTo&&m.replySnap)&&!String(m.text||'').trim());
 }
+// Открытка: как и стикер, сидит прямо на фоне чата без пузыря
+function cardOnlyMsg(m){
+  return !!(m&&m.type==='xcard'&&!m.deleted&&!m.share&&!m.fwdFrom
+    &&!(m.replyTo&&m.replySnap));
+}
 function msgInnerHtml(m,key){
   // Для медиа имя отправителя уходит ВНУРЬ пузыря — под фото/файл, а не над ним
   const media=isMediaMsg(m);
@@ -9015,7 +9020,7 @@ function renderReplyBar(){
     '<button class="rp-close" onclick="event.stopPropagation();cancelReply()">✕</button>';
 }
 function appendMessage(m,key){const c=document.getElementById('messagesContainer');const d=document.createElement('div');d.dataset.key=key;
-  d.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'')+(vnOnlyMsg(m)?' vn-only':'')+(stkOnlyMsg(m)?' stk-only':'');
+  d.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'')+(vnOnlyMsg(m)?' vn-only':'')+(stkOnlyMsg(m)||cardOnlyMsg(m)?' stk-only':'');
   d.onclick=e=>{if(!e.target.closest('.r-btn')&&!e.target.closest('.r-badge')&&!e.target.closest('.msg-del-btn')&&!e.target.closest('.msg-fwd-btn')&&!e.target.closest('.msg-react-btn'))highlightMsg(key,e);};
   d.innerHTML=msgInnerHtml(m,key);
   d.dataset.sig=msgSig(m);
@@ -9048,7 +9053,7 @@ function updateMsgEl(key,m,rx){const el=document.querySelector('.msg[data-key="'
   const keepScroll=box?box.scrollTop:null;                 // лента должна остаться ровно на месте
   el.onclick=e=>{if(!e.target.closest('.r-btn')&&!e.target.closest('.r-badge')&&!e.target.closest('.msg-del-btn')&&!e.target.closest('.msg-fwd-btn')&&!e.target.closest('.msg-react-btn'))highlightMsg(key,e);};
   // сохраняем открытую панель реакций при перерисовке (иначе класс highlighted слетал)
-  el.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'')+(highlightedMsg===key?' highlighted':'')+(vnOnlyMsg(m)?' vn-only':'')+(stkOnlyMsg(m)?' stk-only':'');
+  el.className='msg '+(m.sender===currentUser.uid?'sent':'received')+(m.deleted?' deleted':'')+(highlightedMsg===key?' highlighted':'')+(vnOnlyMsg(m)?' vn-only':'')+(stkOnlyMsg(m)||cardOnlyMsg(m)?' stk-only':'');
   el.innerHTML=msgInnerHtml(m,key);
   el.dataset.sig=sig;
   try{applyOpenTranscript(key);}catch(e){}   // открытая расшифровка переживает пересборку
@@ -10680,7 +10685,9 @@ function xcardHtml(m){
   out+='<div class="xcard-snow" aria-hidden="true">'+flakes+'</div>';
   out+='<div class="xcard-tree">🎄</div>';
   out+='<div class="xcard-hi">С Новым годом!</div>';
-  if(m.text) out+='<div class="xcard-txt">'+mentionHtml(m.text)+'</div>';
+  // Свой текст показываем отдельной строкой, только если он не дублирует заголовок
+  const dflt='С Новым годом! 🎄✨';
+  if(m.text && m.text!==dflt && m.text.trim()!=='С Новым годом!') out+='<div class="xcard-txt">'+mentionHtml(m.text)+'</div>';
   if(m.sender) out+='<div class="xcard-from">— '+esc(nameOf(m.sender,'кто-то'))+'</div>';
   out+='</div>';
   return out;
@@ -10692,11 +10699,16 @@ function openXmasCard(){
     if(!isXmasPeriod()){ toast('Открытки — только в новогодний период 🎄'); return; }
     const inp=document.getElementById('msgInput');
     const custom=inp?(inp.value||'').trim():'';
-    const text=custom||'С Новым годом! 🎄✨';
+    // Свой текст для открытки: подставляем то, что уже набрано в поле ввода,
+    // и даём дописать/изменить прямо в диалоге. Пустой ввод или «Отмена» — отказ.
+    const p=prompt('Текст открытки (Enter — отправить, пусто или «Отмена» — не отправлять):', custom||'С Новым годом! 🎄✨');
+    if(p===null) return;
+    const text=p.trim();
+    if(!text){ toast('Открытка не отправлена: текст пустой'); return; }
     const go=function(){
       const key=db.ref('messages/'+currentChatId).push().key;
-      const p={sender:currentUser.uid,text:text,ts:Date.now(),type:'xcard'};
-      commitMessage(currentChatId,key,p,text);
+      const msg={sender:currentUser.uid,text:text,ts:Date.now(),type:'xcard'};
+      commitMessage(currentChatId,key,msg,text);
       if(inp){ inp.value=''; autoResize(inp); }
       fireXmasConfetti();
     };
