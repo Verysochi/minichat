@@ -916,6 +916,8 @@ img,video,canvas{max-width:100%}
 .news-ctlbar{display:flex;gap:6px;padding:8px 12px;align-items:center;background:var(--surface);border-bottom:1px solid var(--surface2);flex-shrink:0}
 .news-card{background:var(--surface);border-radius:16px;padding:14px;margin:0 12px 12px;position:relative;border:1px solid rgba(255,255,255,.05);box-shadow:0 4px 18px rgba(0,0,0,.10)}
 .news-card.news-fresh{background:color-mix(in srgb,var(--primary) 4%, transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 30%, transparent),0 0 16px color-mix(in srgb,var(--primary) 25%, transparent);animation:freshGlow 1.5s ease-in-out infinite alternate}
+/* Закреплённая сверху погода: тонкая бирюзовая рамка +📌 в бейдже */
+.news-card.news-pinned{border-color:rgba(56,189,248,.4);box-shadow:0 0 0 1px rgba(56,189,248,.28),0 6px 20px rgba(0,0,0,.14)}
 /* Пока новость не «увидели» (не долистали минимум на 80% во вьюпорт) —
    подсветка пульсирует бесконечно; увидел — ещё 3 секунды и гаснет. */
 @keyframes freshGlow{0%{box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 15%, transparent),0 0 10px color-mix(in srgb,var(--primary) 15%, transparent);background:color-mix(in srgb,var(--primary) 2%, transparent)}100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 55%, transparent),0 0 26px color-mix(in srgb,var(--primary) 45%, transparent);background:color-mix(in srgb,var(--primary) 9%, transparent)}}
@@ -1713,6 +1715,48 @@ img,video,canvas{max-width:100%}
   .pet-float-hint{position:absolute;left:50%;top:calc(100% + 4px);bottom:auto;transform:translateX(-50%);background:var(--surface);color:var(--text);border:1px solid rgba(255,255,255,.10);padding:6px 10px;border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.35);z-index:6;display:flex;align-items:center;gap:6px;animation:petHintFloat 2.2s ease-in-out infinite}
   .pet-float-hint::after{content:'';position:absolute;left:50%;bottom:100%;top:auto;width:10px;height:10px;background:var(--surface);border-left:1px solid rgba(255,255,255,.10);border-top:1px solid rgba(255,255,255,.10);transform:translateX(-50%) rotate(45deg);margin-bottom:-5px}
   .pet-float-hint-ico{font-size:14px}
+/* ===== БРОДЯЧИЙ ПИТОМЕЦ: гуляет по блокам страницы и убегает домой при виде человека =====
+   Домик (среда обитания) зависит от вида: птице — террариум, рыбке — аквариум,
+   коту — коробка, тигру — дерево, слону — озерцо, обезьянке — пальма и т.д. */
+#petRoam{position:fixed;inset:0;pointer-events:none;z-index:640;overflow:hidden;opacity:0;transition:opacity .35s ease}
+#petRoam.on{opacity:1}
+#petRoam.on.busy{opacity:0}
+#petHabitat{position:absolute;right:8px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:106px;height:82px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 26px rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;transition:opacity .3s ease}
+#petHabitat.hb-glass{background:linear-gradient(160deg,rgba(190,235,255,.5),rgba(120,190,170,.4) 60%,rgba(80,140,120,.45))}
+#petHabitat.hb-aqua{background:linear-gradient(180deg,#0f5f8f,#0a3a58)}
+#petHabitat.hb-box{background:linear-gradient(160deg,#c98a52,#9c6234)}
+#petHabitat.hb-tree{background:linear-gradient(180deg,#43a05a,#1f5a2e)}
+#petHabitat.hb-lake{background:linear-gradient(180deg,#3f97d6,#12557f)}
+#petHabitat.hb-palm{background:linear-gradient(180deg,#8ed3ab,#d9a066)}
+#petHabitat.hb-kennel{background:linear-gradient(160deg,#a4713f,#6f4a25)}
+#petHabitat.hb-pond{background:linear-gradient(180deg,#5cbc70,#2b7a45)}
+#petHabitat.hb-bamboo{background:linear-gradient(180deg,#6bbd6f,#33713c)}
+#petHabitat.hb-den{background:linear-gradient(180deg,#96743f,#54401f)}
+#petHabitat.hb-glass:before,#petHabitat.hb-aqua:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.38) 0 10%,rgba(255,255,255,0) 10% 20%,rgba(255,255,255,.16) 20% 27%,rgba(255,255,255,0) 27%);pointer-events:none}
+#petHabitat .hb-emoji{position:absolute;right:6px;top:4px;font-size:30px;opacity:.6;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+#petHabitat .hb-zzz{position:absolute;left:8px;top:6px;font-size:15px;opacity:0}
+#petHabitat.sleep .hb-zzz{animation:hbZzz 2.2s ease-in-out infinite}
+@keyframes hbZzz{0%,100%{transform:translateY(2px);opacity:.35}50%{transform:translateY(-5px);opacity:1}}
+#petHabitat .hb-pet{position:relative;width:56px;height:56px;opacity:0;transform:translateY(8px) scale(.55);transition:opacity .4s ease,transform .45s cubic-bezier(.3,1.3,.5,1)}
+#petHabitat.home .hb-pet{opacity:1;transform:none}
+#petHabitat .hb-label{position:absolute;left:0;right:0;bottom:0;font-size:9px;font-weight:700;letter-spacing:.4px;text-align:center;color:rgba(255,255,255,.85);background:rgba(0,0,0,.32);padding:2px 0}
+#petRoam .pet3d{pointer-events:none}
+.pet-walker{position:absolute;left:0;top:0;width:78px;height:78px;opacity:0;transform:translate(-300px,-300px);
+  transition:transform var(--pw-dur,1.7s) cubic-bezier(.45,.05,.55,.95),opacity .35s ease;will-change:transform,opacity}
+.pet-walker.show{opacity:1}
+.pet-flip{position:absolute;inset:0;transition:transform .3s ease}
+.pet-walker.face-l .pet-flip{transform:scaleX(-1)}
+.pet-motion{position:absolute;inset:0;animation:pwIdle 3.4s ease-in-out infinite}
+.pet-walker.walking .pet-motion{animation:pwStep .42s ease-in-out infinite alternate}
+.pet-walker.run.walking .pet-motion{animation-duration:.2s}
+.pet-walker.is-fish .pet-motion{animation:pwSwim 2.6s ease-in-out infinite}
+.pet-walker.is-fish.walking .pet-motion{animation:pwSwim 1.1s ease-in-out infinite}
+@keyframes pwIdle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(1.5deg)}}
+@keyframes pwStep{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-5px) rotate(4deg)}}
+@keyframes pwSwim{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+.pet-bubble{position:absolute;left:50%;top:0;transform:translate(-50%,-115%) scale(.5);background:#fff;color:#17171d;font-weight:800;font-size:13px;line-height:1;padding:6px 10px;border-radius:12px;white-space:nowrap;opacity:0;box-shadow:0 8px 18px rgba(0,0,0,.35);transition:opacity .18s ease,transform .22s cubic-bezier(.3,1.5,.5,1);z-index:2}
+.pet-bubble:after{content:'';position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.pet-bubble.show{opacity:1;transform:translate(-50%,-115%) scale(1)}
   @keyframes petHintFloat{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-4px)}}
   @keyframes totemIdle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-1deg)}}
   @keyframes totemHatch{
@@ -2076,7 +2120,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 
 <div id="mainScreen" class="screen">
   <div class="header">
-    <button class="header-btn desk-nav-btn" onclick="showScreen('newsScreen')" title="Новости"><span class="hicon">📰</span></button>
+    <button class="header-btn desk-nav-btn" onclick="showScreen('newsScreen')" title="Новости"><span class="hicon">📰</span><span class="mini-badge" id="newsBadgeTop"></span></button>
     <div class="header-col"><h2>💬 Чаты<span class="mini-badge active" id="globalBadge" style="position:static;display:none;margin-left:8px"></span></h2></div>
     <button class="header-btn desk-nav-btn" onclick="showScreen('profileScreen')" title="Профиль"><span class="hicon">👤</span></button>
     <button class="header-btn" onclick="openNotifDropdown()"><span class="hicon">🔔</span><span class="mini-badge js-notif-badge" id="notifBadgeMain"></span></button>
@@ -2875,7 +2919,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='23.12.2026 22:05';
+const BUILD='23.12.2026 22:24';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -10477,18 +10521,28 @@ function sendHolidayDM(targetUid, act){
     if(!currentUser||!targetUid||targetUid===currentUser.uid||!act) return;
     if(!isFriend(targetUid) && !currentUser.isAdmin) return;
     const cid=getChatId(currentUser.uid,targetUid);
-    const key=db.ref('messages/'+cid).push().key;
-    const text=act.msgText || (act.icon+' Праздничный привет!');
-    const p={sender:currentUser.uid,text,ts:Date.now(),type:'text',gift:act.id||'gift'};
-    db.ref('messages/'+cid+'/'+key).set(p).catch(()=>{});
-    const me=currentUser.uid, preview=act.preview||text;
-    db.ref('userChats/'+me+'/'+cid).update({lastMsg:preview,lastTs:p.ts,unread:0,lastFrom:me,otherUid:targetUid,otherName:nameOf(targetUid)}).catch(()=>{});
-    const path='userChats/'+targetUid+'/'+cid;
-    db.ref(path).once('value').then(s=>{
-      const i=s.val();
-      const upd={lastMsg:preview,lastTs:p.ts,unread:(i?i.unread:0)+1,otherUid:me,otherName:displayNameOf(currentUser),lastFrom:me};
-      return i?db.ref(path).update(upd):db.ref(path).set(upd);
-    }).catch(()=>{ db.ref(path).update({lastMsg:preview,lastTs:p.ts,unread:1,otherUid:me,otherName:displayNameOf(currentUser),lastFrom:me}).catch(()=>{}); });
+    // Лимит на чат: максимум ОДНО праздничное сообщение в 48 часов —
+    // иначе снежки захлёстывают переписку. Сам снежок, анимация и
+    // уведомление от лимита не зависят — летят всегда.
+    const dmRef=db.ref('holidayDm/'+cid);
+    dmRef.once('value').then(s=>{
+      const last=+s.val()||0;
+      if(Date.now()-last<172800000) return null;   // 48 часов ещё не прошли
+      return dmRef.set(Date.now()).then(()=>{      // занимаем слот ДО отправки
+        const key=db.ref('messages/'+cid).push().key;
+        const text=act.msgText || (act.icon+' Праздничный привет!');
+        const p={sender:currentUser.uid,text,ts:Date.now(),type:'text',gift:act.id||'gift'};
+        db.ref('messages/'+cid+'/'+key).set(p).catch(()=>{});
+        const me=currentUser.uid, preview=act.preview||text;
+        db.ref('userChats/'+me+'/'+cid).update({lastMsg:preview,lastTs:p.ts,unread:0,lastFrom:me,otherUid:targetUid,otherName:nameOf(targetUid)}).catch(()=>{});
+        const path='userChats/'+targetUid+'/'+cid;
+        db.ref(path).once('value').then(s2=>{
+          const i=s2.val();
+          const upd={lastMsg:preview,lastTs:p.ts,unread:(i?i.unread:0)+1,otherUid:me,otherName:displayNameOf(currentUser),lastFrom:me};
+          return i?db.ref(path).update(upd):db.ref(path).set(upd);
+        }).catch(()=>{ db.ref(path).update({lastMsg:preview,lastTs:p.ts,unread:1,otherUid:me,otherName:displayNameOf(currentUser),lastFrom:me}).catch(()=>{}); });
+      });
+    }).catch(()=>{});
   }catch(e){}
 }
 function throwHolidayGift(targetUid, ev){
@@ -11656,12 +11710,23 @@ function renderNews(){
   if(!items.length){list.innerHTML='<div class="empty-state"><div class="icon">📰</div><div>Новостей нет</div></div>';newsBadgeRefresh();return;}
   items.forEach(([id,n])=>{if(!(n.views&&n.views[currentUser.uid]))db.ref('news/'+id+'/views/'+currentUser.uid).set(true);});
   items.sort((a,b)=>newsSortDesc?(b[1].ts-a[1].ts):(a[1].ts-b[1].ts));
+  // Последняя опубликованная погода — всегда ЗАКРЕПЛЕНА в самом верху ленты,
+  // независимо от направления сортировки. Остальные идут как обычно.
+  let wi=-1,wts=-1;
+  for(let i=0;i<items.length;i++){
+    const n=items[i][1]; if(!n) continue;
+    const isW=!!(n.weatherSlot||n.weatherDate||n.authorUid==='weatherbot');
+    if(isW&&(n.ts||0)>wts){ wts=n.ts||0; wi=i; }
+  }
+  if(wi>0){ const w=items.splice(wi,1)[0]; w[1]._pinned=true; items.unshift(w); }
+  else if(wi===0){ items[0][1]._pinned=true; }
   items.forEach(([id,n])=>{ try{
     if(!n) return;
     n._id=id;
     if(n.mediaList)n.mediaList.forEach(m=>{if(!mediaCache[m.key])loadMediaSilent(m.key);});else maybeLoad(n);
     if(n.comments)Object.values(n.comments).forEach(cc=>maybeLoad(cc));
     const div=document.createElement('div');div.className='news-card';div.id='news_'+id;
+    if(n._pinned){ div.classList.add('news-pinned'); }
     if(unviewed[id]){ div.classList.add('news-fresh'); div.dataset.fresh='1'; }
     const vC=n.views?Object.keys(n.views).length:0;
     const ctl=(currentUser&&currentUser.isAdmin)?('<button class="news-ctl" onclick="editNews(\''+id+'\')">✏️</button><button class="news-ctl" onclick="deleteNews(\''+id+'\')">🗑</button>'):'';
@@ -11687,7 +11752,7 @@ function renderNews(){
       science:'🔬 Наука и математика',
       skill:'🛠️ Профессии и навыки'
     }[botKind] : null;
-    const botHead = botBadge ? '<div class="bot-badge">'+botBadge+' · <span style="font-variant-numeric:tabular-nums">'+(typeof fmtClockEmoji==='function'?fmtClockEmoji(n.ts):fmtFull(n.ts))+'</span><span style="color:var(--text3);font-weight:600;margin-left:4px">'+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+'</span></div>' : '';
+    const botHead = botBadge ? '<div class="bot-badge">'+(n._pinned?'📌 ':'')+botBadge+' · <span style="font-variant-numeric:tabular-nums">'+(typeof fmtClockEmoji==='function'?fmtClockEmoji(n.ts):fmtFull(n.ts))+'</span><span style="color:var(--text3);font-weight:600;margin-left:4px">'+(typeof fmtNewsTime==='function'?fmtNewsTime(n.ts):fmtFull(n.ts))+'</span></div>' : '';
     const watchPoster = (botKind==='watch' && n.watchTitle) ? (()=>{
       const pal={ 'Мультфильм':['#1f6feb','#8b5cf6'],'Сериал':['#0ea5e9','#22c55e'],'Аниме':['#f59e0b','#ef4444'] };
       const g=pal[n.watchType]||['#6366f1','#8b5cf6'];
@@ -11785,12 +11850,16 @@ function newsMarkViewed(id){
   newsBadgeRefresh();
 }
 // Счётчик «новых» — по карточкам в ленте, которые ещё не увидели.
+// Цифра висит на двух значках: в шапке 📰 и в нижней навигации.
 function newsBadgeRefresh(){
   try{
-    const nb=document.getElementById('newsBadge'); if(!nb) return;
     const act=document.getElementById('newsScreen').classList.contains('active');
     const n=document.querySelectorAll('#newsList .news-card[data-fresh="1"]').length;
-    if(n>0&&!act){ nb.textContent=n; nb.classList.add('active'); } else nb.classList.remove('active');
+    ['newsBadge','newsBadgeTop'].forEach(function(id){
+      const nb=document.getElementById(id); if(!nb) return;
+      if(n>0&&!act){ nb.textContent=n; nb.classList.add('active'); }
+      else { nb.textContent=''; nb.classList.remove('active'); }
+    });
   }catch(e){}
 }
 let _freshDwellRaf=0;
@@ -14787,7 +14856,237 @@ function sendXmasGreeting(){
     .catch(()=>{ ta.disabled=false; toast('⚠️ Не сохранилось, попробуй ещё раз'); });
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!(e.target&&e.target.tagName==='TEXTAREA')) closeXmasTree(); });
+// ===== БРОДЯЧИЙ ПИТОМЕЦ: гуляет по блокам страницы, при виде хозяина убегает домой =====
+// Домик зависит от вида: птице — террариум, рыбке — аквариум, коту — коробка,
+// тигру — дерево, слону — озерцо с островком, обезьянке — пальма и т.д.
+const PET_HABITATS={
+  sapsan:{cls:'hb-glass',name:'террариум',emoji:'🌿'},
+  parrot:{cls:'hb-glass',name:'террариум',emoji:'🌺'},
+  fish:{cls:'hb-aqua',name:'аквариум',emoji:'🫧'},
+  cat:{cls:'hb-box',name:'коробка',emoji:'📦'},
+  tiger:{cls:'hb-tree',name:'дерево',emoji:'🌳'},
+  dog:{cls:'hb-kennel',name:'будка',emoji:'🦴'},
+  frog:{cls:'hb-pond',name:'пруд',emoji:'🪷'},
+  panda:{cls:'hb-bamboo',name:'бамбук',emoji:'🎋'},
+  fox:{cls:'hb-den',name:'нора',emoji:'🍂'},
+  monkey:{cls:'hb-palm',name:'пальма',emoji:'🌴'},
+  elephant:{cls:'hb-lake',name:'озерцо',emoji:'🏝️'}
+};
+const PET_SFX={cat:['мяу!','мрр!'],dog:['гав!','гав!'],frog:['ква!','ква-ква!'],panda:['у-у!','ой!'],
+  sapsan:['чик!','квыквы!'],fox:['ой!','тьфу!'],monkey:['у-у!','йа!'],tiger:['ррр!','ой!'],
+  elephant:['ту-у!','ой!'],parrot:['пирр!','кво!'],fish:['буль!','ой!']};
+const _pr={started:false,dom:null,key:'',out:false,timer:null,bubbleT:null,
+  x:-300,y:-300,until:0,moveDone:0,idleUntil:0,strollUntil:0,hideUntil:0,nextWay:false,onMoveCb:null};
+function petRoamData(){
+  if(!currentUser||!currentUser.uid) return null;
+  const uid=currentUser.uid;
+  const a=((typeof ALL_USERS!=='undefined'&&ALL_USERS[uid]&&ALL_USERS[uid].anketa)||currentUser.anketa||{});
+  if(!a.totem) return null;
+  const t=(typeof TOTEMS!=='undefined'?TOTEMS:[]).find(function(x){return x.id===a.totem;});
+  if(!t) return null;
+  try{ loadPetState(uid); }catch(e){}
+  const st=petCompute(_petStateCache[uid]||petDefaultState());
+  if(st.stage==='egg'||st.stage==='dead'||st.stage==='runaway') return null;
+  const mood=petMood(st);
+  const moodKey=(mood.emoji==='😄'||mood.emoji==='🙂')?'happy':(mood.emoji==='😐'?'ok':'sad');
+  return {uid:uid,t:t,stage:st.stage||'adult',mood:moodKey,name:a.totemName||t.name};
+}
+function petRoamDom(){
+  if(_pr.dom) return _pr.dom;
+  const layer=document.createElement('div');
+  layer.id='petRoam'; layer.setAttribute('aria-hidden','true');
+  layer.innerHTML='<div id="petHabitat"><div class="hb-emoji"></div><div class="hb-zzz">💤</div><div class="hb-pet"></div><div class="hb-label"></div></div>'+
+    '<div class="pet-walker" id="petWalker"><div class="pet-bubble" id="petBubble"></div><div class="pet-flip"><div class="pet-motion"></div></div></div>';
+  document.body.appendChild(layer);
+  _pr.dom={layer:layer,hab:layer.querySelector('#petHabitat'),walk:layer.querySelector('#petWalker'),
+    motion:layer.querySelector('.pet-motion'),bubble:layer.querySelector('#petBubble'),
+    hbEmoji:layer.querySelector('.hb-emoji'),hbPet:layer.querySelector('.hb-pet'),hbLabel:layer.querySelector('.hb-label')};
+  return _pr.dom;
+}
+function petRoamApply(d){
+  const D=petRoamDom();
+  const h=PET_HABITATS[d.t.id]||{cls:'hb-kennel',name:'домик',emoji:'🏠'};
+  D.hab.className=h.cls;
+  D.hbEmoji.textContent=h.emoji;
+  D.hbLabel.textContent=h.name;
+  const petOpts={totemId:d.t.id,stage:d.stage,mood:d.mood,color:d.t.color||'#ffb347',element:d.t.el||'',name:d.name};
+  D.hbPet.innerHTML=pet3dHtml(petOpts);
+  D.motion.innerHTML=pet3dHtml(petOpts);
+  D.walk.classList.toggle('is-fish',d.t.id==='fish');
+  D.hab.classList.add('home');
+}
+function petRoamHomeXY(){
+  const r=_pr.dom.hab.getBoundingClientRect();
+  return {x:r.left+r.width/2,y:r.bottom-6};
+}
+function petRoamPlaceInstant(x,y){
+  const w=_pr.dom.walk;
+  w.style.transition='none';
+  _pr.x=x;_pr.y=y;
+  w.style.transform='translate('+(x-39)+'px,'+(y-72)+'px)';
+  void w.offsetWidth;
+  w.style.transition='';
+}
+function petRoamGoto(x,y,dur,cb){
+  const w=_pr.dom.walk;
+  w.classList.toggle('face-l',x<_pr.x-4);
+  w.classList.add('walking');
+  w.style.setProperty('--pw-dur',(dur/1000)+'s');
+  _pr.x=x;_pr.y=y;
+  w.style.transform='translate('+(x-39)+'px,'+(y-72)+'px)';
+  _pr.moveDone=Date.now()+dur;
+  _pr.onMoveCb=cb||null;
+}
+function petRoamWaypoint(){
+  const vw=window.innerWidth,vh=window.innerHeight;
+  const sel='#newsList .news-card,.msg,.chat-item,.user-item,.card,.comment,.pet-panel,.song-mini,.column-card';
+  let rects=[];
+  try{
+    document.querySelectorAll(sel).forEach(function(el){
+      const r=el.getBoundingClientRect();
+      if(r.width>70&&r.height>34&&r.top>56&&r.bottom<vh-95&&r.left>-20&&r.right<vw+20) rects.push(r);
+    });
+  }catch(e){}
+  let x,y;
+  if(rects.length&&Math.random()<0.8){
+    const r=rects[Math.floor(Math.random()*rects.length)];
+    x=r.left+16+Math.random()*Math.max(10,r.width-32);
+    y=(Math.random()<0.5?r.bottom:r.top);
+  }else{
+    x=50+Math.random()*Math.max(40,vw-100);
+    y=90+Math.random()*Math.max(60,vh-240);
+  }
+  x=Math.min(Math.max(x,46),vw-46);
+  y=Math.min(Math.max(y,74),vh-120);
+  return {x:x,y:y};
+}
+function petRoamBubble(txt){
+  const b=_pr.dom&&_pr.dom.bubble; if(!b) return;
+  b.textContent=txt; b.classList.add('show');
+  clearTimeout(_pr.bubbleT);
+  _pr.bubbleT=setTimeout(function(){ b.classList.remove('show'); },1700);
+}
+function petRoamOut(){
+  const D=petRoamDom();
+  _pr.out=true;
+  D.hab.classList.remove('sleep');
+  D.hab.classList.remove('home');
+  const h=petRoamHomeXY();
+  petRoamPlaceInstant(h.x,h.y);
+  D.walk.classList.add('show');
+  _pr.idleUntil=Date.now()+900;
+  _pr.strollUntil=Date.now()+35000+Math.random()*35000;
+  _pr.nextWay=true;
+  _pr.moveDone=0;
+}
+function petRoamHome(sleep){
+  const D=petRoamDom();
+  if(!_pr.out) return;
+  _pr.out=false;
+  _pr.nextWay=false;
+  _pr.hideUntil=Date.now()+1400;
+  const h=petRoamHomeXY();
+  D.walk.classList.add('run');
+  petRoamGoto(h.x,h.y,750,function(){
+    D.walk.classList.remove('show','walking','run','face-l');
+    D.hab.classList.add('home');
+    if(sleep) D.hab.classList.add('sleep');
+    const now=Date.now();
+    _pr.hideUntil=now+(sleep?25000+Math.random()*40000:9000);
+    _pr.until=_pr.hideUntil;
+    _pr.moveDone=0;
+  });
+}
+function petRoamScare(){
+  if(!_pr.out) return;
+  const d=petRoamData(); if(!d) return;
+  const sfx=PET_SFX[d.t.id]||['ой!'];
+  petRoamBubble(Math.random()<0.35?'ой!':sfx[Math.floor(Math.random()*sfx.length)]);
+  petRoamHome(true);
+}
+function petRoamNear(e){
+  if(!_pr.out||!e) return;
+  const x=e.clientX,y=e.clientY;
+  if(x==null||y==null) return;
+  const dx=x-_pr.x, dy=y-(_pr.y-30);
+  if(dx*dx+dy*dy<165*165) petRoamScare();
+}
+function petRoamSyncOverlay(){
+  const D=_pr.dom; if(!D) return;
+  let busy=false;
+  try{
+    const lb=document.getElementById('lightbox'); if(lb&&getComputedStyle(lb).display!=='none') busy=true;
+    const cam=document.querySelector('.camera-overlay'); if(cam&&getComputedStyle(cam).display!=='none') busy=true;
+    const xo=document.getElementById('xmasTreeOverlay'); if(xo&&xo.classList.contains('open')) busy=true;
+    const ae=document.getElementById('avatarEditor'); if(ae&&getComputedStyle(ae).display!=='none') busy=true;
+  }catch(e){}
+  D.layer.classList.toggle('busy',busy);
+}
+function petRoamTick(){
+  try{
+    const d=petRoamData();
+    if(!d){ petRoamOff(); return; }
+    const D=petRoamDom();
+    const key=d.t.id+'/'+d.stage+'/'+d.mood+'/'+d.name;
+    if(key!==_pr.key){
+      _pr.key=key; petRoamApply(d);
+      _pr.out=false; _pr.nextWay=false; _pr.moveDone=0;
+      _pr.hideUntil=Date.now()+7000; _pr.until=0;
+      const h=petRoamHomeXY(); petRoamPlaceInstant(h.x,h.y);
+      D.walk.classList.remove('show','walking','run','face-l');
+    }
+    D.layer.classList.add('on');
+    petRoamSyncOverlay();
+    if(D.layer.classList.contains('busy')) return;
+    const now=Date.now();
+    if(now<_pr.hideUntil) return;
+    if(!_pr.out){
+      if(now>=(_pr.until||0)) petRoamOut();
+      return;
+    }
+    if(_pr.moveDone&&now>=_pr.moveDone){
+      _pr.moveDone=0;
+      D.walk.classList.remove('walking');
+      if(_pr.onMoveCb){ const cb=_pr.onMoveCb; _pr.onMoveCb=null; cb(); }
+    }
+    if(_pr.nextWay&&!_pr.moveDone){
+      _pr.nextWay=false;
+      const wp=petRoamWaypoint();
+      const dist=Math.sqrt((wp.x-_pr.x)*(wp.x-_pr.x)+(wp.y-_pr.y)*(wp.y-_pr.y));
+      const dur=Math.max(900,Math.min(2600,dist*4.2));
+      petRoamGoto(wp.x,wp.y,dur);
+      _pr.idleUntil=Date.now()+dur+2200+Math.random()*3800;
+    }
+    if(!_pr.moveDone&&now>=_pr.idleUntil){
+      if(now>=_pr.strollUntil){ petRoamHome(true); }
+      else{
+        if(Math.random()<0.16) petRoamBubble('💤');
+        _pr.nextWay=true;
+      }
+    }
+  }catch(e){}
+}
+function petRoamOff(){
+  _pr.key=''; _pr.out=false; _pr.moveDone=0; _pr.nextWay=false; _pr.onMoveCb=null;
+  const D=_pr.dom; if(!D) return;
+  D.layer.classList.remove('on');
+  D.walk.classList.remove('show','walking','run','face-l');
+  D.hab.classList.remove('sleep');
+}
+function petRoamStart(){
+  if(_pr.started) return; _pr.started=true;
+  petRoamDom();
+  const near=function(e){ try{ if(_pr.dom&&!_pr.dom.layer.classList.contains('busy')) petRoamNear(e); }catch(err){} };
+  document.addEventListener('pointermove',near,{passive:true});
+  document.addEventListener('pointerdown',near,{passive:true});
+  document.addEventListener('visibilitychange',function(){ try{ if(!document.hidden) petRoamScare(); }catch(err){} });
+  document.addEventListener('click',function(){ try{ petRoamSyncOverlay(); }catch(err){} },true);
+  document.addEventListener('keydown',function(){ try{ petRoamSyncOverlay(); }catch(err){} },true);
+  _pr.timer=setInterval(petRoamTick,1000);
+  petRoamTick();
+}
 try{ initGarland(); }catch(e){}
+try{ petRoamStart(); }catch(e){}
 boot();
 </script>
 <!-- Редактор аватарки -->
