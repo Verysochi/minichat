@@ -629,6 +629,13 @@ img,video,canvas{max-width:100%}
 .sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;padding:8px;overflow-y:auto}
 .sticker-cell{background:transparent;border:1px solid transparent;border-radius:10px;padding:4px;cursor:pointer;transition:transform .15s ease,background .15s ease}
 .sticker-cell:hover{background:rgba(255,255,255,.07);transform:scale(1.08)}
+/* Стикер из чата нашли в наборе: короткая подсветка ~1 секунду */
+.sticker-cell.flash{animation:stkFlash 1.1s ease both}
+@keyframes stkFlash{
+  0%{background:var(--accent-soft);box-shadow:0 0 0 2px var(--primary),0 0 16px rgba(123,102,232,.75);transform:scale(1.16)}
+  55%{background:var(--accent-soft);box-shadow:0 0 0 2px var(--primary),0 0 16px rgba(123,102,232,.75);transform:scale(1.12)}
+  100%{background:transparent;box-shadow:none;transform:scale(1)}
+}
 .sticker-cell img{width:100%;aspect-ratio:1;object-fit:contain;display:block;pointer-events:none}
 .sticker-msg img{width:132px;height:132px;object-fit:contain;display:block;cursor:pointer;background:transparent;border:none}
 @media(max-width:600px){.sticker-msg img{width:112px;height:112px}}
@@ -2874,7 +2881,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='23.12.2026 21:13';
+const BUILD='23.12.2026 21:45';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -7587,9 +7594,8 @@ function _packItems(pi){
   for(let i=1;i<=p.n;i++)arr.push({name:p.name+' '+i,src:p.dir+'/'+(i<10?'0':'')+i+'.png'});
   return arr;
 }
-function toggleStickerPanel(){
-  const p=document.getElementById('stickerPanel');if(!p)return;
-  if(p.classList.contains('open')){p.classList.remove('open');return;}
+function initStickerPanel(){
+  const p=document.getElementById('stickerPanel');if(!p)return null;
   if(!p.dataset.ready){
     p.innerHTML='<div class="sticker-tabs" id="stickerTabs"></div><div class="sticker-grid" id="stickerGrid"></div>';
     document.getElementById('stickerTabs').innerHTML=STICKER_PACKS.map((it,i)=>
@@ -7598,7 +7604,49 @@ function toggleStickerPanel(){
     _renderStickerGrid();
     p.dataset.ready='1';
   }
+  return p;
+}
+function toggleStickerPanel(){
+  const p=initStickerPanel();if(!p)return;
+  if(p.classList.contains('open')){p.classList.remove('open');return;}
   p.classList.add('open');
+}
+// Тап по стикеру в чате: НЕ картинка на весь экран, а переход в набор —
+// открываем панель, переключаемся на пак, из которого пришёл стикер,
+// и подсвечиваем его в сетке на секунду.
+function _normStickerSrc(s){
+  s=String(s||'');
+  if(/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s=s.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]+/i,'');
+  return s.replace(/^\.\//,'').replace(/^\/+/,'');
+}
+function jumpToSticker(src){
+  try{
+    const p=initStickerPanel(); if(!p) return;
+    p.classList.add('open');
+    const want=_normStickerSrc(src);
+    let idx=-1;
+    for(let i=0;i<STICKER_PACKS.length&&idx<0;i++){
+      const items=_packItems(i);
+      for(let j=0;j<items.length;j++){ if(_normStickerSrc(items[j].src)===want){ idx=i; break; } }
+    }
+    if(idx>=0&&idx!==_stActive) switchStickerPack(idx);
+    const tabs=document.querySelectorAll('#stickerTabs .sticker-tab');
+    const tab=tabs[idx>=0?idx:_stActive];
+    if(tab&&tab.scrollIntoView){ try{ tab.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} }
+    setTimeout(function(){
+      const g=document.getElementById('stickerGrid'); if(!g) return;
+      const cells=g.querySelectorAll('.sticker-cell');
+      let cell=null;
+      for(let i=0;i<cells.length;i++){
+        const im=cells[i].querySelector('img');
+        if(im&&_normStickerSrc(im.getAttribute('src'))===want){ cell=cells[i]; break; }
+      }
+      if(!cell) return;
+      try{ cell.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){}
+      cell.classList.remove('flash'); void cell.offsetWidth; cell.classList.add('flash');
+      setTimeout(function(){ if(cell) cell.classList.remove('flash'); },1200);
+    },60);
+  }catch(e){}
 }
 function switchStickerPack(i){
   _stActive=i;
@@ -8294,7 +8342,7 @@ function bubbleInner(m,key,senderInside){
   }
   // Стикер — крупная SVG-картинка без рамки-полароида и кнопок «Открыть»
   else if(m.sticker&&m.url){
-    c+='<div class="sticker-msg"><img src="'+escA(m.url)+'" alt="Стикер" loading="lazy" onclick="event.stopPropagation();openLightbox(this.src)"></div>';
+    c+='<div class="sticker-msg"><img src="'+escA(m.url)+'" alt="Стикер" loading="lazy" title="Показать в наборе стикеров" onclick="event.stopPropagation();jumpToSticker(this.src)"></div>';
     if(m.text)c+='<div style="margin-top:6px">'+mentionHtml(m.text)+'</div>';
   }
   // Внешнее медиа/ссылка (без загрузки в хранилище)
