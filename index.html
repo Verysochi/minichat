@@ -2856,7 +2856,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='23.12.2026 17:21';
+const BUILD='23.12.2026 17:26';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -3123,6 +3123,26 @@ async function boot(){
     if('serviceWorker' in navigator&&location.protocol==='https:')
       navigator.serviceWorker.register('./sw.js').then(r=>{swReg=r;r.update&&r.update().catch(()=>{});}).catch(()=>{});
   }catch(e){}
+  // ===== Авто-обновление после деплоя =====
+  // Сверяем локальный BUILD с version.json на сервере. Если деплой прошёл —
+  // перезагружаемся сами, без чистки кэша на телефоне. Проверки: при загрузке,
+  // при возврате во вкладку и раз в 30 минут; перезагрузка не чаще раза в минуту.
+  function checkAppUpdate(){
+    try{
+      fetch('./version.json?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
+        if(!v||!v.build||v.build===BUILD){ sessionStorage.removeItem('mc_upd_rl'); return; }
+        const last=+(sessionStorage.getItem('mc_upd_rl')||0);
+        if(Date.now()-last<60000) return;              // защита от цикла перезагрузок
+        sessionStorage.setItem('mc_upd_rl',String(Date.now()));
+        try{ toast('♻️ Обновление MiniChat…',true); }catch(e){}
+        setTimeout(()=>location.reload(),1200);
+      }).catch(()=>{});
+    }catch(e){}
+  }
+  checkAppUpdate();
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden)checkAppUpdate(); });
+  window.addEventListener('focus',checkAppUpdate);
+  setInterval(checkAppUpdate,30*60*1000);
   // Разрешение на уведомления раньше запрашивалось сразу при первом входе.
   // Современные браузеры всё равно игнорируют такой запрос без жеста
   // пользователя, поэтому теперь кнопка «Включить уведомления» в настройках,

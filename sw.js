@@ -2,7 +2,7 @@
 // Зачем: обычные Notification без воркера теряются, если вкладка выгружена,
 // по клику ничего не открывается, и нельзя поставить цифру на иконку.
 // С воркером уведомление переживает вкладку, клик открывает нужный чат.
-const CACHE = 'minichat-v5';
+const CACHE = 'minichat-23.12.2026-17-26';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -22,7 +22,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.mode === 'navigate') {
     e.respondWith(
-      fetch(e.request).then(r => {
+      fetch(e.request, { cache: 'no-cache' }).then(r => {
         const copy = r.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
         return r;
