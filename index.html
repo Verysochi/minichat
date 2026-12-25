@@ -1739,7 +1739,6 @@ img,video,canvas{max-width:100%}
 @keyframes hbZzz{0%,100%{transform:translateY(2px);opacity:.35}50%{transform:translateY(-5px);opacity:1}}
 #petHabitat .hb-pet{position:relative;width:56px;height:56px;opacity:0;transform:translateY(8px) scale(.55);transition:opacity .4s ease,transform .45s cubic-bezier(.3,1.3,.5,1)}
 #petHabitat.home .hb-pet{opacity:1;transform:none}
-#petHabitat .hb-label{position:absolute;left:0;right:0;bottom:0;font-size:9px;font-weight:700;letter-spacing:.4px;text-align:center;color:rgba(255,255,255,.85);background:rgba(0,0,0,.32);padding:2px 0}
 #petRoam .pet3d{pointer-events:none}
 .pet-walker{position:absolute;left:0;top:0;width:78px;height:78px;opacity:0;transform:translate(-300px,-300px);
   transition:transform var(--pw-dur,1.7s) cubic-bezier(.45,.05,.55,.95),opacity .35s ease;will-change:transform,opacity}
@@ -2919,7 +2918,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='23.12.2026 22:33';
+const BUILD='25.12.2026 22:33';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -14896,12 +14895,12 @@ function petRoamDom(){
   if(_pr.dom) return _pr.dom;
   const layer=document.createElement('div');
   layer.id='petRoam'; layer.setAttribute('aria-hidden','true');
-  layer.innerHTML='<div id="petHabitat"><div class="hb-emoji"></div><div class="hb-zzz">💤</div><div class="hb-pet"></div><div class="hb-label"></div></div>'+
+  layer.innerHTML='<div id="petHabitat"><div class="hb-emoji"></div><div class="hb-zzz">💤</div><div class="hb-pet"></div></div>'+
     '<div class="pet-walker" id="petWalker"><div class="pet-bubble" id="petBubble"></div><div class="pet-flip"><div class="pet-motion"></div></div></div>';
   document.body.appendChild(layer);
   _pr.dom={layer:layer,hab:layer.querySelector('#petHabitat'),walk:layer.querySelector('#petWalker'),
     motion:layer.querySelector('.pet-motion'),bubble:layer.querySelector('#petBubble'),
-    hbEmoji:layer.querySelector('.hb-emoji'),hbPet:layer.querySelector('.hb-pet'),hbLabel:layer.querySelector('.hb-label')};
+    hbEmoji:layer.querySelector('.hb-emoji'),hbPet:layer.querySelector('.hb-pet')};
   return _pr.dom;
 }
 function petRoamApply(d){
@@ -14909,7 +14908,6 @@ function petRoamApply(d){
   const h=PET_HABITATS[d.t.id]||{cls:'hb-kennel',name:'домик',emoji:'🏠'};
   D.hab.className=h.cls;
   D.hbEmoji.textContent=h.emoji;
-  D.hbLabel.textContent=h.name;
   const petOpts={totemId:d.t.id,stage:d.stage,mood:d.mood,color:d.t.color||'#ffb347',element:d.t.el||'',name:d.name};
   D.hbPet.innerHTML=pet3dHtml(petOpts);
   D.motion.innerHTML=pet3dHtml(petOpts);
