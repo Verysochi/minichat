@@ -2918,7 +2918,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='25.12.2026 22:33';
+const BUILD='25.12.2026 22:49';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -14876,7 +14876,8 @@ const PET_SFX={cat:['мяу!','мрр!'],dog:['гав!','гав!'],frog:['ква
   sapsan:['чик!','квыквы!'],fox:['ой!','тьфу!'],monkey:['у-у!','йа!'],tiger:['ррр!','ой!'],
   elephant:['ту-у!','ой!'],parrot:['пирр!','кво!'],fish:['буль!','ой!']};
 const _pr={started:false,dom:null,key:'',out:false,timer:null,bubbleT:null,
-  x:-300,y:-300,until:0,moveDone:0,idleUntil:0,strollUntil:0,hideUntil:0,nextWay:false,onMoveCb:null};
+  x:-300,y:-300,until:0,moveDone:0,idleUntil:0,strollUntil:0,hideUntil:0,nextWay:false,onMoveCb:null,
+  actAt:0,actPx:-9,actPy:-9};
 function petRoamData(){
   if(!currentUser||!currentUser.uid) return null;
   const uid=currentUser.uid;
@@ -14974,7 +14975,8 @@ function petRoamOut(){
   petRoamPlaceInstant(h.x,h.y);
   D.walk.classList.add('show');
   _pr.idleUntil=Date.now()+900;
-  _pr.strollUntil=Date.now()+35000+Math.random()*35000;
+  // Прогулка короче, а отдых дома длиннее — питомец не носится без остановки.
+  _pr.strollUntil=Date.now()+22000+Math.random()*28000;
   _pr.nextWay=true;
   _pr.moveDone=0;
 }
@@ -14991,7 +14993,7 @@ function petRoamHome(sleep){
     D.hab.classList.add('home');
     if(sleep) D.hab.classList.add('sleep');
     const now=Date.now();
-    _pr.hideUntil=now+(sleep?25000+Math.random()*40000:9000);
+    _pr.hideUntil=now+(sleep?40000+Math.random()*50000:14000);
     _pr.until=_pr.hideUntil;
     _pr.moveDone=0;
   });
@@ -15034,10 +15036,25 @@ function petRoamTick(){
       const h=petRoamHomeXY(); petRoamPlaceInstant(h.x,h.y);
       D.walk.classList.remove('show','walking','run','face-l');
     }
-    D.layer.classList.add('on');
     petRoamSyncOverlay();
-    if(D.layer.classList.contains('busy')) return;
     const now=Date.now();
+    // Питомец гуляет только на своей странице профиля и только пока человек
+    // не активно пользуется окном (курсор, клаки, скролл). В остальных
+    // экранах и во время работы — сидит в домике.
+    let onProfile=false;
+    try{ const ps=document.getElementById('profileScreen'); onProfile=!!(ps&&ps.classList.contains('active')); }catch(e){}
+    const userActive=(now-(_pr.actAt||0))<8000;
+    if(!onProfile||userActive){
+      if(_pr.out){ petRoamHome(false); }
+      else if(_pr.moveDone&&now>=_pr.moveDone){
+        _pr.moveDone=0; D.walk.classList.remove('walking');
+        if(_pr.onMoveCb){ const cb=_pr.onMoveCb; _pr.onMoveCb=null; cb(); }
+      }
+      if(!onProfile) D.layer.classList.remove('on'); // на чужом экране скрыт
+      return; // на своей странице домик остаётся, питомец сидит в нём
+    }
+    D.layer.classList.add('on');
+    if(D.layer.classList.contains('busy')) return;
     if(now<_pr.hideUntil) return;
     if(!_pr.out){
       if(now>=(_pr.until||0)) petRoamOut();
@@ -15076,6 +15093,22 @@ function petRoamStart(){
   if(_pr.started) return; _pr.started=true;
   petRoamDom();
   const near=function(e){ try{ if(_pr.dom&&!_pr.dom.layer.classList.contains('busy')) petRoamNear(e); }catch(err){} };
+  // Отметка «человек сейчас активен»: движение мыши (существенное), клики,
+  // клавиши, скролл, ввод. Пока есть свежая активность — питомец не выходит.
+  const act=function(e){
+    try{
+      if(e&&e.type==='pointermove'){
+        if(_pr.actPx<-8){ _pr.actPx=e.clientX; _pr.actPy=e.clientY; return; }
+        const dx=e.clientX-_pr.actPx, dy=e.clientY-_pr.actPy;
+        _pr.actPx=e.clientX; _pr.actPy=e.clientY;
+        if(dx*dx+dy*dy<25) return; // микро-дребезг мыши активностью не считаем
+      }
+      _pr.actAt=Date.now();
+    }catch(err){}
+  };
+  ['pointermove','pointerdown','wheel','keydown','input','touchstart','touchmove','scroll'].forEach(function(t){
+    document.addEventListener(t,act,{passive:true,capture:true});
+  });
   document.addEventListener('pointermove',near,{passive:true});
   document.addEventListener('pointerdown',near,{passive:true});
   document.addEventListener('visibilitychange',function(){ try{ if(!document.hidden) petRoamScare(); }catch(err){} });
