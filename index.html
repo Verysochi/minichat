@@ -1909,7 +1909,7 @@ body.xmas-period .xmas-overlay .xmas-tab-float{display:none}
 body.xmas-period .xmas-overlay.open .xmas-tab-float{display:flex}
 body.xmas-tree-open .screen .xmas-tab{display:none}
 body.xmas-tree-open .xmas-tab-float{box-shadow:-5px 0 14px rgba(0,0,0,.32),inset 0 0 0 2px #ffe08a,0 0 16px rgba(255,224,138,.65)}
-/* ——— 3D-анимации панели: ?treeanim=1..6 (вариант по умолчанию — 6) ———
+/* ——— 3D-анимации панели: ?treeanim=1..7 (вариант по умолчанию — 7) ———
    Пометка: во всех вариантах УЕЗД зеркален ВЫЕЗДУ — панель уходит назад ровно
    тем же путём и с той же кривой, что и пришла (ключевые кадры вывернуты). */
 .xmas-overlay{perspective:1500px;perspective-origin:100% 50%}
@@ -2034,6 +2034,33 @@ body.ta-6 .xmas-overlay.open .xmas-leds{animation:ledsOut .42s ease .78s both}
 }
 /* Дерево не выпрыгивает: после матрицы всё статично */
 body.ta-6 .xmas-overlay.open .xtree{animation:none}
+/* ——— 7 — «Игрушки-качалка» (вариант по умолчанию, выбранный пользователем) ——
+   Панель выезжает справа и задвигается ровно тем же путём: та же длительность
+   (0.72с) и та же кривая — уезд зеркален выезду. Шарики-поздравления падают
+   на ёлку по очереди и продолжают качаться; при закрытии улетают вверх
+   в обратном порядке. */
+body.ta-7 .xmas-overlay.open .xmas-panel{animation:cIn .72s cubic-bezier(.2,.9,.25,1) both}
+body.ta-7 .xmas-overlay:not(.open) .xmas-panel{animation:cOut .72s cubic-bezier(.2,.9,.25,1) both}
+@keyframes cIn{0%{transform:translateX(100%)}100%{transform:translateX(0)}}
+@keyframes cOut{0%{transform:translateX(0)}100%{transform:translateX(100%)}}
+body.ta-7 .xmas-overlay.open .xt-ball{animation:tbDrop .7s cubic-bezier(.22,1.35,.35,1) both}
+body.ta-7 .xmas-overlay:not(.open) .xt-ball{animation:tbUp .6s cubic-bezier(.5,0,.8,.35) both}
+body.ta-7 .xmas-overlay.open .xt-field>div:nth-of-type(1){animation-delay:.06s}
+body.ta-7 .xmas-overlay.open .xt-field>div:nth-of-type(2){animation-delay:.15s}
+body.ta-7 .xmas-overlay.open .xt-field>div:nth-of-type(3){animation-delay:.24s}
+body.ta-7 .xmas-overlay.open .xt-field>div:nth-of-type(4){animation-delay:.33s}
+body.ta-7 .xmas-overlay.open .xt-field>div:nth-of-type(5){animation-delay:.42s}
+body.ta-7 .xmas-overlay.open .xt-field>div:nth-of-type(6){animation-delay:.51s}
+body.ta-7 .xmas-overlay.open .xt-field>div:nth-of-type(7){animation-delay:.60s}
+body.ta-7 .xmas-overlay:not(.open) .xt-field>div:nth-of-type(1){animation-delay:.36s}
+body.ta-7 .xmas-overlay:not(.open) .xt-field>div:nth-of-type(2){animation-delay:.30s}
+body.ta-7 .xmas-overlay:not(.open) .xt-field>div:nth-of-type(3){animation-delay:.24s}
+body.ta-7 .xmas-overlay:not(.open) .xt-field>div:nth-of-type(4){animation-delay:.18s}
+body.ta-7 .xmas-overlay:not(.open) .xt-field>div:nth-of-type(5){animation-delay:.12s}
+body.ta-7 .xmas-overlay:not(.open) .xt-field>div:nth-of-type(6){animation-delay:.06s}
+body.ta-7 .xmas-overlay:not(.open) .xt-field>div:nth-of-type(7){animation-delay:0s}
+@keyframes tbDrop{0%{transform:translateY(-90px) rotate(-16deg);opacity:0}70%{opacity:1}100%{transform:translateY(0) rotate(0);opacity:1}}
+@keyframes tbUp{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(-90px) rotate(16deg);opacity:0}}
 /* Гирлянда под шапкой панели */
 .xmas-lights{display:flex;justify-content:center;gap:9px;padding:7px 0 6px;background:rgba(0,0,0,.2);border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
 .xmas-lights i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);animation:xmasBlink 1.3s ease-in-out infinite;animation-delay:var(--dl)}
@@ -2055,12 +2082,25 @@ body.ta-6 .xmas-overlay.open .xtree{animation:none}
 .xmas-note{font-size:12px;color:#cfe6ff;text-align:center}
 /* ёлка с шариками-очередью */
 .xtree{position:relative;width:100%;max-width:340px;margin:0 auto;height:200px}
-.xt-star{font-size:30px;line-height:1;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 0 8px rgba(255,215,0,.85));animation:xgTw 2.8s ease-in-out infinite}
+.xt-star{font-size:30px;line-height:1;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 0 8px rgba(255,215,0,.85));animation:xtStarTw 2.8s ease-in-out infinite}
+@keyframes xtStarTw{0%,100%{opacity:1;transform:translateX(-50%) scale(1);filter:drop-shadow(0 0 8px rgba(255,215,0,.85))}
+  50%{opacity:.82;transform:translateX(-50%) scale(1.12);filter:drop-shadow(0 0 20px rgba(255,224,90,1))}}
 .xt-field{position:absolute;inset:0;z-index:1;pointer-events:none}
 .xt-art{position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible}
 /* лампочки гирлянды на дереве мерцают по очереди */
-.xt-lt{animation:xtBlt 1.7s ease-in-out infinite}
-@keyframes xtBlt{0%,100%{opacity:.5}50%{opacity:1}}
+/* лампочки гирлянды: бегущая волна свечения по каждой дуге */
+.xt-lt{animation:xtBlt 1.9s ease-in-out infinite}
+@keyframes xtBlt{
+  0%,100%{opacity:.4}
+  15%{opacity:1;filter:drop-shadow(0 0 6px rgba(255,255,255,.95))}
+  45%{opacity:.7;filter:drop-shadow(0 0 3px rgba(255,255,255,.5))}
+  70%{opacity:.5;filter:none}}
+/* мягкое дыхание свечения вокруг кроны */
+.xt-halo{animation:xtHaloP 4.6s ease-in-out infinite}
+@keyframes xtHaloP{0%,100%{opacity:.4}50%{opacity:1}}
+/* искры, пробегающие по кроне */
+.xt-sp{opacity:0;transform-box:fill-box;transform-origin:center;animation:xtSpk 2.8s ease-in-out infinite}
+@keyframes xtSpk{0%,100%{opacity:0;transform:scale(.35) rotate(0deg)}45%{opacity:1;transform:scale(1.1) rotate(20deg)}70%{opacity:.65;transform:scale(.95) rotate(30deg)}}
 .xt-ball{position:absolute;width:74px;display:flex;flex-direction:column;align-items:center;z-index:2}
 /* ниточка, на которой шарик висит на ветке */
 .xt-ball::before{content:"";position:absolute;top:-15px;left:50%;width:1.5px;height:15px;border-radius:1px;
@@ -2928,7 +2968,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='25.12.2026 23:49';
+const BUILD='25.12.2026 23:57';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -14664,15 +14704,15 @@ function buildGarland(){
   g.innerHTML=xmasGarlandSvg(Math.max(320,window.innerWidth||1200))+(_ngt?'<div class="ng-count">'+_ngt+'</div>':'');
 }
 function applyTreeAnim(){
-  // По умолчанию — «Аниме-рывок» (вариант 6). ?treeanim=1..6 показывает
-  // другой вариант только на этой вкладке, ничего не запоминая: так можно
-  // спокойно листать варианты и не бояться, что дефолт собьётся.
-  let n=6;
+  // По умолчанию — «Игрушки-качалка» (вариант 7, выбран пользователем).
+  // ?treeanim=1..7 показывает другой вариант только на этой вкладке, ничего
+  // не запоминая: так можно спокойно листать варианты и не бояться, что дефолт собьётся.
+  let n=7;
   try{
     const q=new URLSearchParams(location.search).get('treeanim');
-    if(q){ const v=parseInt(q,10); if(v>=1&&v<=6) n=v; }
+    if(q){ const v=parseInt(q,10); if(v>=1&&v<=7) n=v; }
   }catch(e){}
-  for(let i=1;i<=6;i++) document.body.classList.toggle('ta-'+i,i===n);
+  for(let i=1;i<=7;i++) document.body.classList.toggle('ta-'+i,i===n);
 }
 function initGarland(){
   let g=document.getElementById('xmasGarland');
@@ -14841,7 +14881,9 @@ function renderXmasTree(){
   };
   let svg='<svg class="xt-art" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">';
   svg+='<defs><linearGradient id="xtG" x1="0" y1="44" x2="0" y2="646" gradientUnits="userSpaceOnUse">'+
-    '<stop offset="0" stop-color="#4fd183"/><stop offset=".45" stop-color="#1f9a55"/><stop offset="1" stop-color="#0a5228"/></linearGradient></defs>';
+    '<stop offset="0" stop-color="#4fd183"/><stop offset=".45" stop-color="#1f9a55"/><stop offset="1" stop-color="#0a5228"/></linearGradient>'+
+    '<radialGradient id="xtHalo"><stop offset="0" stop-color="rgba(96,255,166,.4)"/><stop offset="1" stop-color="rgba(96,255,166,0)"/></radialGradient></defs>';
+  svg+='<ellipse class="xt-halo" cx="'+cx+'" cy="350" rx="'+Math.round(maxHalf*1.3)+'" ry="315" fill="url(#xtHalo)"/>';
   svg+='<ellipse cx="'+cx+'" cy="670" rx="'+Math.round(maxHalf*.92)+'" ry="9" fill="rgba(0,0,0,.3)"/>';
   svg+='<path d="M'+(cx-15)+',612 h30 v44 q0,9 -9,9 h-12 q-9,0 -9,-9 Z" fill="#6b4a2b" stroke="rgba(28,15,5,.55)" stroke-width="2"/>';
   for(let k=tiers.length-1;k>=0;k--){
@@ -14864,6 +14906,11 @@ function renderXmasTree(){
       svg+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="7" fill="'+c+'" opacity=".16"/>'+
         '<circle class="xt-lt" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="'+c+'" style="animation-delay:'+((b*.17+gi*.29).toFixed(2))+'s"/>';
     }
+  });
+  /* искры на кроне: тонкие белые звёздочки мигают с разной задержкой */
+  const SPK=[[15,130],[-25,175],[38,250],[-55,300],[50,360],[-70,410],[55,470],[-85,520],[60,580],[-40,615]];
+  SPK.forEach(function(p,si){
+    svg+='<g transform="translate('+(cx+p[0])+','+p[1]+')"><path class="xt-sp" d="M0,-7 Q1.4,-1.4 7,0 Q1.4,1.4 0,7 Q-1.4,1.4 -7,0 Q-1.4,-1.4 0,-7 Z" fill="#ffffff" style="animation-delay:'+((si%5)*0.53+0.2).toFixed(2)+'s"/></g>';
   });
   svg+='</svg>';
   let balls='';
