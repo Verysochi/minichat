@@ -1972,7 +1972,7 @@ body.ta-5 .xmas-form textarea::placeholder{color:#7f8a63}
 body.ta-5 .xmas-form textarea:focus{border-color:#6d7c3a}
 body.ta-5 .xt-ball.empty .xt-sphere{border-color:rgba(96,106,52,.58)}
 body.ta-5 .xt-text{color:#414a24;text-shadow:0 1px 1px rgba(247,250,231,.8)}
-body.ta-5 .xt-snake path:nth-child(odd){stroke:#f2f5e4}
+body.ta-5 .xt-art .xt-t{stroke:rgba(74,84,40,.6)}
 body.ta-5 .xmas-snow i{filter:drop-shadow(0 1px 1px rgba(74,84,40,.7))}
 /* Тень панели живёт на самом .xmas-panel (он НЕ режется clip-path),
    поэтому её можно «выкатывать» синхронно с бумагой. */
@@ -2057,8 +2057,15 @@ body.ta-6 .xmas-overlay.open .xtree{animation:none}
 .xtree{position:relative;width:100%;max-width:340px;margin:0 auto;height:200px}
 .xt-star{font-size:30px;line-height:1;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 0 8px rgba(255,215,0,.85));animation:xgTw 2.8s ease-in-out infinite}
 .xt-field{position:absolute;inset:0;z-index:1;pointer-events:none}
-.xt-snake{position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible}
+.xt-art{position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible}
+/* лампочки гирлянды на дереве мерцают по очереди */
+.xt-lt{animation:xtBlt 1.7s ease-in-out infinite}
+@keyframes xtBlt{0%,100%{opacity:.5}50%{opacity:1}}
 .xt-ball{position:absolute;width:74px;display:flex;flex-direction:column;align-items:center;z-index:2}
+/* ниточка, на которой шарик висит на ветке */
+.xt-ball::before{content:"";position:absolute;top:-15px;left:50%;width:1.5px;height:15px;border-radius:1px;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.7))}
+.xt-ball.empty::before{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.34))}
 .xt-ball.empty .xt-sphere{box-sizing:border-box;background:transparent;border:2.5px dashed rgba(255,255,255,.5);box-shadow:none;animation:none}
 .xt-ball.empty .xt-sphere::after{display:none}
 .xt-sphere{position:relative;width:52px;height:52px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 4%,rgba(255,255,255,.35) 9%,rgba(255,255,255,0) 26%),radial-gradient(circle at 50% 62%,var(--c1,#ff6b6b),var(--c2,#c92a2a));box-shadow:0 6px 12px rgba(0,0,0,.45),inset -6px -8px 14px rgba(0,0,0,.35),inset 5px 6px 10px rgba(255,255,255,.25),0 0 0 2px rgba(255,255,255,.35);animation:xtSwing 4.5s ease-in-out infinite;transform-origin:50% -10px;animation-delay:var(--d,0s)}
@@ -2921,7 +2928,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='25.12.2026 22:53';
+const BUILD='25.12.2026 23:49';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -14813,34 +14820,63 @@ function renderXmasTree(){
   const W=Math.max(220,probe.offsetWidth||340);
   probe.remove();
   const slots=Math.max(7,list.length);
-  const yOf=function(i){ return i===0?72:(i===1?86:(170+(i-2)*90)); };
-  const FR=[0.34,0.40,0.50,0.62,0.74,0.86,1.0];
-  const maxAmp=Math.max(56,Math.round(W/2)-44);
-  const aOf=function(i){ return Math.min(maxAmp,Math.max(44,Math.round(FR[Math.min(i,6)]*maxAmp))); };
+  const YS=[145,220,295,370,445,510,570];
+  const yOf=function(i){ return i<7?YS[i]:(YS[6]+(i-6)*74); };
+  const AFR=[0.06,0.09,0.30,0.32,0.26,0.55,0.42];
+  const maxHalf=Math.max(40,Math.round(W/2)-8);
+  const aOf=function(i){ return Math.round(maxHalf*AFR[Math.min(i,6)]); };
   const sideOf=function(i){ return (i%2===0)?1:-1; };
   const H=yOf(slots-1)+112;
-  const S={x:Math.round(W/2),y:36};
-  const P=[];
-  for(let i=0;i<slots;i++) P.push({x:S.x+sideOf(i)*aOf(i),y:yOf(i)});
-  const seg=function(p0,p1,sag){
-    const cx=(p0.x+p1.x)/2,cy=(p0.y+p1.y)/2+sag;
-    return ' Q'+cx.toFixed(1)+','+cy.toFixed(1)+' '+p1.x.toFixed(1)+','+p1.y.toFixed(1);
+  const cx=Math.round(W/2);
+  /* Настоящее дерево: ярусы-«юбки» с провисанием (нижний ярус шире),
+     снег ложится поверх каждой юбки, гирлянда провисает тремя дугами
+     с мерцающими лампочками. Шарики-поздравления висят на нитках внутри кроны. */
+  const tiers=[{a:44,y:195,w:.36},{a:150,y:315,w:.60},{a:255,y:435,w:.82},{a:360,y:545,w:.95},{a:465,y:630,w:1}];
+  const halfAt=function(y){
+    if(y<=195) return maxHalf*.36*(y-44)/151;
+    if(y<=315) return maxHalf*.60*(y-150)/165;
+    if(y<=435) return maxHalf*.82*(y-255)/180;
+    if(y<=545) return maxHalf*.95*(y-360)/185;
+    return maxHalf*Math.min(1,(y-465)/165);
   };
-  const dTop1='M'+S.x+','+S.y+seg(S,P[0],8);
-  const dTop2='M'+S.x+','+S.y+seg(S,P[1],16);
-  let dSnake='M'+P[1].x+','+P[1].y;
-  for(let i=1;i<slots-1;i++) dSnake+=seg(P[i],P[i+1],24+i*2);
-  const last=P[slots-1];
-  const dBase='M'+last.x+','+(last.y+84)+' Q'+((last.x+6)/2).toFixed(1)+','+(last.y+94).toFixed(1)+' 6,'+(last.y+92);
-  let svg='<svg class="xt-snake" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">';
-  [dTop1,dTop2,dSnake,dBase].forEach(function(d){
-    svg+='<path d="'+d+'" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'+
-         '<path d="'+d+'" fill="none" stroke="#101210" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  let svg='<svg class="xt-art" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">';
+  svg+='<defs><linearGradient id="xtG" x1="0" y1="44" x2="0" y2="646" gradientUnits="userSpaceOnUse">'+
+    '<stop offset="0" stop-color="#4fd183"/><stop offset=".45" stop-color="#1f9a55"/><stop offset="1" stop-color="#0a5228"/></linearGradient></defs>';
+  svg+='<ellipse cx="'+cx+'" cy="670" rx="'+Math.round(maxHalf*.92)+'" ry="9" fill="rgba(0,0,0,.3)"/>';
+  svg+='<path d="M'+(cx-15)+',612 h30 v44 q0,9 -9,9 h-12 q-9,0 -9,-9 Z" fill="#6b4a2b" stroke="rgba(28,15,5,.55)" stroke-width="2"/>';
+  for(let k=tiers.length-1;k>=0;k--){
+    const t=tiers[k],w=Math.round(t.w*maxHalf);
+    svg+='<path class="xt-t" d="M'+cx+','+t.a+' L'+(cx+w)+','+t.y+' Q'+cx+','+(t.y+16)+' '+(cx-w)+','+t.y+' Z" fill="url(#xtG)" stroke="rgba(3,44,21,.5)" stroke-width="2.5" stroke-linejoin="round"/>';
+  }
+  for(let k=0;k<tiers.length;k++){
+    const t=tiers[k],w=Math.round(t.w*maxHalf*.86);
+    svg+='<path d="M'+(cx-w)+','+(t.y-3)+' Q'+cx+','+(t.y+13)+' '+(cx+w)+','+(t.y-3)+'" fill="none" stroke="rgba(240,250,255,.92)" stroke-width="6" stroke-linecap="round"/>';
+  }
+  const bulbc=['#ffd97a','#ff8f8f','#8fd0ff','#a8ff9e'];
+  [285,420,560].forEach(function(gy,gi){
+    const span=Math.max(22,Math.round(halfAt(gy)*.82)),sag=22;
+    svg+='<path d="M'+(cx-span)+','+gy+' Q'+cx+','+(gy+sag)+' '+(cx+span)+','+gy+'" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="1.6"/>';
+    for(let b=0;b<7;b++){
+      const t=b/6;
+      const x=(1-t)*(1-t)*(cx-span)+2*t*(1-t)*cx+t*t*(cx+span);
+      const y=(1-t)*(1-t)*gy+2*t*(1-t)*(gy+sag)+t*t*gy;
+      const c=bulbc[(b+gi)%4];
+      svg+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="7" fill="'+c+'" opacity=".16"/>'+
+        '<circle class="xt-lt" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="'+c+'" style="animation-delay:'+((b*.17+gi*.29).toFixed(2))+'s"/>';
+    }
   });
   svg+='</svg>';
   let balls='';
-  list.forEach(function(g,i){ balls+=xmasBallHtml(g,i+1,aOf(i),yOf(i),sideOf(i)); });
-  for(let i=list.length;i<slots;i++){
+  /* Поздравление вешаем в средний ярус — там текст читается на зелени,
+     а не на снежной полке верхнего яруса. Остальные слоты — пустые заготовки. */
+  const GS=Math.min(3,slots-1);
+  const used={};
+  list.forEach(function(g,i){
+    const s=Math.min(GS+i,slots-1); used[s]=1;
+    balls+=xmasBallHtml(g,i+1,aOf(s),yOf(s),sideOf(s));
+  });
+  for(let i=0;i<slots;i++){
+    if(used[i]) continue;
     const a=aOf(i),sd=sideOf(i);
     const pos=sd>0?('left:calc(50% + '+(a-37)+'px)'):('left:calc(50% - '+(a+37)+'px)');
     balls+='<div class="xt-ball empty" style="'+pos+';top:'+(yOf(i)-26)+'px"><div class="xt-sphere"></div></div>';
