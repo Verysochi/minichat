@@ -3056,7 +3056,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='26.12.2026 10:53';
+const BUILD='26.12.2026 11:44';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -15277,6 +15277,15 @@ function renderXmasTree(){
       '<feComposite in="s" in2="SourceGraphic" operator="in"/></filter>'+
     '<filter id="xtBlur"><feGaussianBlur stdDeviation="3"/></filter>'+
     '<filter id="xtBlur2"><feGaussianBlur stdDeviation="1.5"/></filter>'+
+    /* тело конуса: свет с лева-спереди, правый бок уходит в тень */
+    '<linearGradient id="xtCone" x1="0" y1="0" x2="1" y2="0">'+
+      '<stop offset="0" stop-color="#0a2e1c"/><stop offset=".1" stop-color="#1d6041"/>'+
+      '<stop offset=".3" stop-color="#48a974"/><stop offset=".5" stop-color="#277a4f"/>'+
+      '<stop offset=".74" stop-color="#154a30"/><stop offset="1" stop-color="#072114"/></linearGradient>'+
+    /* вертикальная окклюзия: под кромкой верхнего яруса темно, ниже — светлее */
+    '<linearGradient id="xtConeV" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="rgba(0,0,0,.6)"/><stop offset=".26" stop-color="rgba(0,0,0,0)"/>'+
+      '<stop offset=".72" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.3)"/></linearGradient>'+
     '</defs>';
   svg+='<ellipse class="xt-halo" cx="'+cx+'" cy="350" rx="'+Math.round(maxHalf*1.3)+'" ry="315" fill="url(#xtHalo)"/>';
   /* тень на полу: широкая мягкая + плотная под пьедесталом */
@@ -15291,57 +15300,60 @@ function renderXmasTree(){
     svg+='<circle cx="'+(cx+bx)+'" cy="659.5" r="3.1" fill="url(#xtRivet)" stroke="rgba(45,26,8,.85)" stroke-width=".7"/>';
     svg+='<circle cx="'+(cx+bx-.9)+'" cy="658.6" r="1" fill="rgba(255,255,255,.85)"/>';
   });
-  /* ——— Ярусы: хвойная «юбка» с фактурой игл, бликом слева и тенью под
-     кромкой — объём задаёт свет слева, а не обводка ——— */
-  let sil='';   /* силуэт всех ярусов — фактура игл накладывается одним фильтром */
-  const rims=[];
+  /* ——— Ярусы — КОНУСЫ в перспективе. Основание конуса видно эллипсом,
+     поэтому нижняя кромка каждого яруса — дуга (ёлка объёмная, а не
+     плоский треугольник). Свет с лева-спереди: левое ребро в блике,
+     правое уходит в тень, под каждым ярусом — падающая тень на ветки
+     ниже, а текстура игл ложится по всему силуэту разом. ——— */
+  let sil='';
   for(let k=tiers.length-1;k>=0;k--){
     const t=tiers[k],w=Math.round(t.w*maxHalf);
-    const d='M'+cx+','+t.a+' L'+(cx+w)+','+t.y+' Q'+cx+','+(t.y+16)+' '+(cx-w)+','+t.y+' Z';
+    const ry=Math.max(6,Math.round(w*0.26));            /* глубина основания = перспектива */
+    const arc='M'+(cx-w)+','+t.y+' A'+w+','+ry+' 0 0,0 '+(cx+w)+','+t.y;
+    const d='M'+cx+','+t.a+' L'+(cx-w)+','+t.y+' A'+w+','+ry+' 0 0,0 '+(cx+w)+','+t.y+' Z';
     sil+=d+' ';
-    svg+='<path class="xt-t" d="'+d+'" fill="url(#xtG)" stroke="#07291a" stroke-width="2.4" stroke-linejoin="round"/>';
-    svg+='<path d="'+d+'" fill="url(#xtGloss)" opacity=".8"/>';          /* общий блик сверху */
-    /* тень, которую отбрасывает кромка яруса на ветки ниже */
-    svg+='<path d="M'+(cx-w+3)+','+(t.y+7)+' Q'+cx+','+(t.y+30)+' '+(cx+w-3)+','+(t.y+7)+'" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="11" stroke-linecap="round" filter="url(#xtBlur2)"/>';
-    rims.push(d);
+    svg+='<path class="xt-t" d="'+d+'" fill="url(#xtCone)" stroke="#062114" stroke-width="2.2" stroke-linejoin="round"/>';
+    svg+='<path d="'+d+'" fill="url(#xtConeV)"/>';                          /* окклюзия под верхним ярусом */
+    /* рёбра конуса: левое светится, правое в тени — это и читается как объём */
+    svg+='<path d="M'+cx+','+t.a+' L'+(cx-w)+','+t.y+'" fill="none" stroke="rgba(158,238,190,.45)" stroke-width="1.6" stroke-linecap="round"/>';
+    svg+='<path d="M'+cx+','+t.a+' L'+(cx+w)+','+t.y+'" fill="none" stroke="rgba(0,0,0,.42)" stroke-width="2.6" stroke-linecap="round"/>';
+    /* падающая тень кромки на ветки ниже */
+    svg+='<path d="'+arc+'" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="13" stroke-linecap="round" filter="url(#xtBlur2)" transform="translate(0,7)"/>';
   }
   /* фактура хвои: тёмные иглы идут полосами по всему силуэту разом */
-  svg+='<path d="'+sil+'" fill="#0b3320" opacity=".62" filter="url(#xtNeedle)"/>';
-  /* свет слева / глубина справа — объём всего дерева */
+  svg+='<path d="'+sil+'" fill="#0b3320" opacity=".55" filter="url(#xtNeedle)"/>';
+  /* свет с лева / глубина справа — общий объём дерева */
   svg+='<defs><linearGradient id="xtSide" x1="0" y1="0" x2="1" y2="0">'+
-    '<stop offset="0" stop-color="rgba(255,255,255,.14)"/><stop offset=".34" stop-color="rgba(255,255,255,0)"/>'+
-    '<stop offset=".72" stop-color="rgba(0,0,0,.18)"/><stop offset="1" stop-color="rgba(0,0,0,.42)"/></linearGradient></defs>';
+    '<stop offset="0" stop-color="rgba(255,255,255,.16)"/><stop offset=".34" stop-color="rgba(255,255,255,0)"/>'+
+    '<stop offset=".72" stop-color="rgba(0,0,0,.16)"/><stop offset="1" stop-color="rgba(0,0,0,.4)"/></linearGradient></defs>';
   svg+='<path d="'+sil+'" fill="url(#xtSide)"/>';
-  /* латунная кромка каждого яруса — с бевелом: светлая грань сверху, тёмная снизу */
-  rims.forEach(function(d){
-    svg+='<path d="'+d+'" fill="none" stroke="url(#xtBevel)" stroke-width="2.1" stroke-linejoin="round"/>';
-  });
-  /* нижняя кромка каждого яруса — медная труба: цилиндрическое затенение,
-     шлифованный блик вдоль оси, потёртости и сферические заклёпки */
+  /* нижняя кромка каждого яруса — медная труба, огибающая конус: цилиндрическое
+     затенение, шлифованный блик, потёртости и сферические заклёпки по дуге */
   for(let k=0;k<tiers.length;k++){
-    const t=tiers[k],w=Math.round(t.w*maxHalf*.9);
+    const t=tiers[k],w=Math.round(t.w*maxHalf*.94);
+    const ry=Math.max(6,Math.round(w*0.26));
     const x0=(cx-w),x1=(cx+w);
-    const dP='M'+x0+','+(t.y-2)+' Q'+cx+','+(t.y+15)+' '+x1+','+(t.y-2);
-    svg+='<path d="'+dP+'" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="10" stroke-linecap="round" filter="url(#xtBlur2)" transform="translate(0,4)"/>';
+    const dP='M'+x0+','+t.y+' A'+w+','+ry+' 0 0,0 '+x1+','+t.y;
+    svg+='<path d="'+dP+'" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="10" stroke-linecap="round" filter="url(#xtBlur2)" transform="translate(0,5)"/>';
     svg+='<path d="'+dP+'" fill="none" stroke="#2a1806" stroke-width="8.2" stroke-linecap="round"/>';
     svg+='<path d="'+dP+'" fill="none" stroke="url(#xtCyl)" stroke-width="6.4" stroke-linecap="round"/>';
     svg+='<path d="'+dP+'" fill="none" stroke="rgba(255,243,214,.75)" stroke-width="1.5" stroke-linecap="round" transform="translate(0,-1.7)" filter="url(#xtBrush)"/>';
     svg+='<path d="'+dP+'" fill="none" stroke="#8fd0b0" opacity=".16" filter="url(#xtPatina)" stroke-width="6.4" stroke-linecap="round"/>';
     for(let rv=0;rv<=8;rv++){
-      const tt=rv/8;
-      const px=(1-tt)*(1-tt)*x0+2*tt*(1-tt)*cx+tt*tt*x1;
-      const py=(1-tt)*(1-tt)*(t.y-2)+2*tt*(1-tt)*(t.y+15)+tt*tt*(t.y-2);
+      const th=rv/8*Math.PI;                            /* точка на передней дуге эллипса */
+      const px=cx+w*Math.cos(th), py=t.y+ry*Math.sin(th);
       svg+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="1.9" fill="url(#xtRivet)" stroke="rgba(40,24,8,.85)" stroke-width=".6"/>';
       svg+='<circle cx="'+(px-.6).toFixed(1)+'" cy="'+(py-.7).toFixed(1)+'" r=".7" fill="rgba(255,255,255,.9)"/>';
     }
   }
-  /* шестерёнки на кроне: латунный объём, болты, ступица и контактная тень;
-     крутятся в разные стороны с разной скоростью */
+  /* шестерёнки посажены НА поверхность конуса: у краёв ёлки они сжаты по
+     горизонтали (перспектива) — вращение выглядит объёмным, а не наклейкой */
   const GEARS=[[38,235,14,10,16],[-55,470,18,12,-20],[70,400,16,10,13],[10,545,13,9,-17]];
   GEARS.forEach(function(g){
     const R=g[2];
-    svg+='<ellipse cx="'+(cx+g[0]+2)+'" cy="'+(g[1]+R*.72)+'" rx="'+(R*.95)+'" ry="'+(R*.4)+'" fill="rgba(0,0,0,.45)" filter="url(#xtBlur2)"/>';
-    svg+='<g transform="translate('+(cx+g[0])+','+g[1]+')">';
+    const sq=Math.max(.45,1-0.5*Math.min(1,Math.abs(g[0])/(maxHalf*.9)));   /* сжатие у края */
+    svg+='<ellipse cx="'+(cx+g[0]+2)+'" cy="'+(g[1]+R*.72)+'" rx="'+(R*.95*sq).toFixed(1)+'" ry="'+(R*.4)+'" fill="rgba(0,0,0,.45)" filter="url(#xtBlur2)"/>';
+    svg+='<g transform="translate('+(cx+g[0])+','+g[1]+') scale('+sq.toFixed(2)+',1)">';
     svg+='<g class="xt-gear" style="animation-duration:'+Math.abs(g[4])+'s;animation-direction:'+(g[4]<0?'reverse':'normal')+'">'+
       '<path d="'+xmasGearD(R,g[3],Math.max(4,Math.round(R*.34)))+'" fill="url(#xtBrassR)" stroke="url(#xtBevel)" stroke-width="1.4" fill-rule="evenodd"/>'+
       /* потёртости и следы сборки — внутри вращения, без фильтров */
@@ -15358,25 +15370,28 @@ function renderXmasTree(){
     svg+='<circle cx="'+(-R*.05).toFixed(1)+'" cy="'+(-R*.05).toFixed(1)+'" r="'+(R*.05).toFixed(1)+'" fill="rgba(255,255,255,.9)"/>';
     svg+='</g>';
   });
-  /* гирлянда: медная проволока в изоляции, латунные патроны и стеклянные
-     колбы с нитью накала и тёплым ореолом */
+  /* гирлянда огибает конус: видна только ближняя (передняя) дуга обмотки,
+     лампы в центре — крупнее (оны ближе к зрителю), по краям — мельче */
   const bulbc=['#ffd97a','#ffb45e','#ffe9a8','#ff9e5e'];
   [285,420,560].forEach(function(gy,gi){
-    const span=Math.max(22,Math.round(halfAt(gy)*.82)),sag=22;
-    const dW='M'+(cx-span)+','+gy+' Q'+cx+','+(gy+sag)+' '+(cx+span)+','+gy;
-    svg+='<path d="'+dW+'" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="3.4" stroke-linecap="round" transform="translate(0,2)" filter="url(#xtBlur2)"/>';
+    const span=Math.max(22,Math.round(halfAt(gy)*.94));
+    const ery=Math.max(6,Math.round(span*0.3));
+    const dW='M'+(cx-span)+','+gy+' A'+span+','+ery+' 0 0,0 '+(cx+span)+','+gy;
+    svg+='<path d="'+dW+'" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="3.4" stroke-linecap="round" transform="translate(0,2.5)" filter="url(#xtBlur2)"/>';
     svg+='<path d="'+dW+'" fill="none" stroke="#38220d" stroke-width="2.6" stroke-linecap="round"/>';
     svg+='<path d="'+dW+'" fill="none" stroke="url(#xtCyl)" stroke-width="1.4" stroke-linecap="round" transform="translate(0,-.6)"/>';
     for(let b=0;b<7;b++){
-      const t=b/6;
-      const x=(1-t)*(1-t)*(cx-span)+2*t*(1-t)*cx+t*t*(cx+span);
-      const y=(1-t)*(1-t)*gy+2*t*(1-t)*(gy+sag)+t*t*gy;
+      const tt=b/6;
+      const th=Math.PI*(1-tt);                          /* π → 0: слева направо по дуге */
+      const x=cx+span*Math.cos(th), y=gy+ery*Math.sin(th);
+      const depth=Math.sin(th);                          /* 1 в центре (ближе), 0 по краям */
       const c=bulbc[(b+gi)%4], delay=((b*.17+gi*.29).toFixed(2));
+      const br=(4.4*(0.84+0.3*depth));                  /* лампы ближе — крупнее */
       svg+='<rect x="'+(x-2.4).toFixed(1)+'" y="'+(y-1.4).toFixed(1)+'" width="4.8" height="5.6" rx="1.6" fill="url(#xtCyl)" stroke="#2b1a07" stroke-width=".7"/>';   /* патрон */
-      svg+='<circle class="xt-lt" cx="'+x.toFixed(1)+'" cy="'+(y+4.4).toFixed(1)+'" r="9" fill="url(#xtLampG)" style="animation-delay:'+delay+'s"/>';
-      svg+='<circle cx="'+x.toFixed(1)+'" cy="'+(y+4.4).toFixed(1)+'" r="4.4" fill="'+c+'" style="animation:xtBlt 1.9s ease-in-out infinite;animation-delay:'+delay+'s"/>';
-      svg+='<path d="M'+(x-1.2).toFixed(1)+','+(y+3.2).toFixed(1)+' q1.2,1.4 0,2.6 q-1.2,1.2 0,2.4" fill="none" stroke="rgba(255,255,255,.95)" stroke-width=".8" stroke-linecap="round"/>';  /* нить накала */
-      svg+='<circle cx="'+(x-1.4).toFixed(1)+'" cy="'+(y+2.9).toFixed(1)+'" r="1.5" fill="url(#xtGlass)"/>';   /* блик на колбе */
+      svg+='<circle class="xt-lt" cx="'+x.toFixed(1)+'" cy="'+(y+br+1.4).toFixed(1)+'" r="'+(br*2.05).toFixed(1)+'" fill="url(#xtLampG)" style="animation-delay:'+delay+'s"/>';
+      svg+='<circle cx="'+x.toFixed(1)+'" cy="'+(y+br+1.4).toFixed(1)+'" r="'+br.toFixed(1)+'" fill="'+c+'" style="animation:xtBlt 1.9s ease-in-out infinite;animation-delay:'+delay+'s"/>';
+      svg+='<path d="M'+(x-1.2).toFixed(1)+','+(y+br).toFixed(1)+' q1.2,1.4 0,2.6 q-1.2,1.2 0,2.4" fill="none" stroke="rgba(255,255,255,.95)" stroke-width=".8" stroke-linecap="round"/>';  /* нить накала */
+      svg+='<circle cx="'+(x-1.4).toFixed(1)+'" cy="'+(y+br-0.4).toFixed(1)+'" r="1.5" fill="url(#xtGlass)"/>';   /* блик на колбе */
     }
   });
   /* искры на кроне: тёплые звёздочки мигают с разной задержкой */
@@ -15384,13 +15399,24 @@ function renderXmasTree(){
   SPK.forEach(function(p,si){
     svg+='<g transform="translate('+(cx+p[0])+','+p[1]+')"><path class="xt-sp" d="M0,-7 Q1.4,-1.4 7,0 Q1.4,1.4 0,7 Q-1.4,1.4 -7,0 Q-1.4,-1.4 0,-7 Z" fill="#ffe9b8" style="animation-delay:'+((si%5)*0.53+0.2).toFixed(2)+'s"/></g>';
   });
-  /* дымоход у основания: из трубы идёт пар */
+  /* дымоход у основания: медная труба с фланцем, из неё идёт пар */
+  const chD='M0,18 v-24 q0,-7 7,-7 h9';
+  let chBolts='';
+  [[14,-15.2],[19,-15.2]].forEach(function(r){
+    chBolts+='<circle cx="'+r[0]+'" cy="'+r[1]+'" r="1.5" fill="url(#xtRivet)" stroke="rgba(40,24,8,.9)" stroke-width=".5"/>';
+  });
   svg+='<g transform="translate('+(cx-44)+',620)">'+
-    '<path d="M0,18 v-24 q0,-7 7,-7 h9" fill="none" stroke="rgba(50,26,8,.6)" stroke-width="9" stroke-linecap="round"/>'+
-    '<path d="M0,18 v-24 q0,-7 7,-7 h9" fill="none" stroke="url(#xtBrass)" stroke-width="6" stroke-linecap="round"/>'+
-    '<circle class="xt-steam" cx="16" cy="-10" r="4.5" fill="rgba(235,245,255,.8)" style="animation-delay:0s"/>'+
-    '<circle class="xt-steam" cx="12" cy="-14" r="3.5" fill="rgba(235,245,255,.7)" style="animation-delay:1.1s"/>'+
-    '<circle class="xt-steam" cx="20" cy="-13" r="3" fill="rgba(235,245,255,.65)" style="animation-delay:2.2s"/>'+
+    '<ellipse cx="4" cy="21" rx="14" ry="4.5" fill="rgba(0,0,0,.45)" filter="url(#xtBlur2)"/>'+
+    '<path d="'+chD+'" fill="none" stroke="#241403" stroke-width="10" stroke-linecap="round"/>'+
+    '<path d="'+chD+'" fill="none" stroke="url(#xtCyl)" stroke-width="7" stroke-linecap="round"/>'+
+    '<path d="'+chD+'" fill="none" stroke="rgba(255,243,214,.7)" stroke-width="1.4" stroke-linecap="round" transform="translate(-1.6,-1)" filter="url(#xtBrush)"/>'+
+    '<path d="'+chD+'" fill="none" stroke="#8fd0b0" opacity=".16" filter="url(#xtPatina)" stroke-width="7" stroke-linecap="round"/>'+
+    /* фланец на выпуске + заклёпки */
+    '<rect x="11" y="-19" width="12" height="7.5" rx="2.4" fill="url(#xtBrassH)" stroke="#2b1a07" stroke-width="1.1"/>'+
+    chBolts+
+    '<circle class="xt-steam" cx="17" cy="-11" r="5" fill="rgba(235,245,255,.8)" style="animation-delay:0s"/>'+
+    '<circle class="xt-steam" cx="13" cy="-15" r="4" fill="rgba(235,245,255,.7)" style="animation-delay:1.1s"/>'+
+    '<circle class="xt-steam" cx="21" cy="-14" r="3.4" fill="rgba(235,245,255,.65)" style="animation-delay:2.2s"/>'+
     '</g>';
   /* ——— Постобработка «снимка»: виньетка по краям и плёночное зерно —
      картинка перестаёт быть векторной и выглядит как фотография ——— */
