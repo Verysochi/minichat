@@ -3072,7 +3072,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='27.12.2026 11:09';
+const BUILD='27.12.2026 11:19';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -15086,16 +15086,14 @@ function closeXmasTree(){ const o=document.getElementById('xmasTreeOverlay'); if
 function renderXmasTreeIfOpen(){ const o=document.getElementById('xmasTreeOverlay'); if(o&&o.classList.contains('open')) renderXmasTree(); }
 function initXmasTreeWatch(){
   if(_xmasWatchOn) return; _xmasWatchOn=true;
-  try{ db.ref('xmasGreetings').on('value',s=>{ XMAS_GREETINGS=s.val()||{}; renderXmasTreeIfOpen(); try{refreshDynamic();}catch(e){} try{const _n=(currentUser&&XMAS_GREETINGS[currentUser.uid])?1:0; if(_xmasCountInit&&_n>_xmasCount)fireXmasConfetti(); _xmasCount=_n; _xmasCountInit=true;}catch(e){} },()=>{ _xmasWatchOn=false; }); }catch(e){ _xmasWatchOn=false; }
+  try{ db.ref('xmasGreetings').on('value',s=>{ XMAS_GREETINGS=s.val()||{}; renderXmasTreeIfOpen(); try{refreshDynamic();}catch(e){} try{const _n=Object.keys(XMAS_GREETINGS||{}).length; if(_xmasCountInit&&_n>_xmasCount)fireXmasConfetti(); _xmasCount=_n; _xmasCountInit=true;}catch(e){} },()=>{ _xmasWatchOn=false; }); }catch(e){ _xmasWatchOn=false; }
 }
 function xmasSortedList(){
-  // Ёлочка теперь индивидуальная: общий узел xmasGreetings хранит поздравления
-  // всех, но на экран попадает только своё — чужие шарики не показываем.
+  // Ёлочка общая: общий узел xmasGreetings — все видят все поздравления,
+  // отсортированные по времени (ранние — выше по кроне).
   const arr=[];
-  const uid=currentUser&&currentUser.uid;
-  if(!uid) return arr;
-  const v=(XMAS_GREETINGS||{})[uid];
-  if(v&&v.text) arr.push({uid:uid,text:v.text,ts:v.ts||0});
+  Object.keys(XMAS_GREETINGS||{}).forEach(uid=>{ const v=XMAS_GREETINGS[uid]; if(v&&v.text) arr.push({uid:uid,text:v.text,ts:v.ts||0}); });
+  arr.sort((a,b)=>(a.ts||0)-(b.ts||0));
   return arr;
 }
 function xmasBallHtml(g,num,xo,y,side){
@@ -15210,14 +15208,17 @@ function renderXmasTree(){
   }else if(mine){
     head='<div class="xmas-note">✨ Твоё поздравление уже висит на ёлке</div>';
   }
-  if(!list.length) head+='<div class="xt-empty">Ёлочка пока пуста — повесь своё поздравление!</div>';
+  if(!list.length) head+='<div class="xt-empty">Ёлочка пока пуста — повесь первым поздравление!</div>';
   const probe=document.createElement('div');
   probe.className='xtree';
   probe.style.cssText='position:absolute;left:0;right:0;visibility:hidden;pointer-events:none;height:0';
   box.appendChild(probe);
   const W=Math.max(220,probe.offsetWidth||340);
   probe.remove();
-  const slots=Math.max(7,list.length);
+  /* Шары начинаются с 3-го слота (средний ярус — там текст читается на
+     зелени), ниже — места для всех поздравлений сообщества. */
+  const GS=3;
+  const slots=Math.max(7, GS+list.length);
   const AFR=[0.14,0.38,0.30,0.32,0.26,0.55,0.42];
   const maxHalf=Math.max(40,Math.round(W/2)-8);
   const aOf=function(i){ return Math.round(maxHalf*AFR[Math.min(i,6)]); };
@@ -15312,9 +15313,6 @@ svg+='<defs>'+
   svg+='</svg>';
 
   let balls='';
-  /* Поздравление вешаем в средний ярус — там текст читается на зелени,
-     а не на снежной полке верхнего яруса. Остальные слоты — пустые заготовки. */
-  const GS=Math.min(3,slots-1);
   const used={};
   list.forEach(function(g,i){
     const s=Math.min(GS+i,slots-1); used[s]=1;
