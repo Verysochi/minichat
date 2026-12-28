@@ -254,7 +254,7 @@ img.avatar.sq{border-radius:8px}
 .ava-wrap:has(.profile-photo) .ava-decor.snow-pile i::before{width:40px;height:36px}
 @keyframes snowPileIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 /* Снежок попал в аватарку: короткий удар с подбросом */
-.avatar.snow-hit{animation:snowHit .5s cubic-bezier(.3,1.4,.5,1)}
+.avatar.snow-hit,.profile-photo.snow-hit{animation:snowHit .5s cubic-bezier(.3,1.4,.5,1)}
 @keyframes snowHit{0%{transform:scale(1)}35%{transform:scale(1.18) rotate(-6deg)}65%{transform:scale(.94) rotate(4deg)}100%{transform:scale(1)}}
 /* падающий снег (Новый год, ненавязчиво) */
 .ny-snow-layer{position:fixed;inset:0;pointer-events:none;z-index:850;overflow:hidden}
@@ -1033,19 +1033,20 @@ img,video,canvas{max-width:100%}
   font-size:20px;line-height:1;position:relative;z-index:1;
   box-sizing:border-box;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;
   background:
-    radial-gradient(circle 13px at 50% 50%,#241b10 0 84%,rgba(36,27,16,0) 100%),
+    /* тёмное ядро под эмодзи больше — латуни остаётся тонкий поясок */
+    radial-gradient(circle 15px at 50% 50%,#241b10 0 88%,rgba(36,27,16,0) 100%),
     radial-gradient(circle at 34% 28%,#fff6db 0 9%,#ecd094 33%,#c08c42 66%,#8a5a24 87%,#5b3812 100%),
     repeating-conic-gradient(from 0deg,#d8ad5c 0 4deg,#8a5a24 4deg 10deg,#3f2a10 10deg 12deg);
   box-shadow:0 3px 6px rgba(0,0,0,.55),inset 0 1px 2px rgba(255,255,255,.5),inset 0 -2px 4px rgba(43,26,7,.75);
   transition:transform .22s cubic-bezier(.34,1.56,.64,1),filter .22s ease,box-shadow .25s ease;
 }
-/* зубцы отдельным кольцом: шаг градиента тот же, что у лица, — шов не виден */
+/* зубцы отдельным кольцом: шаг градиента тот же, что у лица, — шов не виден.
+   Ободок тонкий: снаружи всего ~2px зубцов вплотную к краю лица. */
 .nav-btn .nav-icon::after{
-  content:'';position:absolute;inset:-3px;border-radius:50%;z-index:-1;
+  content:'';position:absolute;inset:-2px;border-radius:50%;z-index:-1;
   background:repeating-conic-gradient(from 0deg,#d8ad5c 0 4deg,#8a5a24 4deg 10deg,#3f2a10 10deg 12deg);
-  /* ободок тонкий: кольцо занимает только внешние ~18% радиуса */
-  -webkit-mask:radial-gradient(circle,transparent 0 82%,#000 83%);
-          mask:radial-gradient(circle,transparent 0 82%,#000 83%);
+  -webkit-mask:radial-gradient(circle,transparent 0 89%,#000 90%);
+          mask:radial-gradient(circle,transparent 0 89%,#000 90%);
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));
 }
 .nav-btn.active .nav-icon{filter:none;transform:translateY(-3px);
@@ -1909,6 +1910,17 @@ body:not(.xmas-period) .xmas-card-row{display:none}
 .xmas-pop{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font-size:74px;z-index:9301;pointer-events:none;animation:cfPop 1.3s ease-out forwards}
 @keyframes cfPop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-30deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25) rotate(8deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1.7) rotate(20deg);opacity:0}}
 /* ===== Подарки: блок «Мои подарки» и панель выбора ===== */
+/* Подарок в ленте чата — латунная табличка с иконкой, а не серый текст */
+.msg-gift{display:flex;align-items:center;gap:9px;padding:7px 11px;border-radius:10px;
+  background:linear-gradient(180deg,rgba(24,30,52,.92),rgba(12,16,30,.92));
+  border:1px solid rgba(255,224,138,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 7px rgba(0,0,0,.35);
+  color:#ffe9b0;min-width:132px}
+.msg-gift-ico{font-size:30px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));animation:giftWiggle 2.8s ease-in-out infinite}
+.msg-gift-txt{display:flex;flex-direction:column;min-width:0}
+.msg-gift-txt b{font-size:14px;color:#ffe08a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-gift-txt i{font-size:11.5px;font-style:normal;color:rgba(255,233,176,.68)}
+@keyframes giftWiggle{0%,86%,100%{transform:rotate(0) scale(1)}90%{transform:rotate(-9deg) scale(1.1)}95%{transform:rotate(8deg) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.msg-gift-ico{animation:none}}
 .gifts-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:40px}
 .gift-cell{width:54px;height:54px;border-radius:14px;background:var(--surface2);border:1px solid var(--surface3);display:flex;align-items:center;justify-content:center;font-size:27px;cursor:pointer;perspective:400px;transition:transform .15s;user-select:none}
 .gift-cell:active{transform:scale(.9)}
@@ -2829,6 +2841,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
       <button class="row" onclick="closeAttachMenu();addMediaUrl('chat')">▶ Медиа по ссылке (YouTube/фото/видео)</button>
       <button class="row" onclick="closeAttachMenu();openLinkAdd('chat')">🔗 Добавить ссылку с названием</button>
       <button class="row" onclick="closeAttachMenu();openPollCreator()">📊 Опрос</button>
+      <button class="row" id="attachGiftRow" style="display:none" onclick="closeAttachMenu();openGiftPicker(currentOtherUid)">🎁 Подарок</button>
       <button class="row xmas-card-row" onclick="closeAttachMenu();openXmasCard()">🎄 Новогодняя открытка</button>
     </div>
     <div class="sticker-panel" id="stickerPanel"></div>
@@ -3147,7 +3160,7 @@ setTimeout(function(){document.body.classList.remove('booting');},15000);
 <script>
 // Штамп сборки: видно в самом низу админ-панели. Меняю его при каждой правке —
 // сразу понятно, залилась новая версия или на сайте ещё старая.
-const BUILD='28.12.2026 19:42';
+const BUILD='28.12.2026 23:18';
 const firebaseConfig={apiKey:"AIzaSyD1UjGlPP3BQ4xv1IMV2GXWDCcSe0Uc48A",authDomain:"minichat-40954.firebaseapp.com",databaseURL:"https://minichat-40954-default-rtdb.europe-west1.firebasedatabase.app",projectId:"minichat-40954",storageBucket:"minichat-40954.firebasestorage.app",messagingSenderId:"1044691110805",appId:"1:1044691110805:web:6a58e9196fd1f73f70849c"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
@@ -5781,8 +5794,9 @@ function profilePhotoHtml(i,fb){const n=i?displayNameOf(i,fb):(fb||'?');
   // Подпись «Аватар: имя» убрали: она только занимала место под фото и выглядела
   // лишней. Обложки и раньше открывались без подписи — теперь так же и аватар.
   let inner;
-  if(i&&i.avatar) inner='<img class="profile-photo '+c+'" src="'+i.avatar+'" onclick="openLightbox(this.src)">';
-  else inner='<div class="profile-photo '+c+'">'+((n||'?')[0].toUpperCase())+'</div>';
+  /* data-uid — чтобы снежок/подарок из профиля летел именно в эту фотку */
+  if(i&&i.avatar) inner='<img class="profile-photo '+c+'" data-uid="'+uid+'" src="'+i.avatar+'" onclick="openLightbox(this.src)">';
+  else inner='<div class="profile-photo '+c+'" data-uid="'+uid+'">'+((n||'?')[0].toUpperCase())+'</div>';
   return wrapAvatar(inner,i,uid,'profile-photo-wrap');
 }
 function coverPosStyle(info){
@@ -7449,6 +7463,8 @@ function openChat(chatId,otherUid,spy){
   document.getElementById('callVideoBtn').style.display=dm?'flex':'none';
   document.getElementById('chatSnowBtn').style.display=(dm&&currentHolidayAction())?'flex':'none';
   document.getElementById('chatGiftBtn').style.display=dm?'flex':'none';
+  // Подарок и из поля ввода (меню «＋»): в группе и инкогнито — не показываем
+  const agr=document.getElementById('attachGiftRow'); if(agr) agr.style.display=dm?'flex':'none';
   document.getElementById('giBtn').style.display=currentIsGroup?'flex':'none';
   document.getElementById('delChatBtn').style.display=(currentIsGroup||currentIncognito)?'none':'flex';
   document.getElementById('incognitoBanner').style.display=currentIncognito?'block':'none';
@@ -8642,6 +8658,7 @@ function bubbleInner(m,key,senderInside){
   else if(m.type==='audio'&&d)c+=songMiniHtml(key,m)+'<div><button class="btn btn-ghost btn-sm" style="width:auto;margin:2px 0 0;padding:2px 6px;min-height:24px;font-size:12px;opacity:.7;border:none;background:transparent" onclick="event.stopPropagation();downloadTrack(\''+esc(key).replace(/'/g,"\\'")+'\')" title="Скачать">⬇</button></div>';
   else if(m.type==='videonote'&&d)c+=videoNoteHtml(key,m,d);
   else if(m.type==='video'&&d)c+='<div class="polaroid"><video controls playsinline src="'+mediaSrc(d)+'"></video></div><button class="btn btn-ghost btn-sm" style="width:auto;margin:2px 0 0;padding:2px 6px;min-height:24px;font-size:12px;opacity:.7;border:none;background:transparent" onclick="event.stopPropagation();saveFile(\''+key+'\')" title="Скачать">⬇</button>';
+  else if(m.gift)c+=giftMsgHtml(m);   // подарок — карточкой, а не серым текстом
   else c+='<div>'+mentionHtml(m.text)+'</div>';
   // Поделились новостью/постом — маленькое превью + кнопка перехода к источнику
   if(m.share)c+=shareCardHtml(m);
@@ -10704,20 +10721,32 @@ function writeToUser(){const uid=viewProfileUid;if(!uid)return;
   const c=canDM(uid);if(c!==true){toast(c);return;}
   openChat(getChatId(currentUser.uid,uid),uid);}
 function findAvatarEl(uid){
-  // Ищем аватарку этого человека на экране: профиль, мини-профиль, шапка
-  // чата, строка в списке. data-uid ставится в avatarHtml.
+  // Ищем аватарку этого человека ТАМ, куда смотрит пользователь сейчас:
+  //   1) шапка открытого чата, 2) открытый мини-профиль, 3) активный экран
+  //      (большая фотка профиля), 4) любой видимый элемент на экране.
+  // Раньше брался самый крупный кандидат по всему DOMу с наказанием за
+  // невидимость в 0.15 — из-за этого снежок улетал в строку списка на десктопе,
+  // а из профиля (фотка без data-uid) цель не находилась вовсе и шар
+  // улетал в случайную сторону. Теперь вне экрана ничего не берётся.
   try{
     if(!uid) return null;
-    const cands=[].slice.call(document.querySelectorAll('.avatar[data-uid="'+uid+'"]'));
-    let best=null,bestArea=0;
-    for(const el of cands){
-      const r=el.getBoundingClientRect();
-      if(r.width<8) continue;
-      const inView=r.bottom>0&&r.top<window.innerHeight&&r.right>0&&r.left<window.innerWidth;
-      const area=r.width*r.height*(inView?1:0.15);
-      if(area>bestArea){ bestArea=area; best=el; }
+    const vw=window.innerWidth||document.documentElement.clientWidth||1;
+    const vh=window.innerHeight||document.documentElement.clientHeight||1;
+    const sel='.avatar[data-uid="'+uid+'"],.profile-photo[data-uid="'+uid+'"]';
+    const scopes=['#chatScreen.active ','#miniProfile.active ','.screen.active ',''];
+    for(const sc of scopes){
+      let best=null,bestArea=0;
+      const cands=[].slice.call(document.querySelectorAll(sc+sel));
+      for(const el of cands){
+        const r=el.getBoundingClientRect();
+        if(r.width<8||r.height<8) continue;                       // скрытый
+        if(!(r.bottom>0&&r.top<vh&&r.right>0&&r.left<vw)) continue; // вне кадра
+        const a=r.width*r.height;
+        if(a>bestArea){ bestArea=a; best=el; }
+      }
+      if(best) return best;
     }
-    return best;
+    return null;
   }catch(e){ return null; }
 }
 function holidayFly(fromEv, icon, targetUid){
@@ -10913,7 +10942,7 @@ function postGiftChat(uid, emoji, name){
     const cid=getChatId(currentUser.uid,uid);
     const key=db.ref('messages/'+cid).push().key;
     const text='🎁 Подарок: '+emoji+' '+name;
-    const p={sender:currentUser.uid,text:text,ts:Date.now(),type:'text',gift:'gift'};
+    const p={sender:currentUser.uid,text:text,ts:Date.now(),type:'text',gift:'gift',giftEmoji:emoji,giftName:name};
     db.ref('messages/'+cid+'/'+key).set(p).catch(()=>{});
     const preview='🎁 '+name;
     const me=currentUser.uid;
@@ -10925,6 +10954,25 @@ function postGiftChat(uid, emoji, name){
       return i?db.ref(path).update(upd):db.ref(path).set(upd);
     }).catch(()=>{ db.ref(path).update({lastMsg:preview,lastTs:p.ts,unread:1,otherUid:me,otherName:displayNameOf(currentUser),lastFrom:me}).catch(()=>{}); });
   }catch(e){}
+}
+// Карточка подарка в ленте чата. Старые сообщения полагаются на разбор текста
+// «🎁 Подарок: <эмодзи> <название>», новые несут giftEmoji/giftName.
+function giftMsgHtml(m){
+  let emoji='🎁',name='подарок';
+  try{
+    if(m.giftEmoji){ emoji=String(m.giftEmoji); name=String(m.giftName||'подарок'); }
+    else{
+      const t=String(m.text||'').replace(/^🎁\s*Подарок:\s*/,'').trim();
+      const i=t.indexOf(' ');
+      if(i>0){ emoji=t.slice(0,i); name=t.slice(i+1)||'подарок'; }
+      else if(t){ name=t; }
+    }
+  }catch(e){}
+  const mine=!!(currentUser&&m.sender===currentUser.uid);
+  return '<div class="msg-gift">'+
+    '<span class="msg-gift-ico">'+esc(emoji)+'</span>'+
+    '<span class="msg-gift-txt"><b>'+esc(name)+'</b><i>'+(mine?'подарён(а) тобой':'подарок для тебя 🎁')+'</i></span>'+
+    '</div>';
 }
 function pickGift(gid){
   try{
